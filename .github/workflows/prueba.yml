@@ -1,0 +1,14 @@
+name: Comparar mapas
+on: { push: { branches: [mapa-nuevo] } }
+permissions: { contents: write }
+jobs:
+  ver:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - run: pip install -q playwright && mkdir -p capturas && (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && python3 prueba/ver.py
+      - if: always()
+        run: |
+          git config user.name prueba; git config user.email prueba@users.noreply.github.com
+          git add capturas && git commit -qm "Capturas [skip ci]" && git push -q origin HEAD:mapa-nuevo

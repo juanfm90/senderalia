@@ -1,0 +1,61 @@
+// Estilo de mapa de montaña para Senderalia (teselas de OpenFreeMap, esquema OpenMapTiles)
+const DEM = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
+const R = 'Noto Sans Regular', B = 'Noto Sans Bold', I = 'Noto Sans Italic';
+const by = (...s) => ['interpolate', ['exponential', 1.5], ['zoom'], ...s], cls = (...c) => ['in', ['get', 'class'], ['literal', c]], sub = (...c) => ['in', ['get', 'subclass'], ['literal', c]];
+const HALO = { 'text-halo-color': '#ffffffe6', 'text-halo-width': 1.5 };
+function estilo(contours) {
+  const L = [], s = 'ofm', add = (id, type, src, o) => L.push({ id, type, source: s, 'source-layer': src, ...o });
+  L.push({ id: 'fondo', type: 'background', paint: { 'background-color': '#f4f0e4' } });
+  add('cultivo', 'fill', 'landcover', { filter: cls('farmland'), paint: { 'fill-color': ['match', ['get', 'subclass'], ['vineyard', 'orchard'], '#e2e6b8', '#f2ecd0'] } });
+  add('hierba', 'fill', 'landcover', { filter: cls('grass'), paint: { 'fill-color': ['match', ['get', 'subclass'], ['scrub', 'heath', 'shrubbery'], '#dbe3b6', '#e3ecc4'] } });
+  add('bosque', 'fill', 'landcover', { filter: cls('wood'), paint: { 'fill-color': '#c3dba6' } });
+  add('roca', 'fill', 'landcover', { filter: cls('rock', 'sand', 'ice'), paint: { 'fill-color': ['match', ['get', 'class'], 'sand', '#f2e6bd', 'ice', '#ecf5fa', '#dcd7cc'] } });
+  add('humedal', 'fill', 'landcover', { filter: cls('wetland'), paint: { 'fill-color': '#cfe4d8' } });
+  add('ciudad', 'fill', 'landuse', { filter: cls('residential', 'suburb', 'neighbourhood', 'commercial', 'retail'), paint: { 'fill-color': '#e9e2da' } });
+  add('industria', 'fill', 'landuse', { filter: cls('industrial', 'railway', 'garages', 'quarry'), paint: { 'fill-color': '#dfdbdb' } });
+  add('verde', 'fill', 'landuse', { filter: cls('cemetery', 'pitch', 'stadium', 'playground', 'zoo', 'theme_park'), paint: { 'fill-color': '#cfe2b8' } });
+  add('parque', 'fill', 'park', { filter: ['==', ['geometry-type'], 'Polygon'], paint: { 'fill-color': '#7db04a', 'fill-opacity': .09 } });
+  L.push({ id: 'sombra', type: 'hillshade', source: 'sombra', paint: { 'hillshade-exaggeration': .42, 'hillshade-illumination-direction': 315, 'hillshade-illumination-anchor': 'map', 'hillshade-shadow-color': '#4d4a5c', 'hillshade-highlight-color': '#fffdf2', 'hillshade-accent-color': '#6b6658' } });
+  L.push({ id: 'curva', type: 'line', source: 'curvas', 'source-layer': 'contours', paint: { 'line-color': '#a8672e', 'line-opacity': ['match', ['get', 'level'], 1, .75, .42], 'line-width': ['match', ['get', 'level'], 1, 1.25, .65] } });
+  add('parque-borde', 'line', 'park', { paint: { 'line-color': '#5c9130', 'line-width': 1.6, 'line-opacity': .6, 'line-dasharray': [4, 2] } });
+  add('agua', 'fill', 'water', { filter: ['!=', ['get', 'brunnel'], 'tunnel'], paint: { 'fill-color': '#9ccbe8' } });
+  add('rio', 'line', 'waterway', { filter: ['!=', ['get', 'brunnel'], 'tunnel'], layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#5aa3d0', 'line-width': by(9, ['match', ['get', 'class'], 'river', 1, .2], 14, ['match', ['get', 'class'], 'river', 3, 'canal', 2, 1.1], 17, ['match', ['get', 'class'], 'river', 7, 'canal', 5, 2.5]) } });
+  add('edificio', 'fill', 'building', { minzoom: 13.5, paint: { 'fill-color': '#d3c8bc', 'fill-outline-color': '#b9ac9e' } });
+  // Carreteras y calles: borde y relleno
+  const T = 'transportation', cap = { 'line-cap': 'round', 'line-join': 'round' };
+  const W = k => by(7, ['match', ['get', 'class'], 'motorway', 1.2, 'trunk', 1, .4], 12, ['+', k, ['match', ['get', 'class'], 'motorway', 4, 'trunk', 3.6, 'primary', 3, 'secondary', 2.4, 'tertiary', 1.8, .7]], 15, ['+', k, ['match', ['get', 'class'], 'motorway', 9, 'trunk', 8, 'primary', 7, 'secondary', 6.5, 'tertiary', 5.5, 'minor', 4, 2.2]], 18, ['+', k, ['match', ['get', 'class'], 'motorway', 26, 'trunk', 24, 'primary', 22, 'secondary', 20, 'tertiary', 18, 'minor', 15, 8]]);
+  const roads = ['all', ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false], cls('motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service')];
+  add('calle-borde', 'line', T, { minzoom: 11, filter: roads, layout: { ...cap, 'line-sort-key': ['match', ['get', 'class'], 'motorway', 6, 'trunk', 5, 'primary', 4, 'secondary', 3, 'tertiary', 2, 1] }, paint: { 'line-color': ['match', ['get', 'class'], 'motorway', '#b5502a', 'trunk', '#b9672a', 'primary', '#b98a35', '#a89f92'], 'line-width': W(1.6), 'line-opacity': ['match', ['get', 'brunnel'], 'tunnel', .4, 1] } });
+  add('calle', 'line', T, { filter: roads, layout: { ...cap, 'line-sort-key': ['match', ['get', 'class'], 'motorway', 6, 'trunk', 5, 'primary', 4, 'secondary', 3, 'tertiary', 2, 1] }, paint: { 'line-color': ['match', ['get', 'class'], 'motorway', '#ee8a5c', 'trunk', '#f3a566', 'primary', '#f8cf7c', 'secondary', '#fbe9a4', '#ffffff'], 'line-width': W(0), 'line-opacity': ['match', ['get', 'brunnel'], 'tunnel', .5, 1] } });
+  add('tren', 'line', T, { filter: cls('rail', 'transit'), paint: { 'line-color': '#5c5c62', 'line-width': by(10, .8, 16, 2.6) } });
+  add('tren2', 'line', T, { minzoom: 12, filter: cls('rail', 'transit'), paint: { 'line-color': '#fff', 'line-width': by(12, .5, 16, 1.5), 'line-dasharray': [5, 5] } });
+  // Pistas y sendas: lo importante al andar
+  add('pista-borde', 'line', T, { minzoom: 12, filter: cls('track'), layout: cap, paint: { 'line-color': '#fffdf5', 'line-width': by(12, 1.6, 15, 4.6, 18, 9) } });
+  add('pista', 'line', T, { minzoom: 12, filter: cls('track'), layout: { 'line-join': 'round' }, paint: { 'line-color': '#8a5a2b', 'line-width': by(12, .8, 15, 2, 18, 4), 'line-dasharray': [6, 1.6] } });
+  const path = ['all', cls('path'), ['match', ['geometry-type'], ['LineString', 'MultiLineString'], true, false]];
+  add('senda-borde', 'line', T, { minzoom: 12, filter: path, layout: cap, paint: { 'line-color': '#fffdf5', 'line-width': by(12, 1.4, 15, 4, 18, 7), 'line-opacity': .85 } });
+  add('senda', 'line', T, { minzoom: 12, filter: path, layout: { 'line-join': 'round' }, paint: { 'line-color': ['match', ['get', 'subclass'], ['footway', 'pedestrian', 'steps', 'corridor', 'cycleway'], '#a0806a', '#b3202c'], 'line-width': by(12, .8, 15, 1.8, 18, 3.2), 'line-dasharray': [2.6, 1.6] } });
+  add('limite', 'line', 'boundary', { filter: ['all', ['<=', ['get', 'admin_level'], 6], ['!=', ['get', 'maritime'], 1]], paint: { 'line-color': '#8a7a9a', 'line-width': 1.1, 'line-dasharray': [5, 2, 1, 2], 'line-opacity': .7 } });
+  // Nombres
+  L.push({ id: 'curva-n', type: 'symbol', source: 'curvas', 'source-layer': 'contours', minzoom: 12.5, filter: ['==', ['get', 'level'], 1], layout: { 'symbol-placement': 'line', 'symbol-spacing': 260, 'text-field': ['to-string', ['get', 'ele']], 'text-font': [R], 'text-size': 10.5 }, paint: { 'text-color': '#8a4f1c', 'text-halo-color': '#f4f0e4', 'text-halo-width': 1.4 } });
+  add('rio-n', 'symbol', 'waterway', { minzoom: 11, filter: ['has', 'name'], layout: { 'symbol-placement': 'line', 'symbol-spacing': 320, 'text-field': ['get', 'name'], 'text-font': [I], 'text-size': 12 }, paint: { 'text-color': '#2b6f9e', ...HALO } });
+  add('calle-n', 'symbol', 'transportation_name', { minzoom: 13.5, filter: ['has', 'name'], layout: { 'symbol-placement': 'line', 'symbol-spacing': 280, 'text-field': ['get', 'name'], 'text-font': [R], 'text-size': by(13.5, 10.5, 17, 14) }, paint: { 'text-color': ['match', ['get', 'class'], ['path', 'track'], '#7a2a20', '#4b443c'], ...HALO } });
+  add('ref', 'symbol', 'transportation_name', { minzoom: 9, filter: ['all', ['has', 'ref'], cls('motorway', 'trunk', 'primary', 'secondary', 'tertiary')], layout: { 'symbol-placement': 'line', 'symbol-spacing': 420, 'text-rotation-alignment': 'viewport', 'icon-rotation-alignment': 'viewport', 'icon-image': 'placa', 'icon-text-fit': 'both', 'icon-text-fit-padding': [2, 5, 1, 5], 'text-field': ['get', 'ref'], 'text-font': [B], 'text-size': 10 }, paint: { 'text-color': '#fff' } });
+  const poi = ['match', ['get', 'subclass'], ['drinking_water', 'spring', 'fountain'], 'agua', ['alpine_hut', 'wilderness_hut', 'shelter'], 'refugio', 'viewpoint', 'mirador', 'parking', 'parking', 'picnic_site', 'mesa', ['information', 'visitor_centre'], 'info', ['camp_site', 'caravan_site'], 'camping', ['place_of_worship', 'chapel', 'monastery'], 'iglesia', ['bus_stop', 'bus_station'], 'bus', ''];
+  add('poi', 'symbol', 'poi', { minzoom: 13, filter: ['all', ['!=', poi, ''], ['any', ['!', ['in', poi, ['literal', ['bus', 'iglesia', 'info', 'parking']]]], ['>=', ['zoom'], 15.2]]], layout: { 'icon-image': poi, 'icon-size': .5, 'text-field': ['step', ['zoom'], '', 14, ['coalesce', ['get', 'name'], '']], 'text-font': [R], 'text-size': 11.5, 'text-anchor': 'top', 'text-offset': [0, .9], 'text-optional': true, 'text-max-width': 8 }, paint: { 'text-color': '#33475a', ...HALO } });
+  add('lago-n', 'symbol', 'water_name', { layout: { 'text-field': ['get', 'name'], 'text-font': [I], 'text-size': 12.5, 'text-max-width': 7 }, paint: { 'text-color': '#2b6f9e', ...HALO } });
+  add('pico', 'symbol', 'mountain_peak', { minzoom: 10.5, filter: cls('peak', 'volcano'), layout: { 'symbol-sort-key': ['get', 'rank'], 'icon-image': 'pico', 'icon-size': .5, 'text-field': ['format', ['coalesce', ['get', 'name'], ''], { 'text-font': ['literal', [B]] }, '\n', {}, ['case', ['has', 'ele'], ['concat', ['to-string', ['round', ['get', 'ele']]], ' m'], ''], { 'font-scale': .92 }], 'text-font': [R], 'text-size': 12.5, 'text-anchor': 'top', 'text-offset': [0, .6], 'text-max-width': 8 }, paint: { 'text-color': '#3c2a1a', ...HALO } });
+  add('puerto', 'symbol', 'mountain_peak', { minzoom: 11.5, filter: ['all', cls('saddle'), ['has', 'name']], layout: { 'text-field': ['concat', ['get', 'name'], ['case', ['has', 'ele'], ['concat', '\n', ['to-string', ['round', ['get', 'ele']]], ' m'], '']], 'text-font': [I], 'text-size': 12, 'text-max-width': 9 }, paint: { 'text-color': '#5a3a1e', ...HALO } });
+  add('lugar', 'symbol', 'place', { filter: cls('city', 'town', 'village', 'hamlet', 'suburb', 'neighbourhood', 'isolated_dwelling'), layout: { 'symbol-sort-key': ['get', 'rank'], 'text-field': ['get', 'name'], 'text-font': ['case', cls('city', 'town', 'village'), ['literal', [B]], ['literal', [R]]], 'text-size': by(8, ['match', ['get', 'class'], 'city', 15, 'town', 12.5, 10], 14, ['match', ['get', 'class'], 'city', 24, 'town', 20, 'village', 16, 12.5]), 'text-max-width': 8 }, paint: { 'text-color': ['case', cls('city', 'town', 'village'), '#1f1c19', '#5d554c'], ...HALO } });
+  return {
+    version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf', layers: L,
+    sources: { ofm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' }, dem: { type: 'raster-dem', tiles: [DEM], tileSize: 256, maxzoom: 13, encoding: 'terrarium' }, sombra: { type: 'raster-dem', tiles: [DEM], tileSize: 256, maxzoom: 13, encoding: 'terrarium' }, curvas: { type: 'vector', tiles: [contours], maxzoom: 15 } }
+  };
+}
+function iconos(m) {
+  const mk = fn => { const c = document.createElement('canvas'); c.width = c.height = 44; const g = c.getContext('2d'); fn(g); return g.getImageData(0, 0, 44, 44); };
+  const col = { agua: '#1f78b4', refugio: '#8a3d1c', mirador: '#6a4a9c', parking: '#2f5fa8', mesa: '#4d7a2a', info: '#2f5fa8', iglesia: '#5b5b63', camping: '#4d7a2a', bus: '#2f5fa8' };
+  for (const k in ICO) m.addImage(k, mk(g => { g.beginPath(); g.arc(22, 22, 20, 0, 7); g.fillStyle = col[k]; g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); g.translate(9, 9); g.scale(1.08, 1.08); g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(ICO[k])); }));
+  m.addImage('pico', mk(g => { g.beginPath(); g.moveTo(22, 9); g.lineTo(36, 34); g.lineTo(8, 34); g.closePath(); g.fillStyle = '#5a3413'; g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke(); g.fill(); }));
+  const p = document.createElement('canvas'); p.width = p.height = 20; const g = p.getContext('2d'); g.fillStyle = '#4a5a70'; g.beginPath(); g.roundRect(0, 0, 20, 20, 5); g.fill(); m.addImage('placa', g.getImageData(0, 0, 20, 20), { stretchX: [[8, 12]], stretchY: [[8, 12]], content: [2, 2, 18, 18] });
+}

@@ -1,0 +1,21 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><link rel="stylesheet" href="../lib/leaflet.css"><link rel="stylesheet" href="../lib/maplibre-gl.css">
+<style>html,body,#m{margin:0;height:100%}.leaflet-control-container,.maplibregl-control-container{display:none}</style><div id="m"></div>
+<script src="../lib/leaflet.js"></script><script src="../lib/maplibre-gl.js"></script><script src="contour.js"></script><script src="datos.js"></script><script src="estilo.js"></script>
+<script>
+const q = new URLSearchParams(location.search), kind = q.get('k'), P = RUTAS[q.get('r')], z = +q.get('z'), c = q.get('c').split(',').map(Number), b = +(q.get('b') || 0), p = +(q.get('p') || 0);
+if (kind === 'osm' || kind === 'topo') {
+  const m = L.map('m', { zoomSnap: 0, zoomControl: false }).setView(c, z + 1); // Leaflet usa teselas de 256: un nivel más
+  L.tileLayer(kind === 'osm' ? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png' : 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17 }).addTo(m).on('load', () => window.LISTO = 1);
+  L.polyline(P.map(x => [x[0], x[1]]), { color: '#17181a', weight: 8 }).addTo(m); L.polyline(P.map(x => [x[0], x[1]]), { color: '#ff5a1f', weight: 5 }).addTo(m);
+} else {
+  const D = new mlcontour.DemSource({ url: DEM, encoding: 'terrarium', maxzoom: 13, worker: true }); D.setupMaplibre(maplibregl);
+  const st = estilo(D.contourProtocolUrl({ thresholds: { 11: [100, 500], 12: [50, 200], 13: [20, 100], 14: [20, 100] }, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours' }));
+  if (p) st.terrain = { source: 'dem', exaggeration: 1 };
+  if (kind === 'foto') { st.sources.foto = { type: 'raster', tiles: ['https://tms-pnoa-ma.idee.es/1.0.0/pnoa-ma/{z}/{x}/{y}.jpeg'], scheme: 'tms', tileSize: 256, maxzoom: 18 }; st.layers = [{ id: 'foto', type: 'raster', source: 'foto' }, ...st.layers.filter(l => ['pico', 'lugar'].includes(l.id))]; }
+  document.body.style.background = 'linear-gradient(#1c3561,#42557a 32%)';
+  const m = window.M = new maplibregl.Map({ container: 'm', style: st, center: [c[1], c[0]], zoom: z, bearing: b, pitch: p, maxPitch: 80, attributionControl: false, fadeDuration: 0, canvasContextAttributes: { preserveDrawingBuffer: true, antialias: true } });
+  m.on('error', e => console.log('MAPA', e.error?.message || e)); iconosListos = m.once('styledata', () => iconos(m));
+  m.on('style.load', () => { m.addSource('ruta', { type: 'geojson', data: { type: 'Feature', geometry: { type: 'LineString', coordinates: P.map(x => [x[1], x[0]]) } } }); const antes = 'curva-n'; const v = m.getLayer(antes) ? antes : 'pico'; const lay = { 'line-cap': 'round', 'line-join': 'round' }; m.addLayer({ id: 'r1', type: 'line', source: 'ruta', layout: lay, paint: { 'line-color': '#17181a', 'line-width': 8 } }, v); m.addLayer({ id: 'r2', type: 'line', source: 'ruta', layout: lay, paint: { 'line-color': '#ff5a1f', 'line-width': 5 } }, v); });
+  m.on('idle', () => window.LISTO = 1);
+}
+</script>
