@@ -20,7 +20,7 @@ adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 8;
 adb shell input tap 540 2218; sleep 3; adb shell input tap 803 2218; sleep 30; foto h0-resumen
 adb shell am start -n $P/.Semilla; sleep 5; adb logcat -d -s SEMILLA | tail -3
 adb shell am start -n $P/.MainActivity; sleep 5; foto h1-boton; textos resumen; toca "Añadir"; sleep 6; foto h2-permiso; textos permiso
-adb shell uiautomator dump /sdcard/v.xml; adb shell cat /sdcard/v.xml | tr '>' '\n' | grep -oE 'text="[^"]+".*(checkable="true"|clickable="true").*bounds="[^"]+"' | sed -E 's/ index.*clickable/ clickable/' | cut -c1-200
-for x in "Allow all" "Permitir todo"; do toca "$x"; done; sleep 2; foto h3-permiso; toca Allow; sleep 7; foto h4-pulso; textos "con pulso"
-adb shell am start -a android.intent.action.VIEW_PERMISSION_USAGE -c android.intent.category.HEALTH_PERMISSIONS -n $P/.ViewPermissionUsageActivity; sleep 3; foto h5-privacidad
+toca "Get started"; sleep 5; foto h3-lista; textos lista; toca "Allow all"; sleep 2; foto h4-marcado; textos marcado
+toca Allow; sleep 8; foto h5-pulso; textos "con pulso"; adb shell dumpsys package $P | grep "READ_HEART" | tail -2
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 8; toca "Mis recorridos"; sleep 3; adb shell input tap 540 900; sleep 12; foto h6-reabierto
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin|android|Caused|	at io.github)|chromium: .*(Uncaught|CONSOLE)|HealthConnect.*(rror|xception)" | cut -c1-300 | sort | uniq -c | tail -15
