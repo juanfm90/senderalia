@@ -111,6 +111,27 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
 #clean{width:100%;margin-top:20px}
 #items button{display:grid;grid-template-columns:32px 1fr;column-gap:12px;align-items:center;width:100%;margin-bottom:8px;padding:12px 14px 10px;text-align:left}
 #items .ico{grid-row:span 2}
+#tabs{margin-bottom:16px}
+#tabs [aria-pressed=true]{background:#fff;color:var(--ink)}
+#list[data-cal] :is(#clean,#cmsg,#maps){display:none}
+#mon{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#mon h2{margin:0;padding-top:3px;font-size:20px;text-align:center}
+#mon h2::first-letter,#dname::first-letter{text-transform:uppercase}
+#mon button{flex:none;width:48px;padding:0}
+#mon button:disabled{opacity:.3;cursor:default}
+#mon svg{display:block;margin:auto}
+#wd,#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+#wd{margin-bottom:4px;font-size:13px;text-align:center}
+#days>*{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:56px;padding:5px 0 0;border-radius:10px;font-weight:400;font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums}
+#days div{color:#b9bbc0}
+#days .fut{color:#7d8087}
+#days button{background:var(--red);font-weight:700}
+#days .now{box-shadow:inset 0 0 0 2px #fff;color:#fff}
+#days [aria-pressed=true]{background:#fff;color:var(--ink)}
+#days i{display:flex;font-style:normal}
+#days em{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:1px 4px 0;border-radius:9px;background:#fff;color:var(--ink);font-size:12px;font-style:normal;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--ink)}
+#msum{margin:16px auto 0}
+#dname{margin:24px auto 10px;font-size:18px}
 #maps h2{font-size:20px;margin:32px 0 8px}
 #mapl div{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:10px 14px;border-radius:10px;background:var(--soft)}
 #mapl p{flex:1;margin:0;overflow-wrap:anywhere}
@@ -189,6 +210,14 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
 <section id="list" hidden>
   <header><h1>Mis recorridos</h1><button id="back">Volver</button></header>
   <div id="cloud"><span id="cst" role="status">Guardados solo en este móvil.</span><button id="acc">Entrar</button></div>
+  <div id="tabs" class="row" role="group" aria-label="Ver como"><button id="tl">Lista</button><button id="tc">Calendario</button></div>
+  <div id="cal" hidden>
+    <div id="mon"><button id="mp" aria-label="Mes anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mname" aria-live="polite"></h2><button id="mn" aria-label="Mes siguiente"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+    <div id="wd" aria-hidden="true"></div>
+    <div id="days"></div>
+    <dl id="msum"></dl>
+    <h2 id="dname"></h2>
+  </div>
   <div id="items"></div>
   <button id="clean">Vaciar este móvil</button>
   <p id="cmsg" role="alert"></p>
@@ -1290,21 +1319,58 @@ $('way').onclick = () => {
 };
 $('layer').onclick = () => { if (map?.isStyleLoaded() || map?.getLayer('topo')) wear((kind + 1) % 3); };
 $('back').onclick = () => $('list').hidden = true;
-$('open').onclick = async () => { await ready; calm(); items(); mapItems(); $('list').hidden = false; sync(); };
+$('open').onclick = async () => { await ready; if (!kept) month = day = null; kept = false; calm(); items(); mapItems(); $('list').hidden = false; sync(); };
 function items() {
-  const ts = visible();
-  $('items').textContent = ts.length ? '' : 'Todavía no hay ninguno. Graba el primero o prueba una simulación.';
-  ts.forEach(m => {
+  const ts = visible(), cal = calOn(); $('list').toggleAttribute('data-cal', cal); $('cal').hidden = !cal;
+  $('tl').setAttribute('aria-pressed', !cal); $('tc').setAttribute('aria-pressed', cal);
+  const show = cal ? calendar(ts) : ts;
+  $('items').textContent = show.length ? '' : cal ? 'Ninguna actividad.' : 'Todavía no hay ninguno. Graba el primero o prueba una simulación.';
+  show.forEach(m => {
     const b = document.createElement('button'), s = document.createElement('span');
     const n = document.createElement('b'); n.textContent = m.name; b.innerHTML = icon(kindOf(m), 28); b.firstChild.setAttribute('aria-hidden', 'false'); b.firstChild.setAttribute('role', 'img'); b.firstChild.setAttribute('aria-label', TIPOS[kindOf(m)].name); b.append(n);
     s.textContent = `${new Date(m.start).toLocaleDateString('es-ES')} · ${num(m.dist / 1000, 2)} km · ${clock(m.ms)} · ${Math.round(m.up)} m de subida${me && !m.sim && m.sync !== m.mod ? ' · Sin subir' : ''}`;
-    b.append(s); b.onclick = () => openTrack(m); $('items').append(b);
+    b.append(s); b.onclick = () => { kept = cal; openTrack(m); }; $('items').append(b);
   });
   $('cst').textContent = me ? cloudMsg : 'Guardados solo en este móvil.';
   $('cloud').toggleAttribute('data-in', !!me); $('acc').textContent = me ? 'Cuenta' : 'Entrar';
   $('who').textContent = me?.email || ''; $('ist').textContent = cloudMsg;
   $('clean').hidden = !ts.length; $('login').hidden = !!me; $('inside').hidden = $('wipe').hidden = !me;
 }
+// ---------- Calendario ----------
+// Cada actividad cuenta en el día en que empezó. Las simulaciones no cuentan
+let month = null, day = null, kept = false; // mes que se ve (su día 1) y día elegido, si lo hay. kept: vuelves de una actividad abierta desde aquí
+const calOn = () => load('trazada.vista') === 'calendario';
+const dayOf = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+const monthOf = (t, add = 0) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth() + add, 1).getTime(); };
+$('wd').innerHTML = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(d => `<span>${d}</span>`).join('');
+// Dibuja el mes y devuelve las actividades que van en la lista: las del día elegido o las del mes
+function calendar(ts) {
+  const real = ts.filter(m => !m.sim), today = dayOf(Date.now()), thisMonth = monthOf(today), first = real.length ? monthOf(real[real.length - 1].start) : thisMonth; month ??= thisMonth;
+  const by = new Map(); real.forEach(m => { const d = dayOf(m.start); if (monthOf(d) === month) by.set(d, [...by.get(d) || [], m]); }); if (!by.has(day)) day = null;
+  const all = [...by.values()].flat(), M = new Date(month), full = (t, o) => new Date(t).toLocaleDateString('es-ES', o), sum = k => all.reduce((s, m) => s + m[k], 0);
+  $('mname').textContent = full(month, { month: 'long', year: 'numeric' }); $('mn').disabled = month >= thisMonth; $('mp').disabled = month <= first;
+  const focus = document.activeElement?.dataset?.d; $('days').textContent = '';
+  const n = new Date(M.getFullYear(), M.getMonth() + 1, 0).getDate(), skip = (M.getDay() + 6) % 7; // la semana empieza en lunes
+  for (let i = 1; i <= n; i++) {
+    const t = new Date(M.getFullYear(), M.getMonth(), i).getTime(), a = by.get(t), e = document.createElement(a ? 'button' : 'div'); e.textContent = i;
+    if (i === 1) e.style.gridColumnStart = skip + 1; if (t === today) e.classList.add('now'); if (t > today) e.classList.add('fut');
+    if (a) {
+      const k = [...new Set(a.slice().reverse().map(kindOf))], x = document.createElement('i'); x.innerHTML = k.slice(0, 2).map(v => icon(v, k.length > 1 ? 19 : 26)).join(''); e.append(x);
+      if (a.length > 1) { const c = document.createElement('em'); c.textContent = a.length; e.append(c); }
+      e.dataset.d = t; e.setAttribute('aria-pressed', t === day); e.setAttribute('aria-label', `${full(t, { weekday: 'long', day: 'numeric', month: 'long' })}: ${a.length === 1 ? '1 actividad' : a.length + ' actividades'}, ${k.map(v => TIPOS[v].name.toLowerCase()).join(', ')}`);
+      e.onclick = () => { day = day === t ? null : t; items(); };
+    }
+    $('days').append(e); if (focus && +focus === t) e.focus({ preventScroll: true });
+  }
+  $('msum').innerHTML = [[all.length === 1 ? 'Actividad' : 'Actividades', all.length], ['Distancia, km', num(sum('dist') / 1000, 1)], ['Subida, m', num(sum('up'), 0)], ['Tiempo, h', hours(sum('ms'))]].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+  $('dname').textContent = day ? full(day, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Todo el mes';
+  return day ? by.get(day) : all;
+}
+const hours = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m / 60)}:${two(m % 60)}`; };
+const go2 = add => { month = monthOf(month, add); day = null; items(); };
+$('mp').onclick = () => go2(-1); $('mn').onclick = () => go2(1);
+$('tl').onclick = () => { save('trazada.vista', null); items(); };
+$('tc').onclick = () => { save('trazada.vista', 'calendario'); month = day = null; items(); };
 // Borra lo guardado en este móvil. Lo que está en la nube sigue en la lista y se descarga al abrirlo
 let sure = null;
 $('clean').onclick = async () => {

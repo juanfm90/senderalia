@@ -15,6 +15,7 @@ Es una app web, `index.html`, y también una app Android que graba con el móvil
 - **Enseña la ruta en 3D**, con la línea coloreada según la pendiente y los nombres de pueblos, picos y ríos.
 - **Repite el recorrido** con el mapa en grande y el perfil de altitud debajo, volando detrás de ti o con el norte arriba, y con botones para acercar y alejar.
 - **Exporta** en GPX (para Strava, Garmin o Wikiloc) y como imagen para compartir.
+- **Calendario mensual** con el icono de lo que hiciste cada día y los totales del mes.
 - **Recupera** la grabación si la página se cierra a medias.
 - **Sincroniza** los recorridos entre dispositivos, si creas una cuenta.
 - **Hace copias de seguridad** en un archivo, con o sin cuenta.
