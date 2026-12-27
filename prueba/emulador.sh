@@ -22,5 +22,5 @@ adb shell am start -n $P/.Semilla; sleep 5; adb logcat -d -s SEMILLA | tail -3
 adb shell am start -n $P/.MainActivity; sleep 5; foto h1-boton; textos resumen; toca "Añadir"; sleep 6; foto h2-permiso; textos permiso
 toca "Get started"; sleep 5; foto h3-lista; textos lista; toca "Allow all"; sleep 2; foto h4-marcado; textos marcado
 toca Allow; sleep 8; foto h5-pulso; textos "con pulso"; adb shell dumpsys package $P | grep "READ_HEART" | tail -2
-adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 8; toca "Mis recorridos"; sleep 3; adb shell input tap 540 900; sleep 12; foto h6-reabierto
+adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 8; adb shell input tap 910 218; sleep 3; adb shell input tap 540 720; sleep 15; foto h6-reabierto
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin|android|Caused|	at io.github)|chromium: .*(Uncaught|CONSOLE)|HealthConnect.*(rror|xception)" | cut -c1-300 | sort | uniq -c | tail -15
