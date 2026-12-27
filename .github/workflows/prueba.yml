@@ -1,14 +1,31 @@
-name: Comparar mapas
+name: Prueba en Android virtual
 on: { push: { branches: [mapa-nuevo] } }
 permissions: { contents: write }
 jobs:
-  ver:
+  prueba:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
-      - run: pip install -q playwright && mkdir -p capturas && (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && python3 prueba/ver2.py
+      - run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.10.2' }
+      - run: gradle -q -p android :app:assembleRelease --no-daemon && cp android/app/build/outputs/apk/release/app-release.apk senderalia.apk
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim
+          script: bash prueba/emulador.sh > prueba/registro.txt 2>&1
       - if: always()
         run: |
+          command -v mogrify >/dev/null || sudo apt-get install -y -q imagemagick >/dev/null
+          mogrify -resize 40% capturas/e*.png || true
           git config user.name prueba; git config user.email prueba@users.noreply.github.com
-          git add capturas lib && git commit -qm "Capturas [skip ci]" && git push -q origin HEAD:mapa-nuevo
+          git add -f capturas prueba && git commit -qm "Capturas [skip ci]" && git push -q origin HEAD:mapa-nuevo

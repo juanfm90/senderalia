@@ -7,7 +7,9 @@ Es una app web, `index.html`, y también una app Android que graba con el móvil
 ## Qué hace
 
 - **Eliges cómo te mueves** y el icono se guarda con el recorrido. En bici, moto y coche mide en km/h; a pie, en min/km.
-- **Graba** el recorrido y lo dibuja en vivo sobre un callejero, un mapa de relieve o la foto aérea.
+- **Graba** el recorrido y lo dibuja en vivo sobre un mapa pensado para el monte, el mapa de relieve o la foto aérea.
+- **El mapa propio** destaca sendas, pistas, curvas de nivel, picos, fuentes, refugios y miradores.
+- **Guarda mapas** para usarlos sin conexión, en 2D y en 3D (solo en la app Android).
 - **Te sitúa en el mapa** al abrirla y, mientras grabas, te sigue con tu avance hacia arriba o con el norte arriba.
 - **Muestra los datos:** distancia, tiempo, ritmo, velocidad, altitud, pendiente y subida acumulada.
 - **Enseña la ruta en 3D**, con la línea coloreada según la pendiente y los nombres de pueblos, picos y ríos.
@@ -25,7 +27,13 @@ Descarga el instalador desde [la última versión](https://github.com/juanfm90/s
 
 La app lleva dentro la misma web y le añade un servicio en Kotlin que graba el GPS con la pantalla apagada o con otra app abierta. Mientras graba, muestra una notificación fija. Si tu móvil corta la grabación, quita la restricción de batería desde **Mis recorridos > Cuenta**.
 
-GitHub Actions compila un instalador nuevo cada vez que cambia la app. El código está en `android/`:
+GitHub Actions compila un instalador nuevo cada vez que cambia la app. Está en `android/`.
+
+### Mapas sin conexión
+
+Toca **Guardar mapa** en la pantalla de inicio, para guardar la zona que ves, o al abrir un recorrido, para guardar la ruta y sus alrededores. Se descargan el mapa y las altitudes; la foto aérea, no. Los mapas guardados están en **Mis recorridos > Mapas sin conexión**, donde puedes borrarlos. Se quedan en el móvil y no se copian a la nube.
+
+### El código
 
 - `MainActivity.kt` muestra la web y le presta las funciones del móvil.
 - `RecorderService.kt` graba el GPS en segundo plano.
@@ -54,11 +62,12 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 
 ## Limitaciones
 
-- Con el avance hacia arriba, los nombres del mapa giran con él, porque el mapa es una imagen.
+- En **Relieve**, los nombres giran con el mapa, porque es una imagen. En el mapa propio se ven siempre derechos.
 - **En la web, la pantalla tiene que estar encendida y la página a la vista.** Si bloqueas el móvil o cambias de app, deja de grabar. Es un límite de los navegadores; la app Android no lo tiene.
 - Sin cuenta, los recorridos se borran si limpias los datos del navegador. Descarga una copia de vez en cuando.
 - Las simulaciones no se suben a la nube, ni tampoco los recorridos que pasen de 1 MB comprimidos.
-- Sin cobertura no se cargan los mapas, pero la ruta se sigue grabando si la página ya estaba abierta.
+- Sin cobertura solo se ven los mapas que hayas guardado en la app. En la web no se ve ninguno, pero la ruta se sigue grabando si la página ya estaba abierta.
+- El mapa propio depende de los datos de OpenStreetMap: puede faltar algún camino o refugio, y las curvas de nivel son aproximadas.
 - La foto aérea solo cubre España. Fuera se usa el mapa topográfico.
 - Las altitudes salen de un modelo del terreno y son aproximadas. No uses la app como única referencia para orientarte en la montaña.
 - Las rutas de las simulaciones son ejemplos. No se ha comprobado el estado de los caminos.
@@ -95,21 +104,20 @@ Al principio del código de `index.html` hay un bloque llamado «Ajustes que pue
 
 **Mapas y datos**
 
-- Foto aérea: PNOA CC BY 4.0 [scne.es](https://www.scne.es)
-- Mapa topográfico de la Peña Hueva: MTN CC BY 4.0 [scne.es](https://www.scne.es)
-- Callejero y rutas de ejemplo: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL
+- Mapa propio y nombres: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://openmaptiles.org), con datos de © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL
+- Refugios libres (`lib/mapa/refugios.json`) y rutas de ejemplo: © colaboradores de OpenStreetMap, ODbL
 - Mapa de relieve: © [OpenTopoMap](https://opentopomap.org), CC-BY-SA
-- Nombres en 3D: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://openmaptiles.org), datos de OpenStreetMap
+- Foto aérea: PNOA CC BY 4.0 [scne.es](https://www.scne.es)
 - Altitudes: Terrain Tiles, de Mapzen y Tilezen ([fuentes y atribución](https://github.com/tilezen/joerd/blob/master/docs/attribution.md))
 
-Los servidores de OpenStreetMap y OpenTopoMap son gratuitos y están pensados para un uso moderado. Si la app llega a tener muchos usuarios, habrá que cambiar de proveedor.
+OpenFreeMap admite descargas de hasta 3.000 teselas y 50 MB cada una, con 4 peticiones a la vez. La app respeta esos límites. Los servidores de OpenTopoMap están pensados para un uso moderado: si la app llega a tener muchos usuarios, habrá que cambiar de proveedor.
 
 **Software**
 
 Las librerías están en `lib/`, con sus licencias.
 
-- [Leaflet](https://leafletjs.com), BSD de 2 cláusulas
 - [MapLibre GL JS](https://maplibre.org), BSD de 3 cláusulas
+- [maplibre-contour](https://github.com/onthegomap/maplibre-contour), BSD de 3 cláusulas
 - Iconos de actividad: [Tabler Icons](https://tabler.io/icons), MIT
 - [Firebase JavaScript SDK](https://github.com/firebase/firebase-js-sdk), Apache 2.0
-- Tipografía Overpass, SIL Open Font License
+- Tipografías Overpass y Noto Sans, SIL Open Font License

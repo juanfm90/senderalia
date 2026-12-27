@@ -422,6 +422,7 @@ async function saveZone(z) {
   const ctl = new AbortController(), todo = z.keys.filter(k => !saved.has(k)), total = z.keys.length; let n = total - todo.length, ofmBytes = 0;
   down = { id: z.id, pct: 0, stop: () => ctl.abort() }; offl();
   try {
+    z.bytes = 0; await mtx('readonly', t => { z.keys.forEach(k => { if (saved.has(k)) t.get(k).onsuccess = e => z.bytes += e.target.result?.byteLength || 0; }); }); // lo que ya estaba guardado por otra zona
     z.done = false; await mtx('readwrite', (t, s) => { s.put(z); }); zones = zones.filter(a => a.id !== z.id).concat(z);
     await Promise.all(Array.from({ length: 4 }, async () => {
       for (let k; !ctl.signal.aborted && (k = todo.shift());) {
@@ -453,7 +454,9 @@ function wanted() {
   for (const [v, u] of [[la, 111.3], [lo, k]]) { const add = (10 / u - (v[1] - v[0])) / 2; if (add > 0) { v[0] -= add; v[1] += add; } } // como poco, 10 × 10 km
   if ((la[1] - la[0]) * 111.3 > 70 || (lo[1] - lo[0]) * k > 70) return null;
   for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) P.push([la[0] + (la[1] - la[0]) * i / 40, lo[0] + (lo[1] - lo[0]) * j / 40]);
-  const c = map.getCenter(), near = map.queryRenderedFeatures({ layers: ['lugar'] }).map(f => [f.properties.name, dist([c.lat, c.lng], [f.geometry.coordinates[1], f.geometry.coordinates[0]])]).sort((a, b) => a[1] - b[1])[0];
+  // El nombre: el pueblo o el pico más cercano
+  const c = map.getCenter(), near = ['place', 'mountain_peak'].flatMap(l => map.querySourceFeatures('ofm', { sourceLayer: l })).filter(f => f.properties.name && f.geometry.type === 'Point' && !['country', 'state', 'province', 'region', 'continent', 'county', 'city_block', 'plot'].includes(f.properties.class))
+    .map(f => [f.properties.name, dist([c.lat, c.lng], [f.geometry.coordinates[1], f.geometry.coordinates[0]])]).sort((a, b) => a[1] - b[1])[0];
   return { id: 'z' + Date.now(), name: near ? 'Zona de ' + near[0] : 'Zona del ' + new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'long' }), keys: plan(P, 2, 12), km: [(lo[1] - lo[0]) * k, (la[1] - la[0]) * 111.3] };
 }
 let asked = null, askedT;
@@ -677,7 +680,7 @@ function drawPos(lat, lon, acc, h, spd) {
   pos = [lat, lon]; course(pos, acc, h, spd); if (!map) return;
   const first = !who, k = acc / 111320, c = Math.cos(rad(lat)); mark(pos); turn();
   put2('radio', [feat('Polygon', [Array.from({ length: 41 }, (_, i) => [lon + k / c * Math.cos(i * Math.PI / 20), lat + k * Math.sin(i * Math.PI / 20)])])]);
-  first ? aim(0, state === 'idle' ? 16 : TIPOS[kindOf(T)].zoom) : aim(500);
+  first ? aim(0, state === 'idle' ? 16 : TIPOS[kindOf(T)].zoom) : aim(sim ? 0 : 500);
 }
 function clearPos() { dot?.remove(); who?.remove(); dot = who = pos = hdg = anchor = null; put2('radio', []); }
 
