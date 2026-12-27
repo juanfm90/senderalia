@@ -1,0 +1,171 @@
+package io.github.juanfm90.senderalia
+
+import android.Manifest.permission.ACCESS_COARSE_LOCATION
+import android.Manifest.permission.ACCESS_FINE_LOCATION
+import android.Manifest.permission.POST_NOTIFICATIONS
+import android.annotation.SuppressLint
+import android.content.ActivityNotFoundException
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.location.LocationManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
+import android.util.Base64
+import android.view.ViewGroup.LayoutParams
+import android.webkit.GeolocationPermissions
+import android.webkit.JavascriptInterface
+import android.webkit.RenderProcessGoneDetail
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.widget.FrameLayout
+import android.widget.Toast
+import androidx.activity.ComponentActivity
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.location.LocationManagerCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.webkit.WebViewAssetLoader
+
+/** Muestra Senderalia (la misma web, incluida en la app) y le presta la grabación nativa. */
+class MainActivity : ComponentActivity() {
+    private lateinit var web: WebView
+    private var afterPermission: ((Boolean) -> Unit)? = null
+    private var pickFile: ValueCallback<Array<Uri>>? = null
+    private var toSave: ByteArray? = null
+
+    private val askPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        afterPermission?.invoke(hasFine()); afterPermission = null
+    }
+    private val openFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        pickFile?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(it.resultCode, it.data)); pickFile = null
+    }
+    private val createFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        val uri = it.data?.data
+        val bytes = toSave
+        toSave = null
+        if (uri == null || bytes == null) return@registerForActivityResult
+        val ok = runCatching { contentResolver.openOutputStream(uri, "wt")!!.use { o -> o.write(bytes) } }.isSuccess
+        Toast.makeText(this, if (ok) "Guardado" else "No se ha podido guardar", Toast.LENGTH_SHORT).show()
+    }
+
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        val assets = WebViewAssetLoader.Builder().addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this)).build()
+        web = WebView(this).apply {
+            setBackgroundColor(getColor(R.color.tinta))
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.setGeolocationEnabled(true)
+            settings.allowFileAccess = false
+            settings.textZoom = 100
+            // Los servidores de mapas piden que cada app se identifique
+            settings.userAgentString += " Senderalia/1.0 (+https://github.com/juanfm90/senderalia)"
+            addJavascriptInterface(Bridge(), "SenderaliaNative")
+            webViewClient = object : WebViewClient() {
+                override fun shouldInterceptRequest(v: WebView, r: WebResourceRequest) = assets.shouldInterceptRequest(r.url)
+                override fun shouldOverrideUrlLoading(v: WebView, r: WebResourceRequest): Boolean {
+                    if (r.url.host == HOST) return false
+                    try { startActivity(Intent(Intent.ACTION_VIEW, r.url)) } catch (e: ActivityNotFoundException) { /* no hay navegador */ }
+                    return true
+                }
+                override fun onRenderProcessGone(v: WebView, d: RenderProcessGoneDetail): Boolean { recreate(); return true }
+            }
+            webChromeClient = object : WebChromeClient() {
+                override fun onGeolocationPermissionsShowPrompt(origin: String, cb: GeolocationPermissions.Callback) =
+                    withPermission { cb.invoke(origin, it, false) }
+                override fun onShowFileChooser(v: WebView, cb: ValueCallback<Array<Uri>>, p: FileChooserParams): Boolean {
+                    pickFile?.onReceiveValue(null); pickFile = cb
+                    openFile.launch(Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"))
+                    return true
+                }
+            }
+        }
+        val root = FrameLayout(this).apply {
+            setBackgroundColor(getColor(R.color.tinta))
+            addView(web, LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, w ->
+            val i = w.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout() or WindowInsetsCompat.Type.ime())
+            v.setPadding(i.left, i.top, i.right, i.bottom)
+            WindowInsetsCompat.CONSUMED
+        }
+        setContentView(root)
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            // La web cierra lo que tenga abierto; si no hay nada, la app pasa a segundo plano
+            override fun handleOnBackPressed() = web.evaluateJavascript("window.nativeBack ? nativeBack() : false") { if (it != "true") moveTaskToBack(true) }
+        })
+        web.loadUrl("https://$HOST/index.html")
+    }
+
+    override fun onStart() { super.onStart(); web.onResume() }
+    override fun onStop() { web.onPause(); super.onStop() }
+    override fun onDestroy() { (web.parent as? FrameLayout)?.removeView(web); web.destroy(); super.onDestroy() }
+
+    private fun has(p: String) = checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+    private fun hasFine() = has(ACCESS_FINE_LOCATION)
+
+    private fun withPermission(then: (Boolean) -> Unit) {
+        val ask = mutableListOf<String>()
+        if (!hasFine()) ask += listOf(ACCESS_FINE_LOCATION, ACCESS_COARSE_LOCATION)
+        if (Build.VERSION.SDK_INT >= 33 && !has(POST_NOTIFICATIONS)) ask += POST_NOTIFICATIONS
+        if (hasFine() && ask.isEmpty()) return then(true)
+        val before = afterPermission // si ya se está preguntando, avisa a los dos
+        afterPermission = { ok -> before?.invoke(ok); then(ok) }
+        if (before == null) askPermission.launch(ask.toTypedArray())
+    }
+
+    private fun js(code: String) = web.evaluateJavascript(code, null)
+
+    /** Lo que la web puede pedir a la app */
+    inner class Bridge {
+        /** Empieza a grabar o sigue tras una pausa. Con reset borra los puntos de la grabación anterior. */
+        @JavascriptInterface
+        fun start(reset: Boolean) {
+            if (reset) Track.clear(this@MainActivity)
+            runOnUiThread {
+                withPermission { ok ->
+                    when {
+                        !ok -> js("nativeError('permiso')")
+                        !LocationManagerCompat.isLocationEnabled(getSystemService(LocationManager::class.java)) -> js("nativeError('apagada')")
+                        else -> runCatching { RecorderService.start(this@MainActivity) }.onFailure { js("nativeError('servicio')") }
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface fun stop() = RecorderService.stop(this@MainActivity)
+        @JavascriptInterface fun recording() = Track.isOn(this@MainActivity)
+        @JavascriptInterface fun startedAt() = Track.start(this@MainActivity).toDouble()
+        @JavascriptInterface fun read(from: Double) = Track.read(this@MainActivity, from.toLong())
+
+        /** Guarda un archivo donde elija el usuario */
+        @JavascriptInterface
+        fun save(name: String, mime: String, base64: String) {
+            val bytes = Base64.decode(base64, Base64.DEFAULT)
+            runOnUiThread {
+                toSave = bytes
+                val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name)
+                try { createFile.launch(i) } catch (e: ActivityNotFoundException) { toSave = null; Toast.makeText(this@MainActivity, "Este móvil no puede guardar archivos", Toast.LENGTH_LONG).show() }
+            }
+        }
+
+        @JavascriptInterface
+        fun unrestricted() = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+
+        /** Ajustes de la app, donde se quita la restricción de batería */
+        @JavascriptInterface
+        fun batterySettings() = runOnUiThread {
+            startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+        }
+    }
+
+    companion object { private const val HOST = "appassets.androidplatform.net" }
+}

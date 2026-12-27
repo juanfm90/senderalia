@@ -2,7 +2,7 @@
 
 Graba tus rutas con el GPS del móvil y revívelas en 3D sobre foto aérea real. Para senderismo, trekking y correr.
 
-Es una app web en un solo archivo, `index.html`. No hay que instalar nada y funciona sin registro. Si creas una cuenta, tus recorridos se guardan también en la nube.
+Es una app web, `index.html`, y también una app Android que graba con el móvil bloqueado. No hay que instalar nada y funciona sin registro. Si creas una cuenta, tus recorridos se guardan también en la nube.
 
 ## Qué hace
 
@@ -18,7 +18,21 @@ Es una app web en un solo archivo, `index.html`. No hay que instalar nada y func
 
 Incluye dos simulaciones para probarla sin salir de casa: de Guadalajara a la Peña Hueva y la subida a Peñalara desde Cotos.
 
-## Cómo usarla
+## App Android
+
+Descarga el instalador desde [la última versión](https://github.com/juanfm90/senderalia/releases/latest) y ábrelo en el móvil. Necesita Android 8 o posterior.
+
+La app lleva dentro la misma web y le añade un servicio en Kotlin que graba el GPS con la pantalla apagada o con otra app abierta. Mientras graba, muestra una notificación fija. Si tu móvil corta la grabación, quita la restricción de batería desde **Mis recorridos > Cuenta**.
+
+GitHub Actions compila un instalador nuevo cada vez que cambia la app. El código está en `android/`:
+
+- `MainActivity.kt` muestra la web y le presta las funciones del móvil.
+- `RecorderService.kt` graba el GPS en segundo plano.
+- `Track.kt` guarda los puntos en un archivo hasta que la web los recoge.
+
+La llave de firma del repositorio, `pruebas.keystore`, es pública y solo sirve para probar. Antes de repartir la app hay que cambiarla por una privada.
+
+## Cómo usar la web
 
 El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es GitHub Pages:
 
@@ -40,7 +54,7 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 ## Limitaciones
 
 - Con el avance hacia arriba, los nombres del mapa giran con él, porque el mapa es una imagen.
-- **La pantalla tiene que estar encendida y la página a la vista.** Si bloqueas el móvil o cambias de app, deja de grabar. Es un límite de los navegadores.
+- **En la web, la pantalla tiene que estar encendida y la página a la vista.** Si bloqueas el móvil o cambias de app, deja de grabar. Es un límite de los navegadores; la app Android no lo tiene.
 - Sin cuenta, los recorridos se borran si limpias los datos del navegador. Descarga una copia de vez en cuando.
 - Las simulaciones no se suben a la nube, ni tampoco los recorridos que pasen de 1 MB comprimidos.
 - Sin cobertura no se cargan los mapas, pero la ruta se sigue grabando si la página ya estaba abierta.
@@ -89,6 +103,8 @@ Al principio del código de `index.html` hay un bloque llamado «Ajustes que pue
 Los servidores de OpenStreetMap y OpenTopoMap son gratuitos y están pensados para un uso moderado. Si la app llega a tener muchos usuarios, habrá que cambiar de proveedor.
 
 **Software**
+
+Las librerías están en `lib/`, con sus licencias.
 
 - [Leaflet](https://leafletjs.com), BSD de 2 cláusulas
 - [three.js](https://threejs.org), MIT

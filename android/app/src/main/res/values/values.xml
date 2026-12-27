@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Senderalia</string>
+    <color name="tinta">#17181A</color>
+    <color name="rojo">#C8102E</color>
+    <style name="Senderalia" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/tinta</item>
+        <item name="android:statusBarColor">@color/tinta</item>
+        <item name="android:navigationBarColor">@color/tinta</item>
+        <item name="android:colorAccent">@color/rojo</item>
+    </style>
+</resources>
