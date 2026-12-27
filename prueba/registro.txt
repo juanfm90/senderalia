@@ -1,0 +1,50 @@
+Performing Streamed Install
+Success
+Status: ok
+TotalTime: 2076
+  arranque: 
+== registro arranque
+12-27 22:27:30.776  3630  3630 I wm_on_paused_called: [61026386,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,0]
+12-27 22:27:30.806   520  2238 I wm_add_to_stopping: [0,61026386,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,makeInvisible]
+12-27 22:27:31.131   520   539 V WindowManager:     info={id=8 t=OPEN f=0x0 trk=0 r=[0@Point(0, 0)] c=[{WCT{RemoteToken{5067823 Task{3e5aa9f #8 type=standard A=10192:io.github.juanfm90.senderalia}}} m=OPEN f=NONE leash=Surface(nam
+12-27 22:27:31.150   831   868 V WindowManagerShell:  Checking filter Pair{{types=[] flags=0x0] notFlags=0x100 checks=[{atype=home independent=true modes=[OPEN,TO_FRONT] flags=NONE mustBeTask=false order=TOP topActivity=ComponentI
+12-27 22:27:31.344   520   543 I wm_wallpaper_surface: [0,0,Window{48b2e8e u0 com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity}]
+12-27 22:27:31.447   520   610 I am_freeze: [4645,com.google.android.webview]
+12-27 22:27:31.501   520   533 I am_proc_start: [0,5017,10192,io.github.juanfm90.senderalia,next-top-activity,{io.github.juanfm90.senderalia/io.github.juanfm90.senderalia.MainActivity}]
+12-27 22:27:31.501   520   533 I am_proc_bound: [0,5017,io.github.juanfm90.senderalia]
+12-27 22:27:31.503   520   533 I wm_restart_activity: [0,144370750,8,io.github.juanfm90.senderalia/.MainActivity]
+12-27 22:27:31.507   520   533 I wm_set_resumed_activity: [0,io.github.juanfm90.senderalia/.MainActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-27 22:27:31.797   520   610 I am_compact: [4645,com.google.android.webview,ANON,73008,47808,24632,24496,-2240,0,-2240,2240,327,SOME,0,955,19,113640,-488]
+12-27 22:27:31.818   520   610 I am_unfreeze: [2854,com.google.android.webview:webview_service,6]
+12-27 22:27:31.929   520   550 I am_proc_start: [0,5058,99000,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0,,{io.github.juanfm90.senderalia/org.chromium.content.app.SandboxedProc
+12-27 22:27:31.958   520  1250 I am_proc_bound: [0,5058,com.google.android.webview:sandboxed_process0:org.chromium.content.app.SandboxedProcessService0:0]
+12-27 22:27:32.241  5017  5017 I wm_on_create_called: [144370750,io.github.juanfm90.senderalia.MainActivity,performCreate,560]
+12-27 22:27:32.247  5017  5017 I wm_on_start_called: [144370750,io.github.juanfm90.senderalia.MainActivity,handleStartActivity,0]
+12-27 22:27:32.257  5017  5017 I wm_on_resume_called: [144370750,io.github.juanfm90.senderalia.MainActivity,RESUME_ACTIVITY,0]
+12-27 22:27:32.307   520   550 I am_proc_start: [0,5103,10134,com.google.android.webview:webview_apk,service,{com.google.android.webview/org.chromium.android_webview.nonembedded.AwComponentUpdateService}]
+12-27 22:27:32.351  5017  5017 I wm_on_top_resumed_gained_called: [144370750,io.github.juanfm90.senderalia.MainActivity,topStateChangedWhenResumed]
+12-27 22:27:32.405   520  1250 I am_proc_bound: [0,5103,com.google.android.webview:webview_apk]
+12-27 22:27:32.767   520   539 I wm_activity_launch_time: [0,144370750,io.github.juanfm90.senderalia/.MainActivity,2076]
+12-27 22:27:32.767   520   539 I ActivityTaskManager: Displayed io.github.juanfm90.senderalia/.MainActivity for user 0: +2s76ms
+12-27 22:27:32.797   520   542 I wm_stop_activity: [0,61026386,com.google.android.apps.nexuslauncher/.NexusLauncherActivity]
+12-27 22:27:32.868  3630  3630 I wm_on_stop_called: [61026386,com.google.android.apps.nexuslauncher.NexusLauncherActivity,STOP_ACTIVITY_ITEM,58]
+12-27 22:27:41.778   520   548 I am_pss  : [5017,10192,io.github.juanfm90.senderalia,73294848,49627136,348160,212398080,0,2,5]
+  inicio: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Relieve|Mis recorridos|Guardar mapa|Senderalia|GPS ±5 m|0,00|km|Tiempo|0:00|min/km|–|km/h|–|Subida, m|0|Actividad: |Senderismo|Actividad|
+webview     versionName=113.0.5672.136
+toca [Guardar mapa] -> 869 1069
+toca [Sí, guardar] -> 901 1069
+  descarga: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Relieve|Mis recorridos|Guardar mapa|Mapa guardado: 7,4 MB. Se usará solo cuando no haya conexión o para gastar menos datos.|Senderalia|GPS ±5 m|0,00|km|Tiempo|0:00|min/km|–|km/h|–|Subida, m|0|Actividad: |Senderismo|
+toca [Grabar] -> 542 1990
+  grabando: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Norte arriba|Relieve|Grabando|GPS ±5 m|0,02|km|Tiempo|0:18|min/km|–|km/h|0,0|Subida, m|0|Pausar|
+bloqueado: 1
+  tras 45 s bloqueado: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Norte arriba|Relieve|Grabando|GPS ±5 m|0,02|km|Tiempo|0:18|min/km|–|km/h|0,0|Subida, m|0|Pausar|
+== sin red
+connect: Network is unreachable
+Status: ok
+  reabierta sin red: 
+toca [Terminar] -> 
+  3D sin red: 
+toca [Repetir] -> 
+toca [Ver en 2D] -> 
+  fin: 
+servicio al terminar: 1
