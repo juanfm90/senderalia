@@ -1,0 +1,44 @@
+Performing Streamed Install
+Success
+escritura concedida
+package:com.google.android.health.connect.backuprestore
+package:com.google.android.healthconnect.controller
+Status: ok
+  inicio: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Relieve|Mis recorridos|Guardar mapa|Senderalia|GPS ±5 m|0,00|km|Tiempo|0:00|min/km|–|km/h|–|Subida, m|0|Actividad: |Senderismo|Actividad|
+toca [Grabar] -> 542 1990
+Starting: Intent { cmp=io.github.juanfm90.senderalia/.Semilla }
+--------- beginning of main
+12-27 23:19:59.894  5601  5601 I SEMILLA : guardadas 180
+Starting: Intent { cmp=io.github.juanfm90.senderalia/.MainActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+  resumen: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Map|Foto aérea: |PNOA| CC BY 4.0 scne.es · Terreno: |Tilezen| · Nombres: |OpenFreeMap| © |OpenMapTiles| © |OpenStreetMap|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|
+toca [Añadir] -> 920 1922
+  permiso: Get Started with Health Connect|Health Connect stores your health and fitness data, giving you a simple way to sync the different apps on your phone|Share data with your apps|Choose the data each app can read or write to Health Connect|Manage your settings and privacy|Change app permissions and manage your data at any time|Go back|Get started|
+UI hierchary dumped to: /sdcard/v.xml
+text="Go back" resource-id="com.android.healthconnect.controller:id/go_back_button" class="android.widget.Button" package="com.google.android.healthconnect.controller" content-desc="" checkable="false
+text="Get started" resource-id="com.android.healthconnect.controller:id/get_started_button" class="android.widget.Button" package="com.google.android.healthconnect.controller" content-desc="" checkabl
+toca [Allow all] -> 
+toca [Permitir todo] -> 
+toca [Allow] -> 
+  con pulso: Get Started with Health Connect|Health Connect stores your health and fitness data, giving you a simple way to sync the different apps on your phone|Share data with your apps|Choose the data each app can read or write to Health Connect|Manage your settings and privacy|Change app permissions and manage your data at any time|Go back|Get started|
+Starting: Intent { act=android.intent.action.VIEW_PERMISSION_USAGE cat=[android.intent.category.HEALTH_PERMISSIONS] cmp=io.github.juanfm90.senderalia/.ViewPermissionUsageActivity }
+
+Exception occurred while executing 'start':
+java.lang.SecurityException: Permission Denial: starting Intent { act=android.intent.action.VIEW_PERMISSION_USAGE cat=[android.intent.category.HEALTH_PERMISSIONS] flg=0x10000000 cmp=io.github.juanfm90.senderalia/.ViewPermissionUsageActivity } from null (pid=6350, uid=2000) requires android.permission.START_VIEW_PERMISSION_USAGE
+	at com.android.server.wm.ActivityTaskSupervisor.checkStartAnyActivityPermission(ActivityTaskSupervisor.java:1136)
+	at com.android.server.wm.ActivityStarter.executeRequest(ActivityStarter.java:1069)
+	at com.android.server.wm.ActivityStarter.execute(ActivityStarter.java:742)
+	at com.android.server.wm.ActivityTaskManagerService.startActivityAsUser(ActivityTaskManagerService.java:1288)
+	at com.android.server.wm.ActivityTaskManagerService.startActivityAsUser(ActivityTaskManagerService.java:1239)
+	at com.android.server.am.ActivityManagerService.startActivityAsUserWithFeature(ActivityManagerService.java:3248)
+	at com.android.server.am.ActivityManagerShellCommand.runStartActivity(ActivityManagerShellCommand.java:724)
+	at com.android.server.am.ActivityManagerShellCommand.onCommand(ActivityManagerShellCommand.java:233)
+	at com.android.modules.utils.BasicShellCommandHandler.exec(BasicShellCommandHandler.java:97)
+	at android.os.ShellCommand.exec(ShellCommand.java:38)
+	at com.android.server.am.ActivityManagerService.onShellCommand(ActivityManagerService.java:9697)
+	at android.os.Binder.shellCommand(Binder.java:1068)
+	at android.os.Binder.onTransact(Binder.java:888)
+	at android.app.IActivityManager$Stub.onTransact(IActivityManager.java:5267)
+	at com.android.server.am.ActivityManagerService.onTransact(ActivityManagerService.java:2720)
+	at android.os.Binder.execTransactInternal(Binder.java:1344)
+	at android.os.Binder.execTransact(Binder.java:1275)
