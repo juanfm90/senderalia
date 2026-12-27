@@ -16,6 +16,7 @@ import java.time.Instant
 /** Lee de Health Connect el pulso que ha dejado allí el reloj (Garmin Connect u otra app). Solo lectura. */
 object Pulse {
     const val PERMISSION = "android.permission.health.READ_HEART_RATE"
+    private const val BEFORE = 24 * 3600_000L // Health Connect busca por la hora en que empieza cada registro, y el reloj pudo empezar antes que la ruta
     private const val GARMIN = "com.garmin.android.apps.connectmobile"
 
     /** no: este móvil no tiene Health Connect integrado. pedir: falta el permiso. ok: se puede leer. */
@@ -32,7 +33,7 @@ object Pulse {
         val found = HashMap<String, MutableList<LongArray>>()
         fun page(token: Long?) {
             val request = ReadRecordsRequestUsingFilters.Builder(HeartRateRecord::class.java)
-                .setTimeRangeFilter(TimeInstantRangeFilter.Builder().setStartTime(Instant.ofEpochMilli(from)).setEndTime(Instant.ofEpochMilli(to)).build())
+                .setTimeRangeFilter(TimeInstantRangeFilter.Builder().setStartTime(Instant.ofEpochMilli(from - BEFORE)).setEndTime(Instant.ofEpochMilli(to)).build())
                 .setPageSize(1000).apply { if (token != null) setPageToken(token) }.build()
             hc.readRecords(request, c.mainExecutor, object : OutcomeReceiver<ReadRecordsResponse<HeartRateRecord>, HealthConnectException> {
                 override fun onResult(r: ReadRecordsResponse<HeartRateRecord>) {
