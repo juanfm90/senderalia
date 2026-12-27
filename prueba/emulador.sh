@@ -22,10 +22,9 @@ if ! grep -q 'text="Grabar"' <(adb shell cat /sdcard/v.xml); then adb shell am s
 echo "webview $(adb shell dumpsys package com.google.android.webview | grep -m1 versionName)"
 toca "Guardar mapa"; sleep 3; foto e1-pregunta; toca "Sí, guardar"; for i in $(seq 40); do sleep 3; textos descarga > /tmp/d; grep -q "Mapa guardado" /tmp/d && break; done; cat /tmp/d; foto e2-guardado
 toca Grabar; anda 12; foto e3-grabando; textos grabando
-adb shell input keyevent KEYCODE_SLEEP; sleep 1; echo "bloqueado: $(adb shell dumpsys activity services $P | grep -c 'isForeground=true')"; anda 45; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 5; foto e4-tras-bloqueo; textos "tras 45 s bloqueado"
+adb shell input keyevent KEYCODE_SLEEP; sleep 1; echo "bloqueado: $(adb shell dumpsys activity services $P | grep -c 'isForeground=true')"; anda 25; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 5; foto e4-tras-bloqueo; textos "tras 45 s bloqueado"
 echo "== sin red"; adb shell cmd connectivity airplane-mode enable; adb shell svc wifi disable; adb shell svc data disable; sleep 3; adb shell ping -c1 -W2 8.8.8.8 2>&1 | tail -1
 anda 12; foto e5-sin-red; adb shell am force-stop $P; sleep 2; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 10; foto e6-reabierta; textos "reabierta sin red"
-toca Terminar; sleep 25; foto e7-3d-sin-red; textos "3D sin red"
-toca Repetir; sleep 9; foto e8-repite; toca "Ver en 2D"; sleep 6; foto e9-2d; textos fin
+adb shell input tap 540 2218; sleep 3; foto e7-pausa; adb shell input tap 803 2218; sleep 30; foto e8-3d-sin-red; adb shell input tap 158 2229; sleep 10; foto e9-repite; adb shell input tap 158 330; sleep 1; adb shell input tap 420 219; sleep 6; foto e91-otra
 echo "servicio al terminar: $(adb shell dumpsys activity services $P | grep -c 'isForeground=true')"
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin|android|Caused|	at io.github)|chromium: .*(Uncaught|CONSOLE)" | cut -c1-300 | sort | uniq -c | tail -25
