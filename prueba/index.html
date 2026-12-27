@@ -9,7 +9,7 @@ if (kind === 'osm' || kind === 'topo') {
   L.polyline(P.map(x => [x[0], x[1]]), { color: '#17181a', weight: 8 }).addTo(m); L.polyline(P.map(x => [x[0], x[1]]), { color: '#ff5a1f', weight: 5 }).addTo(m);
 } else {
   const D = new mlcontour.DemSource({ url: DEM, encoding: 'terrarium', maxzoom: 13, worker: true }); D.setupMaplibre(maplibregl);
-  const st = estilo(D.contourProtocolUrl({ thresholds: { 11: [100, 500], 12: [50, 200], 13: [20, 100], 14: [20, 100] }, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours' }));
+  const st = estilo(D.contourProtocolUrl({ thresholds: { 11: [100, 500], 12: [20, 100], 13: [20, 100], 14: [20, 100] }, elevationKey: 'ele', levelKey: 'level', contourLayer: 'contours' }));
   if (p) st.terrain = { source: 'dem', exaggeration: 1 };
   if (kind === 'foto') { st.sources.foto = { type: 'raster', tiles: ['https://tms-pnoa-ma.idee.es/1.0.0/pnoa-ma/{z}/{x}/{y}.jpeg'], scheme: 'tms', tileSize: 256, maxzoom: 18 }; st.layers = [{ id: 'foto', type: 'raster', source: 'foto' }, ...st.layers.filter(l => ['pico', 'lugar'].includes(l.id))]; }
   document.body.style.background = 'linear-gradient(#1c3561,#42557a 32%)';

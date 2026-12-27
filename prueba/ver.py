@@ -16,7 +16,7 @@ async def main():
         await g.close()
     for r,l in V.items():
         for i,(a,z,_) in enumerate(l):
-            for k in('osm','topo','nuevo'):await shot(f'{r}{i}-{k}',f'k={k}&r={r}&z={z}&c={a[0]},{a[1]}',"JSON.stringify([...M.querySourceFeatures('ofm',{sourceLayer:'poi'}).reduce((o,f)=>o.set(f.properties.class+'/'+f.properties.subclass,(o.get(f.properties.class+'/'+f.properties.subclass)||0)+1),new Map())])" if k=='nuevo' else None)
+            for k in('osm','topo','nuevo'):await shot(f'{r}{i}-{k}',f'k={k}&r={r}&z={z}&c={a[0]},{a[1]}',"JSON.stringify([...new Set(M.querySourceFeatures('ofm',{sourceLayer:'poi'}).filter(f=>/hut|shelter|spring|water|viewpoint|picnic/.test(f.properties.subclass)).map(f=>f.properties.subclass+': '+(f.properties.name||'-')))])" if k=='nuevo' else None)
         a=l[1][0];await shot(f'{r}-giro',f'k=nuevo&r={r}&z={l[1][1]}&c={a[0]},{a[1]}&b=130')
         for k in('nuevo','foto'):await shot(f'{r}-3d-{k}',f'k={k}&r={r}&z=14.2&c={a[0]},{a[1]}&b={-15 if r=="penalara" else 45}&p=72')
     await b.close()
