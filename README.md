@@ -1,0 +1,70 @@
+# Senderalia
+
+Graba tus rutas con el GPS del móvil y revívelas en 3D sobre foto aérea real. Para senderismo, trekking y correr.
+
+Es una app web en un solo archivo, `index.html`. No hay que instalar nada, no pide registro y tus recorridos se quedan en tu navegador.
+
+## Qué hace
+
+- **Graba** el recorrido y lo dibuja en vivo sobre un callejero, un mapa de relieve o la foto aérea.
+- **Muestra los datos:** distancia, tiempo, ritmo, velocidad, altitud, pendiente y subida acumulada.
+- **Enseña la ruta en 3D**, con la línea coloreada según la pendiente.
+- **Repite el recorrido** con el mapa en grande y el perfil de altitud debajo.
+- **Exporta** en GPX (para Strava, Garmin o Wikiloc) y como imagen para compartir.
+- **Recupera** la grabación si la página se cierra a medias.
+
+Incluye dos simulaciones para probarla sin salir de casa: de Guadalajara a la Peña Hueva y la subida a Peñalara desde Cotos.
+
+## Cómo usarla
+
+El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es GitHub Pages:
+
+1. En el repositorio, entra en **Settings > Pages**.
+2. En **Source**, elige **Deploy from a branch**, y después la rama `main` y la carpeta `/ (root)`.
+3. Guarda y espera un par de minutos. La dirección aparece en esa misma página.
+4. Ábrela en el móvil, toca **Grabar** y acepta el permiso de ubicación.
+
+### Gestos en 3D
+
+| Gesto | Qué hace |
+| --- | --- |
+| Un dedo | Mueve el mapa |
+| Pellizcar | Acerca o aleja |
+| Girar dos dedos | Rota la vista |
+| Subir o bajar dos dedos | Inclina la cámara |
+| Doble toque | Acerca |
+
+## Limitaciones
+
+- **La pantalla tiene que estar encendida y la página a la vista.** Si bloqueas el móvil o cambias de app, deja de grabar. Es un límite de los navegadores.
+- Los recorridos se borran si limpias los datos del navegador. Descarga el GPX de los que quieras conservar.
+- Sin cobertura no se cargan los mapas, pero la ruta se sigue grabando si la página ya estaba abierta.
+- La foto aérea solo cubre España. Fuera se usa el mapa topográfico.
+- Las altitudes salen de un modelo del terreno y son aproximadas. No uses la app como única referencia para orientarte en la montaña.
+- Las rutas de las simulaciones son ejemplos. No se ha comprobado el estado de los caminos.
+
+## Privacidad
+
+Los recorridos se guardan en tu navegador y no se envían a ningún sitio. Al cargar los mapas, sus servidores ven tu dirección IP y la zona que consultas, como en cualquier web con mapa.
+
+## Ajustes
+
+Al principio del código de `index.html` hay un bloque llamado «Ajustes que puedes tocar», con la precisión mínima del GPS, el filtro de desnivel y los colores de la pendiente.
+
+## Créditos
+
+**Mapas y datos**
+
+- Foto aérea: PNOA CC BY 4.0 [scne.es](https://www.scne.es)
+- Mapa topográfico de la Peña Hueva: MTN CC BY 4.0 [scne.es](https://www.scne.es)
+- Callejero y rutas de ejemplo: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL
+- Mapa de relieve: © [OpenTopoMap](https://opentopomap.org), CC-BY-SA
+- Altitudes: Terrain Tiles, de Mapzen y Tilezen ([fuentes y atribución](https://github.com/tilezen/joerd/blob/master/docs/attribution.md))
+
+Los servidores de OpenStreetMap y OpenTopoMap son gratuitos y están pensados para un uso moderado. Si la app llega a tener muchos usuarios, habrá que cambiar de proveedor.
+
+**Software**
+
+- [Leaflet](https://leafletjs.com), BSD de 2 cláusulas
+- [three.js](https://threejs.org), MIT
+- Tipografía Overpass, SIL Open Font License
