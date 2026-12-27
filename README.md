@@ -10,7 +10,7 @@ Es una app web en un solo archivo, `index.html`. No hay que instalar nada y func
 - **Te sitúa en el mapa** al abrirla y, mientras grabas, te sigue con tu avance hacia arriba o con el norte arriba.
 - **Muestra los datos:** distancia, tiempo, ritmo, velocidad, altitud, pendiente y subida acumulada.
 - **Enseña la ruta en 3D**, con la línea coloreada según la pendiente.
-- **Repite el recorrido** con el mapa en grande y el perfil de altitud debajo.
+- **Repite el recorrido** con el mapa en grande y el perfil de altitud debajo, siguiendo tu avance o con el norte arriba.
 - **Exporta** en GPX (para Strava, Garmin o Wikiloc) y como imagen para compartir.
 - **Recupera** la grabación si la página se cierra a medias.
 - **Sincroniza** los recorridos entre dispositivos, si creas una cuenta.
