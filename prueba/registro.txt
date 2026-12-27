@@ -4,11 +4,11 @@ escritura concedida
 package:com.google.android.health.connect.backuprestore
 package:com.google.android.healthconnect.controller
 Status: ok
-  inicio: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Relieve|Mis recorridos|Guardar mapa|Senderalia|GPS ±5 m|0,00|km|Tiempo|0:00|min/km|–|km/h|–|Subida, m|0|Actividad: |Senderismo|Actividad|
+  inicio: 
 toca [Grabar] -> 542 1990
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.Semilla }
 --------- beginning of main
-12-27 23:26:15.274  5391  5391 I SEMILLA : guardadas 180
+12-27 23:33:33.808  5631  5631 I SEMILLA : guardadas 180
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.MainActivity }
 Warning: Activity not started, intent has been delivered to currently running top-most instance.
   resumen: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Map|Foto aérea: |PNOA| CC BY 4.0 scne.es · Terreno: |Tilezen| · Nombres: |OpenFreeMap| © |OpenMapTiles| © |OpenStreetMap|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|
@@ -23,4 +23,3 @@ toca [Allow] -> 906 2227
       android.permission.health.READ_HEART_RATE
         android.permission.health.READ_HEART_RATE: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
 Status: ok
-toca [Mis recorridos] -> 
