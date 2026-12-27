@@ -7,6 +7,7 @@ Es una app web en un solo archivo, `index.html`. No hay que instalar nada y func
 ## Qué hace
 
 - **Graba** el recorrido y lo dibuja en vivo sobre un callejero, un mapa de relieve o la foto aérea.
+- **Te sitúa en el mapa** al abrirla y, mientras grabas, te sigue con tu avance hacia arriba o con el norte arriba.
 - **Muestra los datos:** distancia, tiempo, ritmo, velocidad, altitud, pendiente y subida acumulada.
 - **Enseña la ruta en 3D**, con la línea coloreada según la pendiente.
 - **Repite el recorrido** con el mapa en grande y el perfil de altitud debajo.
@@ -38,6 +39,7 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 
 ## Limitaciones
 
+- Con el avance hacia arriba, los nombres del mapa giran con él, porque el mapa es una imagen.
 - **La pantalla tiene que estar encendida y la página a la vista.** Si bloqueas el móvil o cambias de app, deja de grabar. Es un límite de los navegadores.
 - Sin cuenta, los recorridos se borran si limpias los datos del navegador. Descarga una copia de vez en cuando.
 - Las simulaciones no se suben a la nube, ni tampoco los recorridos que pasen de 1 MB comprimidos.

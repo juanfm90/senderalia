@@ -22,8 +22,16 @@ button{min-height:48px;border:0;border-radius:10px;padding:4px 16px 0;background
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
 
-#wrap{position:relative;flex:1;isolation:isolate}
+#wrap{position:relative;flex:1;isolation:isolate;overflow:hidden}
 #map{position:absolute;inset:0;z-index:0;background:var(--map)}
+#map.nav{transition:transform .35s linear;touch-action:none}
+#wrap>.leaflet-control-attribution{position:absolute;right:0;bottom:0;z-index:500;margin:0;padding:2px 6px 0;background:#ffffffd9;color:#333;font-size:12px;line-height:1.4}
+#wrap>.leaflet-control-attribution a{color:#0b5c8a}
+.who{display:block;width:44px;height:44px;transition:transform .35s linear}
+#way{display:flex;align-items:center;gap:8px;padding-inline:12px 14px}
+#way svg{flex:none;transition:transform .35s linear}
+#way span{padding-top:4px}
+#wrap #way{padding-top:0}
 .over{position:absolute;z-index:1000;display:flex;gap:8px}
 .over button{background:var(--ink);min-height:44px;box-shadow:0 1px 5px #0005}
 #top{top:calc(12px + env(safe-area-inset-top,0px));right:12px}
@@ -88,6 +96,7 @@ h1{font-size:28px;line-height:1.1;margin:0}
 #cloud{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding:10px 14px;border-radius:10px;background:var(--red)}
 #cloud[data-in]{background:#26282b}
 #cloud button{flex:none}
+#clean{width:100%;margin-top:20px}
 #items button{display:block;width:100%;margin-bottom:8px;padding:12px 14px 10px;text-align:left}
 #items span{display:block;font-weight:400;font-size:15px}
 @media (orientation:landscape) and (max-height:500px){
@@ -103,7 +112,7 @@ h1{font-size:28px;line-height:1.1;margin:0}
     <span class="tag" id="t0">Salida</span><span class="tag" id="t1">Punto más alto</span>
     <div id="cred"></div>
   </div>
-  <div class="over" id="topl"><button id="mode" hidden>Ver en 3D</button><button id="skin" hidden>Mapa</button></div>
+  <div class="over" id="topl"><button id="way" hidden><svg id="needle" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1l4 10H7z" fill="#ee2b3b"/><path d="M11 21l4-10H7z" fill="#fff"/></svg><span id="wayt"></span></button><button id="mode" hidden>Ver en 3D</button><button id="skin" hidden>Mapa</button></div>
   <div class="over" id="top">
     <button id="layer">Relieve</button>
     <button id="open">Mis recorridos</button>
@@ -160,6 +169,8 @@ h1{font-size:28px;line-height:1.1;margin:0}
   <header><h1>Mis recorridos</h1><button id="back">Volver</button></header>
   <div id="cloud"><span id="cst" role="status">Guardados solo en este móvil.</span><button id="acc">Entrar</button></div>
   <div id="items"></div>
+  <button id="clean">Vaciar este móvil</button>
+  <p id="cmsg" role="alert"></p>
 </section>
 
 <section id="acct" hidden>
@@ -306,10 +317,14 @@ function note(text, secs = 7) {
 }
 
 // ---------- Mapa ----------
-let map, casing, line, gaps, slopes, dot, ring, layers, kind = 0;
+let map, casing, line, gaps, slopes, dot, layers, kind = 0;
+let pos = null, who = null, ring = null; // dónde estás: [lat, lon], su icono y el círculo de precisión
+let hdg = null, anchor = null, northUp = load('trazada.rumbo') === 'norte'; // hacia dónde avanzas, en grados
+const fingers = new Set(); let grab = null;
 const KINDS = ['Callejero', 'Relieve', 'Foto aérea'];
 if (window.L) {
-  map = L.map('map', { preferCanvas: true, zoomControl: false }).setView([40.2, -3.7], 6);
+  map = L.map('map', { preferCanvas: true, zoomControl: false }).setView(load('trazada.lugar') || [40.2, -3.7], load('trazada.lugar') ? 15 : 6); // se abre donde estuviste la última vez
+  $('wrap').append(map.attributionControl.getContainer()); // fuera del mapa, para que no gire con él
   const osm = '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
   layers = [
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { crossOrigin: '', maxZoom: 19, attribution: osm }),
@@ -327,7 +342,17 @@ if (window.L) {
   line = L.polyline([], { color: '#c8102e', weight: 5 }).addTo(map);
   slopes = L.layerGroup().addTo(map);
   map.on('dragstart', () => { follow = false; $('center').hidden = false; });
-  new ResizeObserver(() => map.invalidateSize()).observe($('map'));
+  new ResizeObserver(() => layout()).observe($('wrap'));
+  // Con el mapa girado, el arrastre de Leaflet iría torcido: se hace aquí corrigiendo el ángulo
+  const el = $('map');
+  el.addEventListener('pointerdown', e => { fingers.add(e.pointerId); grab = turning() && fingers.size === 1 ? { x: e.clientX, y: e.clientY, on: false } : null; });
+  addEventListener('pointermove', e => {
+    if (!grab || !fingers.has(e.pointerId)) return;
+    const x = e.clientX - grab.x, y = e.clientY - grab.y; if (!grab.on && Math.hypot(x, y) < 6) return;
+    const a = rad(hdg || 0), c = Math.cos(a), n = Math.sin(a); grab = { x: e.clientX, y: e.clientY, on: true };
+    follow = false; $('center').hidden = false; map.panBy([-(x * c - y * n), -(x * n + y * c)], { animate: false });
+  });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { fingers.delete(e.pointerId); grab = null; });
 } else note('No se ha podido cargar el mapa. La grabación funciona, pero sin dibujo.', 0);
 
 function drawTrack() {
@@ -336,23 +361,69 @@ function drawTrack() {
   casing.setLatLngs(s); line.setLatLngs(s); slopes.clearLayers();
   gaps.setLatLngs(s.slice(1).map((g, i) => [s[i][s[i].length - 1], g[0]]));
 }
-function drawPos(lat, lon, acc) {
+// ---------- Dónde estás y hacia dónde vas ----------
+const turning = () => !!map && !northUp && (state === 'rec' || state === 'pause');
+// Al grabar con el avance hacia arriba, el mapa es un cuadrado mayor que la pantalla, centrado en ti, que gira
+function layout() {
   if (!map) return;
-  if (!dot) {
-    ring = L.circle([lat, lon], { radius: acc, stroke: false, fillColor: '#17181a', fillOpacity: .12 }).addTo(map);
-    dot = L.circleMarker([lat, lon], { radius: 8, color: '#fff', weight: 3, fillColor: '#17181a', fillOpacity: 1 }).addTo(map);
-    map.setView([lat, lon], 17);
-  }
-  ring.setLatLng([lat, lon]).setRadius(acc); dot.setLatLng([lat, lon]);
-  if (follow) map.panTo([lat, lon], { animate: false });
+  const el = $('map'), nav = turning(), w = $('wrap').clientWidth, h = $('wrap').clientHeight; if (!w || !h) return;
+  if (nav) { const cy = h * .66, s = Math.ceil(2 * Math.hypot(w / 2, cy)); Object.assign(el.style, { inset: 'auto', left: `${w / 2 - s / 2}px`, top: `${cy - s / 2}px`, width: `${s}px`, height: `${s}px` }); }
+  else el.style.cssText = el.style.cssText.replace(/(inset|left|top|right|bottom|width|height|transform)\s*:[^;]*;?/g, '');
+  el.classList.toggle('nav', nav); map.dragging[nav ? 'disable' : 'enable']();
+  for (const k of ['touchZoom', 'doubleClickZoom', 'scrollWheelZoom']) map.options[k] = nav ? 'center' : true;
+  map.invalidateSize({ animate: false }); if (follow && pos && state !== 'view') map.setView(pos, map.getZoom(), { animate: false });
+  turn();
 }
-function clearPos() { dot?.remove(); ring?.remove(); dot = ring = null; }
+function turn() {
+  const nav = turning(), a = nav ? -(hdg || 0) : 0;
+  if (!nav || follow) { $('map').style.transform = nav ? `rotate(${a}deg)` : ''; $('needle').style.transform = `rotate(${a}deg)`; }
+  const i = who?.getElement()?.firstChild; if (i) { i.style.transform = `rotate(${hdg || 0}deg)`; i.querySelector('.arrow').style.display = hdg == null ? 'none' : ''; i.querySelector('.ball').style.display = hdg == null ? '' : 'none'; }
+}
+// Rumbo: el del GPS si te mueves; si no lo da, el de los últimos metros
+function course(p, acc, h, spd) {
+  let g = null;
+  if (h != null && !Number.isNaN(h) && spd > .7) { g = h; anchor = p; }
+  else if (!anchor) anchor = p;
+  else if (acc <= MAX_ACC && dist(anchor, p) > Math.max(8, acc * .6)) {
+    const a = rad(anchor[0]), b = rad(p[0]), l = rad(p[1] - anchor[1]);
+    g = Math.atan2(Math.sin(l) * Math.cos(b), Math.cos(a) * Math.sin(b) - Math.sin(a) * Math.cos(b) * Math.cos(l)) * 180 / Math.PI; anchor = p;
+  }
+  if (g != null) hdg = hdg == null ? g : hdg + ((g - hdg) % 360 + 540) % 360 * .6 - 180 * .6; // gira por el lado corto y sin saltos
+}
+function drawPos(lat, lon, acc, h, spd) {
+  pos = [lat, lon]; course(pos, acc, h, spd); if (!map) return;
+  if (!who) {
+    ring = L.circle(pos, { radius: acc, stroke: false, fillColor: '#1668e3', fillOpacity: .15, interactive: false }).addTo(map);
+    who = L.marker(pos, { interactive: false, keyboard: false, icon: L.divIcon({ className: '', iconSize: [44, 44], html: '<svg class="who" viewBox="0 0 44 44"><circle class="ball" cx="22" cy="22" r="10" fill="#1668e3" stroke="#fff" stroke-width="4"/><path class="arrow" d="M22 5l13 32-13-7-13 7z" fill="#1668e3" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/></svg>' }) }).addTo(map);
+    if (follow) map.setView(pos, 17, { animate: false });
+  }
+  ring.setLatLng(pos).setRadius(acc); who.setLatLng(pos); turn();
+  if (follow && fingers.size < 2) map.panTo(pos, { animate: false });
+}
+function clearPos() { dot?.remove(); ring?.remove(); who?.remove(); dot = ring = who = pos = hdg = anchor = null; }
+
+// Antes de grabar, te busca y centra el mapa en ti
+let look = null;
+function locate(asked) {
+  if (state !== 'idle' || look !== null || document.hidden || !window.isSecureContext || !navigator.geolocation) return;
+  if (!pos) $('gps').textContent = 'Buscando tu ubicación…';
+  look = navigator.geolocation.watchPosition(({ coords: c }) => {
+    if (state !== 'idle') return;
+    drawPos(c.latitude, c.longitude, c.accuracy, c.heading, c.speed); $('gps').textContent = `GPS ±${Math.round(c.accuracy)} m`;
+    save('trazada.lugar', [+c.latitude.toFixed(3), +c.longitude.toFixed(3)]); $('center').textContent = 'Centrar'; $('center').hidden = follow;
+  }, e => {
+    if (state !== 'idle' || pos) return;
+    if (e.code === 1) { unlook(); if (asked) note('No hay permiso de ubicación. Actívalo para esta página en los ajustes del navegador.', 10); }
+    $('gps').textContent = e.code === 1 ? 'Sin permiso de ubicación' : 'Buscando tu ubicación…'; $('center').textContent = 'Mi ubicación'; $('center').hidden = false;
+  }, { enableHighAccuracy: true, maximumAge: 60000, timeout: 20000 });
+}
+function unlook() { if (look !== null) navigator.geolocation.clearWatch(look); look = null; }
 function fit() { if (map && T && T.segs.length) map.fitBounds(line.getBounds(), { padding: [40, 40], maxZoom: 17 }); }
 
 // ---------- Cada lectura del GPS ----------
-function fix(lat, lon, ele, acc, spd) {
+function fix(lat, lon, ele, acc, spd, h) {
   const t = now();
-  drawPos(lat, lon, acc);
+  drawPos(lat, lon, acc, h, spd);
   $('gps').textContent = `GPS ±${Math.round(acc)} m${acc > MAX_ACC ? ', señal floja' : ''}`;
   if (state !== 'rec' || acc > MAX_ACC) return;
   const p = [+lat.toFixed(6), +lon.toFixed(6), ele == null ? null : +ele.toFixed(1), t];
@@ -380,7 +451,7 @@ function climb(e) {
 function gpsOn() {
   if (sim) return simOn();
   watch = navigator.geolocation.watchPosition(
-    ({ coords: c }) => fix(c.latitude, c.longitude, c.altitude, c.accuracy, c.speed),
+    ({ coords: c }) => fix(c.latitude, c.longitude, c.altitude, c.accuracy, c.speed, c.heading),
     e => {
       if (e.code === 1) {
         if (state === 'rec') pause();
@@ -425,7 +496,9 @@ function go(s) {
   if (!v) { big(false); show3D(false); $('mode').hidden = $('skin').hidden = true; }
   $('open').hidden = s !== 'idle';
   $('del').textContent = 'Borrar';
-  render();
+  $('way').hidden = s !== 'rec' && s !== 'pause'; $('wayt').textContent = northUp ? 'Avance arriba' : 'Norte arriba'; $('center').textContent = 'Centrar';
+  if (s === 'idle') { follow = true; $('center').hidden = true; } else unlook();
+  layout(); render(); if (s === 'idle') locate();
 }
 function render() {
   if (state === 'view') return;
@@ -449,7 +522,8 @@ function record(simulated) {
   if (simulated) useSim(simulated);
   sim = simulated ? { a: 0, timer: 0 } : null; simNow = Date.now();
   T = { id: Date.now(), name: '', start: Date.now(), sim: simulated, ms: 0, dist: 0, up: 0, segs: [] };
-  clearPos(); drawTrack(); simMap(!!simulated);
+  if (simulated) clearPos(); drawTrack(); simMap(!!simulated);
+  if (map && pos) map.setView(pos, 17, { animate: false });
   note(simulated ? 'La simulación dura unos 25 segundos. Al terminar verás el relieve en 3D.' : '');
   if (!simulated) note(navigator.wakeLock ? 'Mantén esta página abierta y a la vista: si bloqueas el móvil o cambias de app, deja de grabar.' : 'Tu navegador no puede mantener la pantalla encendida. Desactiva el bloqueo automático mientras grabas.', 10);
   resume();
@@ -464,7 +538,7 @@ function pause() {
   go('pause'); persist();
 }
 function reset() {
-  T = null; sim = null; speed = null; simMap(false); save(CUR, null); clearPos(); drawTrack(); $('gps').textContent = ''; go('idle');
+  T = null; sim = null; speed = null; simMap(false); save(CUR, null); clearPos(); drawTrack(); $('gps').textContent = ''; follow = true; go('idle');
 }
 function stop() {
   if (T.dist < 10) { reset(); return note('Recorrido descartado: no había movimiento suficiente.'); }
@@ -931,14 +1005,20 @@ $('del').onclick = () => {
 $('name').oninput = () => { T.name = $('name').value.trim() || 'Recorrido'; keep(T, true); };
 $('center').onclick = () => {
   if (state === 'view') { follow = true; $('center').hidden = true; if (!$('three').hidden) R3?.auto(); else if (!playing) fit(); return; }
-  follow = true; $('center').hidden = true; if (dot) map.setView(dot.getLatLng(), Math.max(map.getZoom(), 16)); };
+  if (!pos) { unlook(); return locate(true); }
+  follow = true; $('center').hidden = true; if (map) { map.setView(pos, Math.max(map.getZoom(), 16), { animate: false }); turn(); }
+};
+$('way').onclick = () => {
+  northUp = !northUp; save('trazada.rumbo', northUp ? 'norte' : null); $('wayt').textContent = northUp ? 'Avance arriba' : 'Norte arriba';
+  follow = true; $('center').hidden = true; layout();
+};
 $('layer').onclick = () => {
   if (!map) return;
   layers[kind].remove(); kind = (kind + 1) % 3; layers[kind].addTo(map).bringToBack(); $('layer').textContent = KINDS[(kind + 1) % 3];
   simLayer?.setUrl(kind === 2 ? SD.photo : SD.map);
 };
 $('back').onclick = () => $('list').hidden = true;
-$('open').onclick = async () => { await ready; items(); $('list').hidden = false; sync(); };
+$('open').onclick = async () => { await ready; calm(); items(); $('list').hidden = false; sync(); };
 function items() {
   const ts = visible();
   $('items').textContent = ts.length ? '' : 'Todavía no hay ninguno. Graba el primero o prueba una simulación.';
@@ -951,8 +1031,29 @@ function items() {
   $('cst').textContent = me ? cloudMsg : 'Guardados solo en este móvil.';
   $('cloud').toggleAttribute('data-in', !!me); $('acc').textContent = me ? 'Cuenta' : 'Entrar';
   $('who').textContent = me?.email || ''; $('ist').textContent = cloudMsg;
-  $('login').hidden = !!me; $('inside').hidden = $('wipe').hidden = !me;
+  $('clean').hidden = !ts.length; $('login').hidden = !!me; $('inside').hidden = $('wipe').hidden = !me;
 }
+// Borra lo guardado en este móvil. Lo que está en la nube sigue en la lista y se descarga al abrirlo
+let sure = null;
+$('clean').onclick = async () => {
+  const b = $('clean'), out = t => { $('cmsg').textContent = t; }, n = (x, a, z) => `${x} ${x === 1 ? a : z}`; b.disabled = true;
+  try {
+    if (!sure) {
+      out('Un momento…'); if (me) await sync();
+      if (me && !synced) return out('No he podido comprobar qué está en la nube, así que no borro nada. Prueba con conexión.');
+      const ts = visible(), up = ts.filter(m => me && !m.sim && m.sync !== undefined), sims = ts.filter(m => m.sim), lost = ts.filter(m => !m.sim && !up.includes(m));
+      if (!ts.length) return out('No hay nada que borrar.');
+      sure = { up, gone: [...sims, ...lost] }; b.textContent = 'Sí, vaciar'; b.classList.add('go');
+      out([sims.length && `Se ${sims.length === 1 ? 'borrará' : 'borrarán'} ${n(sims.length, 'simulación', 'simulaciones')}.`, lost.length && `Se ${lost.length === 1 ? 'perderá' : 'perderán'} ${n(lost.length, 'recorrido que solo está', 'recorridos que solo están')} en este móvil.`, up.length && `${n(up.length, 'recorrido seguirá', 'recorridos seguirán')} en tu cuenta.`, '¿Seguro?'].filter(Boolean).join(' '));
+      setTimeout(calm, 12000); return;
+    }
+    const { up, gone } = sure; calm();
+    for (const m of gone) await forget(m.id);
+    for (const m of up) { mem.delete(m.id); await tx('readwrite', (a, d) => d.delete(m.id)).catch(() => {}); }
+    items(); out(up.length ? 'Hecho. Los de tu cuenta se descargan cuando los abras.' : 'Hecho. Este móvil está vacío.');
+  } finally { b.disabled = false; }
+};
+function calm() { sure = null; $('clean').textContent = 'Vaciar este móvil'; $('clean').classList.remove('go'); $('cmsg').textContent = ''; }
 async function openTrack(m) {
   $('cst').textContent = 'Abriendo…';
   const d = await points(m.id).catch(() => null); if ($('list').hidden) return;
@@ -967,7 +1068,7 @@ const FIREBASE = {
   storageBucket: 'senderalia.firebasestorage.app', messagingSenderId: '109513447582', appId: '1:109513447582:web:145c5381e50227f540838f'
 };
 const SDK = 'https://www.gstatic.com/firebasejs/13.5.0/firebase-';
-let cloud = null, cloudMsg = me ? 'Sin sincronizar todavía.' : '', syncing = null, again = false, laterT = 0;
+let synced = false, cloud = null, cloudMsg = me ? 'Sin sincronizar todavía.' : '', syncing = null, again = false, laterT = 0;
 // Solo se descarga si usas una cuenta
 const sdk = () => cloud ??= (async () => {
   const [ap, au, st] = await Promise.all(['app', 'auth', 'firestore-lite'].map(n => import(`${SDK}${n}.js`)));
@@ -999,11 +1100,11 @@ function later() { clearTimeout(laterT); if (me) laterT = setTimeout(sync, 2000)
 function sync() {
   if (!me) return Promise.resolve();
   if (syncing) { again = true; return syncing; }
-  cloudMsg = 'Sincronizando…'; items();
+  cloudMsg = 'Sincronizando…'; synced = false; items();
   return syncing = (async () => {
     await ready; let big = 0;
     do { again = false; big = await syncOnce(); } while (again && me);
-    cloudMsg = big ? `Sincronizado, menos ${big} demasiado largo para la nube. Guarda su GPX.` : 'Todo guardado en la nube.';
+    synced = true; cloudMsg = big ? `Sincronizado, menos ${big} demasiado largo para la nube. Guarda su GPX.` : 'Todo guardado en la nube.';
   })().catch(e => { cloudMsg = why(e); if (e?.code === 'sesion') { me = null; save('trazada.cuenta', null); } }).finally(() => { syncing = null; items(); });
 }
 async function syncOnce() {
@@ -1112,6 +1213,7 @@ addEventListener('online', () => sync());
 ready.then(() => { if (state !== 'rec') sync(); });
 
 document.addEventListener('visibilitychange', () => {
+  if (state === 'idle') document.hidden ? unlook() : locate();
   if (state !== 'rec' || sim) return;
   if (document.hidden) { hiddenAt = Date.now(); persist(); return; }
   awake(true);
