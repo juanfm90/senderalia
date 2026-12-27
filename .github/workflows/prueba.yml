@@ -7,7 +7,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@v5
-      - run: pip install -q playwright && mkdir -p capturas && (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && python3 prueba/recoger.py
+      - run: pip install -q playwright && mkdir -p capturas && (python3 -m http.server 8000 >/dev/null 2>&1 &) && sleep 2 && python3 prueba/ver2.py
       - if: always()
         run: |
           git config user.name prueba; git config user.email prueba@users.noreply.github.com
