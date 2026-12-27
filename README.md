@@ -2,7 +2,7 @@
 
 Graba tus rutas con el GPS del móvil y revívelas en 3D sobre foto aérea real. Para senderismo, trekking y correr.
 
-Es una app web en un solo archivo, `index.html`. No hay que instalar nada, no pide registro y tus recorridos se quedan en tu navegador.
+Es una app web en un solo archivo, `index.html`. No hay que instalar nada y funciona sin registro. Si creas una cuenta, tus recorridos se guardan también en la nube.
 
 ## Qué hace
 
@@ -12,6 +12,8 @@ Es una app web en un solo archivo, `index.html`. No hay que instalar nada, no pi
 - **Repite el recorrido** con el mapa en grande y el perfil de altitud debajo.
 - **Exporta** en GPX (para Strava, Garmin o Wikiloc) y como imagen para compartir.
 - **Recupera** la grabación si la página se cierra a medias.
+- **Sincroniza** los recorridos entre dispositivos, si creas una cuenta.
+- **Hace copias de seguridad** en un archivo, con o sin cuenta.
 
 Incluye dos simulaciones para probarla sin salir de casa: de Guadalajara a la Peña Hueva y la subida a Peñalara desde Cotos.
 
@@ -37,7 +39,8 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 ## Limitaciones
 
 - **La pantalla tiene que estar encendida y la página a la vista.** Si bloqueas el móvil o cambias de app, deja de grabar. Es un límite de los navegadores.
-- Los recorridos se borran si limpias los datos del navegador. Descarga el GPX de los que quieras conservar.
+- Sin cuenta, los recorridos se borran si limpias los datos del navegador. Descarga una copia de vez en cuando.
+- Las simulaciones no se suben a la nube, ni tampoco los recorridos que pasen de 1 MB comprimidos.
 - Sin cobertura no se cargan los mapas, pero la ruta se sigue grabando si la página ya estaba abierta.
 - La foto aérea solo cubre España. Fuera se usa el mapa topográfico.
 - Las altitudes salen de un modelo del terreno y son aproximadas. No uses la app como única referencia para orientarte en la montaña.
@@ -45,7 +48,27 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 
 ## Privacidad
 
-Los recorridos se guardan en tu navegador y no se envían a ningún sitio. Al cargar los mapas, sus servidores ven tu dirección IP y la zona que consultas, como en cualquier web con mapa.
+- **Sin cuenta,** los recorridos se guardan solo en tu navegador.
+- **Con cuenta,** tu correo y tus recorridos se guardan en Firebase, un servicio de Google. Las reglas impiden que otros usuarios los lean. Quien administra el proyecto de Firebase sí puede verlos.
+- Puedes borrar la cuenta y sus datos en la nube desde la propia app.
+- Al cargar los mapas, sus servidores ven tu dirección IP y la zona que consultas, como en cualquier web con mapa.
+- La app no usa analítica ni publicidad.
+
+## Nube con Firebase
+
+Si copias este proyecto, usa tu propio Firebase: activa el acceso con correo y contraseña, crea una base de datos Firestore y cambia el bloque `FIREBASE` de `index.html`. Esos datos identifican el proyecto y pueden ser públicos. Lo que protege los recorridos son estas reglas de Firestore:
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /usuarios/{uid}/{doc=**} {
+      allow read, write: if request.auth != null
+        && request.auth.uid == uid;
+    }
+  }
+}
+```
 
 ## Ajustes
 
@@ -67,4 +90,5 @@ Los servidores de OpenStreetMap y OpenTopoMap son gratuitos y están pensados pa
 
 - [Leaflet](https://leafletjs.com), BSD de 2 cláusulas
 - [three.js](https://threejs.org), MIT
+- [Firebase JavaScript SDK](https://github.com/firebase/firebase-js-sdk), Apache 2.0
 - Tipografía Overpass, SIL Open Font License
