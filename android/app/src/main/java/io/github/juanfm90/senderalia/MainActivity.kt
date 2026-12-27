@@ -43,6 +43,7 @@ class MainActivity : ComponentActivity() {
     private val askPermission = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         afterPermission?.invoke(hasFine()); afterPermission = null
     }
+    private val askPulse = registerForActivityResult(ActivityResultContracts.RequestPermission()) { js("pulseReady($it)") }
     private val openFile = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) {
         pickFile?.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(it.resultCode, it.data)); pickFile = null
     }
@@ -159,6 +160,22 @@ class MainActivity : ComponentActivity() {
 
         @JavascriptInterface
         fun unrestricted() = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
+
+        /** Pulso del reloj, a través de Health Connect */
+        @JavascriptInterface fun pulseState() = Pulse.state(this@MainActivity)
+        @JavascriptInterface fun askPulse() = runOnUiThread { this@MainActivity.askPulse.launch(Pulse.PERMISSION) }
+        @JavascriptInterface
+        fun readPulse(id: Double, from: Double, to: Double) = runOnUiThread {
+            val send = { rows: String? -> js("pulseData(${id.toLong()},$rows)") }
+            if (Build.VERSION.SDK_INT < 34) send(null) else Pulse.read(this@MainActivity, from.toLong(), to.toLong(), send)
+        }
+
+        /** Permisos de Senderalia en Health Connect */
+        @JavascriptInterface
+        fun pulseSettings() = runOnUiThread {
+            val i = Intent("android.health.connect.action.MANAGE_HEALTH_PERMISSIONS").putExtra(Intent.EXTRA_PACKAGE_NAME, packageName)
+            try { startActivity(i) } catch (e: Exception) { runCatching { startActivity(Intent("android.health.connect.action.HEALTH_HOME_SETTINGS")) } }
+        }
 
         /** Ajustes de la app, donde se quita la restricción de batería */
         @JavascriptInterface

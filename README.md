@@ -15,6 +15,7 @@ Es una app web, `index.html`, y también una app Android que graba con el móvil
 - **Enseña la ruta en 3D**, con la línea coloreada según la pendiente y los nombres de pueblos, picos y ríos.
 - **Repite el recorrido** con el mapa en grande y el perfil de altitud debajo, volando detrás de ti o con el norte arriba, y con botones para acercar y alejar.
 - **Exporta** en GPX (para Strava, Garmin o Wikiloc) y como imagen para compartir.
+- **Añade el pulso de tu reloj** a cada recorrido, a través de Health Connect (solo en la app, con Android 14 o posterior).
 - **Calendario mensual** con el icono de lo que hiciste cada día y los totales del mes.
 - **Recupera** la grabación si la página se cierra a medias.
 - **Sincroniza** los recorridos entre dispositivos, si creas una cuenta.
@@ -30,6 +31,10 @@ La app lleva dentro la misma web y le añade un servicio en Kotlin que graba el 
 
 GitHub Actions compila un instalador nuevo cada vez que cambia la app. Está en `android/`.
 
+### Pulso del reloj
+
+La app lee el pulso que tu reloj deja en Health Connect. Con un Garmin, activa Health Connect en Garmin Connect, graba la ruta con Senderalia y lleva el reloj puesto grabando también. Después de sincronizarlo, abre el recorrido y toca **Añadir** la primera vez. Android solo deja leer datos desde 30 días antes de dar el permiso.
+
 ### Mapas sin conexión
 
 Toca **Guardar mapa** en la pantalla de inicio, para guardar la zona que ves, o al abrir un recorrido, para guardar la ruta y sus alrededores. Se descargan el mapa y las altitudes; la foto aérea, no. Los mapas guardados están en **Mis recorridos > Mapas sin conexión**, donde puedes borrarlos. Se quedan en el móvil y no se copian a la nube.
@@ -37,6 +42,7 @@ Toca **Guardar mapa** en la pantalla de inicio, para guardar la zona que ves, o 
 ### El código
 
 - `MainActivity.kt` muestra la web y le presta las funciones del móvil.
+- `Pulse.kt` lee el pulso de Health Connect.
 - `RecorderService.kt` graba el GPS en segundo plano.
 - `Track.kt` guarda los puntos en un archivo hasta que la web los recoge.
 
@@ -77,6 +83,7 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 
 - **Sin cuenta,** los recorridos se guardan solo en tu navegador.
 - **Con cuenta,** tu correo y tus recorridos se guardan en Firebase, un servicio de Google. Las reglas impiden que otros usuarios los lean. Quien administra el proyecto de Firebase sí puede verlos.
+- **El pulso** se guarda solo en el móvil. No se sube a la nube, pero sí va dentro de la copia de seguridad que descargues.
 - Puedes borrar la cuenta y sus datos en la nube desde la propia app.
 - Al cargar los mapas, sus servidores ven tu dirección IP y la zona que consultas, como en cualquier web con mapa.
 - La app no usa analítica ni publicidad.

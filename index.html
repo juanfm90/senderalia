@@ -13,7 +13,7 @@
 @font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(lib/overpass-latin-400-normal.woff2) format("woff2")}
 @font-face{font-family:Overpass;font-weight:700;font-display:swap;src:url(lib/overpass-latin-700-normal.woff2) format("woff2")}
 /* Panel negro = parado. Panel rojo = grabando. Se distingue de un vistazo y a pleno sol. */
-:root{color-scheme:dark;--ink:#17181a;--red:#c8102e;--soft:#ffffff24;--map:#e4e2da}
+:root{color-scheme:dark;--ink:#17181a;--red:#c8102e;--soft:#ffffff24;--map:#e4e2da;--hr:#7fe0ff}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:var(--ink);color:#fff;font:16px/1.4 Overpass,system-ui,sans-serif}
@@ -81,6 +81,12 @@ body.big #box{margin:0 auto}
 #box{background:#26282b;border-radius:10px;padding:8px 8px 6px;margin-bottom:10px}
 #prof{display:block;width:100%;height:92px;touch-action:none;cursor:ew-resize}
 #key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:13px;margin-top:4px}
+#pulse{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--hr);font-variant-numeric:tabular-nums}
+#pulse svg{flex:none}
+#pulse b{font-size:17px;padding-top:3px}
+#pulse span{flex:1;padding-top:3px;color:#fff}
+#pulse button{flex:none;min-height:44px;color:#fff}
+body.big #badd{display:none}
 #key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
 .row{display:flex;gap:8px}
 .row button{flex:1 1 0}
@@ -183,6 +189,7 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
     <div id="box">
       <svg id="prof" role="slider" tabindex="0" aria-label="Perfil de altitud: desliza para recorrer la ruta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></svg>
       <div id="key"></div>
+      <div id="pulse" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12z"/></svg><b id="bpm"></b><span id="bavg"></span><button id="badd"></button></div>
     </div>
     <dl>
       <div><dt>Subida</dt><dd id="vup">–</dd></div>
@@ -328,8 +335,8 @@ const tx = (mode, fn) => new Promise((ok, no) => {
 });
 // Guarda el resumen m y, si se pasan, los puntos de d
 async function put(m, d) {
-  if (d) mem.set(m.id, { segs: d.segs, e: d.e });
-  try { await tx('readwrite', (a, b) => { a.put(metaOf(m)); if (d) b.put({ id: m.id, segs: d.segs, e: d.e }); }); if (d) mem.delete(m.id); return true; } catch { return false; }
+  if (d) mem.set(m.id, { segs: d.segs, e: d.e, hr: d.hr });
+  try { await tx('readwrite', (a, b) => { a.put(metaOf(m)); if (d) b.put({ id: m.id, segs: d.segs, e: d.e, hr: d.hr }); }); if (d) mem.delete(m.id); return true; } catch { return false; }
 }
 const forget = async id => { all = all.filter(m => m.id !== id); mem.delete(id); await tx('readwrite', (a, b) => { a.delete(id); b.delete(id); }).catch(() => {}); };
 const local = async id => mem.get(id) || await tx('readonly', (a, b) => b.get(id)).catch(() => null);
@@ -901,14 +908,14 @@ function analyse(t) {
   t.segs.forEach((g, gi) => {
     let next = d;
     g.forEach((p, i) => {
-      if (!i) { P.push({ la: p[0], lo: p[1], e: p[2], d, ms, g: gi }); next = d + step; return; }
+      if (!i) { P.push({ la: p[0], lo: p[1], e: p[2], d, ms, g: gi, t: p[3] }); next = d + step; return; }
       const q = g[i - 1], l = dist(q, p), dt = p[3] - q[3];
       while (l && next <= d + l) {
         const k = (next - d) / l, m = c => q[c] == null || p[c] == null ? null : q[c] + (p[c] - q[c]) * k;
-        P.push({ la: m(0), lo: m(1), e: m(2), d: next, ms: ms + dt * k, g: gi }); next += step;
+        P.push({ la: m(0), lo: m(1), e: m(2), d: next, ms: ms + dt * k, g: gi, t: q[3] + dt * k }); next += step;
       }
       d += l; ms += dt;
-      if (i === g.length - 1 && P[P.length - 1].d < d - .5) P.push({ la: p[0], lo: p[1], e: p[2], d, ms, g: gi });
+      if (i === g.length - 1 && P[P.length - 1].d < d - .5) P.push({ la: p[0], lo: p[1], e: p[2], d, ms, g: gi, t: p[3] });
     });
   });
   const a = { P, D: P.map(p => p.d), S: P.map(p => p.ms), len: d || 1, play: Math.max(22, Math.min(80, 18 + d / 500)) }; // play: segundos que dura la repetición
@@ -938,8 +945,53 @@ function runs(a) {
 function view(t) {
   T = t; f = 1; playing = tour = false; A = analyse(t); if (t.sim) useSim(t.sim);
   clearPos(); drawTrack(); $('name').value = t.name; $('list').hidden = true; $('center').hidden = true;
-  go('view'); paint(); requestAnimationFrame(fit); relief();
+  heart(); go('view'); paint(); requestAnimationFrame(fit); relief(); findPulse();
 }
+// ---------- Pulso del reloj ----------
+// Llega de Health Connect, solo en la app. T.hr: [segundos desde el inicio, pulsaciones]. Se queda en el móvil: no se sube a la nube
+const HR_GAP = 150; // sin lecturas más de esto (segundos), no se inventa el pulso
+function heart() {
+  const hr = T.hr, el = $('pulse'), can = NAT?.pulseState && !T.sim ? NAT.pulseState() : 'no'; A.H = null; $('bpm').textContent = $('bavg').textContent = '';
+  el.hidden = !hr?.length && can === 'no'; el.toggleAttribute('data-off', !hr?.length); $('badd').hidden = !!hr?.length; $('bpm').hidden = !hr?.length;
+  if (hr?.length) {
+    let j = 0; // dos punteros: los puntos y las lecturas van en orden
+    A.H = A.P.map(p => {
+      const t = (p.t - T.start) / 1000; while (j < hr.length - 1 && hr[j + 1][0] <= t) j++;
+      const a = hr[j], b = hr[j + 1]; if (b && a[0] <= t && b[0] - a[0] <= HR_GAP) return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0] || 1);
+      return Math.abs(a[0] - t) <= HR_GAP / 2 ? a[1] : null;
+    });
+    // Media ponderada por el tiempo, sin contar las pausas
+    const inside = T.segs.map(g => [(g[0][3] - T.start) / 1000, (g[g.length - 1][3] - T.start) / 1000]), on = hr.filter(h => inside.some(([a, b]) => h[0] >= a && h[0] <= b)), use = on.length ? on : hr;
+    let w = 0, sum = 0; use.forEach((h, i) => { const d = Math.max(1, Math.min(HR_GAP, (use[i + 1]?.[0] ?? h[0] + 1) - h[0])); w += d; sum += d * h[1]; });
+    $('bavg').textContent = `Medio ${Math.round(sum / w)} · Máximo ${Math.max(...use.map(h => h[1]))}`;
+    A.hlo = Math.min(...use.map(h => h[1])); A.hhi = Math.max(...use.map(h => h[1]), A.hlo + 20);
+  } else if (can !== 'no') { $('bavg').textContent = can === 'ok' ? 'Sin datos de pulso' : 'Pulso del reloj'; $('badd').textContent = can === 'ok' ? 'Buscar' : 'Añadir'; }
+}
+function hrPath() {
+  if (!A.H) return ''; let d = '', pen = false;
+  A.H.forEach((h, i) => { if (h == null || i && A.P[i].g !== A.P[i - 1].g) pen = false; if (h == null) return; d += `${pen ? 'L' : 'M'}${X(i).toFixed(1)} ${(80 - (h - A.hlo) / (A.hhi - A.hlo) * 52).toFixed(1)}`; pen = true; });
+  return d;
+}
+const span = () => [T.segs[0][0][3], T.segs[T.segs.length - 1].slice(-1)[0][3]];
+// Pide el pulso de las horas de este recorrido. asked: lo has pedido tú con el botón
+let pulseAsked = false;
+function findPulse(asked) {
+  if (T.sim || !NAT?.pulseState || NAT.pulseState() !== 'ok') return;
+  const [a, b] = span(), last = T.hr?.length ? T.start + T.hr[T.hr.length - 1][0] * 1000 : 0; if (last > b - 3e5) return; // ya lo tiene entero
+  pulseAsked = !!asked; if (!T.hr?.length) $('bavg').textContent = 'Buscando el pulso…'; NAT.readPulse(T.id, a, b);
+}
+window.pulseReady = ok => {
+  if (state !== 'view') return; heart(); show();
+  if (ok) findPulse(true); else note('Sin ese permiso no puedo leer el pulso. Puedes darlo en Health Connect, en los permisos de Senderalia.', 9), noAsk = true;
+};
+window.pulseData = (id, rows) => {
+  if (state !== 'view' || T.id !== id) return;
+  if (rows?.length && rows.length >= (T.hr?.length || 0)) { T.hr = rows.map(x => [Math.round((x[0] - T.start) / 1000), x[1]]); keep(T, false); }
+  heart(); profile(); show();
+  if (pulseAsked && !T.hr?.length) note(rows ? 'No hay pulso guardado en las horas de este recorrido. Sincroniza el reloj con Garmin Connect y prueba otra vez.' : 'Health Connect no ha respondido. Prueba otra vez.', 10);
+};
+let noAsk = false; // si ya has dicho que no, Android no vuelve a preguntar: se abren los ajustes
+$('badd').onclick = () => { if (NAT.pulseState() === 'ok') findPulse(true); else if (noAsk) { noAsk = false; NAT.pulseSettings(); } else NAT.askPulse(); };
 // Vuelve a dibujar todo lo que depende de las altitudes
 function paint() {
   drawTrack();
@@ -950,7 +1002,7 @@ function profile() {
   pw = $('prof').clientWidth; if (!pw || !A) return;
   $('prof').setAttribute('viewBox', `0 0 ${pw} ${ph}`);
   const bars = runs(A).map(([a, b]) => `<polygon points="${X(a).toFixed(1)},${ph} ${A.E.slice(a, b + 1).map((e, i) => `${X(a + i).toFixed(1)},${Yp(e).toFixed(1)}`).join(' ')} ${(X(b) + .3).toFixed(1)},${ph}" fill="${COLORS[A.C[a]]}"/>`).join('');
-  $('prof').innerHTML = `<defs><clipPath id="cp"><rect id="cr" width="0" height="${ph}"/></clipPath></defs><g opacity=".22">${bars}</g><g clip-path="url(#cp)">${bars}</g><line id="pl" y1="16" y2="${ph}" stroke="#fff" stroke-width="2"/><circle id="pc" r="6" fill="#fff" stroke="#17181a" stroke-width="2"/><text id="pt" y="11" font-size="13" font-weight="700" fill="#fff" text-anchor="middle"></text>`;
+  $('prof').innerHTML = `<defs><clipPath id="cp"><rect id="cr" width="0" height="${ph}"/></clipPath></defs><g opacity=".22">${bars}</g><g clip-path="url(#cp)">${bars}</g><path id="hl" d="${hrPath()}" fill="none" stroke="#17181a" stroke-opacity=".55" stroke-width="4.5" stroke-linejoin="round"/><path d="${hrPath()}" fill="none" stroke="#7fe0ff" stroke-width="2" stroke-linejoin="round"/><line id="pl" y1="16" y2="${ph}" stroke="#fff" stroke-width="2"/><circle id="pc" r="6" fill="#fff" stroke="#17181a" stroke-width="2"/><text id="pt" y="11" font-size="13" font-weight="700" fill="#fff" text-anchor="middle"></text>`;
 }
 // Muestra los datos del punto f (0 = salida, 1 = final)
 function show() {
@@ -966,6 +1018,7 @@ function show() {
     $('pt').textContent = A.ok ? num(e, 0) + ' m' : 'Sin altitud'; $('pt').setAttribute('x', Math.max(30, Math.min(pw - 30, px)));
     $('prof').setAttribute('aria-valuenow', Math.round(f * 100)); $('prof').setAttribute('aria-valuetext', `${num(m / 1000, 2)} km, ${num(e, 0)} m`);
   }
+  if (A.H) { const h = A.H[Math.round(x)]; $('bpm').textContent = h ? `${Math.round(h)} ppm` : '– ppm'; }
   const i = Math.min(Math.floor(x), n - 2), k = x - i, a = A.P[i], b = A.P[i + 1]; spot = [a.la + (b.la - a.la) * k, a.lo + (b.lo - a.lo) * k];
   if (tour) { const h = headingAt(x); hdg = hdg == null ? h : hdg + near180(h - hdg) * ease(8); }
   if (map) {
@@ -1396,7 +1449,7 @@ async function openTrack(m) {
   $('cst').textContent = 'Abriendo…';
   const d = await points(m.id).catch(() => null); if ($('list').hidden) return;
   if (!d) { items(); $('cst').textContent = 'Ese recorrido está en la nube y no he podido descargarlo. Prueba con conexión.'; return; }
-  view({ ...m, segs: d.segs, e: d.e });
+  view({ ...m, segs: d.segs, e: d.e, hr: d.hr });
 }
 
 // ---------- Cuenta y sincronización con Firebase ----------
@@ -1515,7 +1568,7 @@ async function wipe() {
 }
 async function backup() {
   const out = []; let miss = 0;
-  for (const m of visible().filter(m => !m.sim)) { const d = await points(m.id).catch(() => null); if (d) { const { sync, owner, ...x } = metaOf(m); out.push({ ...x, segs: d.segs }); } else miss++; }
+  for (const m of visible().filter(m => !m.sim)) { const d = await points(m.id).catch(() => null); if (d) { const { sync, owner, ...x } = metaOf(m); out.push({ ...x, segs: d.segs, hr: d.hr }); } else miss++; }
   if (!out.length) return miss ? 'No he podido descargar los recorridos de la nube. Prueba con conexión.' : 'Todavía no hay recorridos que copiar.';
   saveAs(new Blob([JSON.stringify({ app: 'senderalia', v: 1, recorridos: out })], { type: 'application/json' }), `senderalia-copia-${new Date().toLocaleDateString('sv')}.json`);
   return `Copia descargada con ${out.length} recorrido${out.length > 1 ? 's' : ''}.${miss ? ` Faltan ${miss} que no he podido traer de la nube.` : ''}`;
@@ -1525,7 +1578,7 @@ async function restore(file) {
   let list; try { list = JSON.parse(await file.text()); } catch {} list = list?.app === 'senderalia' && Array.isArray(list.recorridos) ? list.recorridos.filter(fine) : [];
   if (!list.length) return 'Ese archivo no es una copia de Senderalia.';
   let n = 0;
-  for (const t of list) if (!all.some(m => m.id === t.id)) { const m = { id: t.id, name: String(t.name || 'Recorrido'), tipo: kindOf(t), start: t.start, ms: t.ms, dist: t.dist, up: t.up, mod: Date.now() }; if (me) m.owner = me.uid; all.push(m); await put(m, { segs: t.segs }); n++; }
+  for (const t of list) if (!all.some(m => m.id === t.id)) { const m = { id: t.id, name: String(t.name || 'Recorrido'), tipo: kindOf(t), start: t.start, ms: t.ms, dist: t.dist, up: t.up, mod: Date.now() }; if (me) m.owner = me.uid; all.push(m); await put(m, { segs: t.segs, hr: Array.isArray(t.hr) && t.hr.every(h => Array.isArray(h) && h.every(Number.isFinite)) ? t.hr : undefined }); n++; }
   later(); return n ? `Recuperados ${n} recorrido${n > 1 ? 's' : ''}.` : 'Ya tenías todos los recorridos de esa copia.';
 }
 $('battgo').onclick = () => NAT.batterySettings();
@@ -1563,6 +1616,7 @@ document.addEventListener('visibilitychange', () => {
   if (hiddenAt && s > GAP_S) note(`La página ha estado ${clock(s * 1000)} sin estar a la vista. Si te has movido, ese tramo sale punteado y no suma distancia.`, 12);
 });
 addEventListener('pagehide', persist);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && NAT && state === 'view' && !T.sim && !T.hr?.length) { heart(); findPulse(); show(); } });
 setInterval(() => { if (state === 'rec') render(); }, 500);
 setInterval(() => { if (state === 'rec') persist(); }, 10000);
 if (NAT) setInterval(() => { if (!document.hidden) pull(); }, 1000);

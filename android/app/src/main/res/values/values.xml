@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Senderalia</string>
+    <string name="pulso_titulo">Tu pulso en Senderalia</string>
+    <string name="pulso_uso">Senderalia lee el pulso que tu reloj guarda en Health Connect solo para mostrarlo en tus recorridos.\n\nLee únicamente las horas de cada recorrido que abres. Lo guarda en este móvil: no lo sube a la nube ni lo comparte. Si descargas una copia de seguridad, el pulso va dentro de ese archivo.\n\nPuedes quitar el permiso cuando quieras en los ajustes de Health Connect.</string>
     <color name="tinta">#17181A</color>
     <color name="rojo">#C8102E</color>
     <style name="Senderalia" parent="android:Theme.Material.NoActionBar">
