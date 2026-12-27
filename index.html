@@ -449,7 +449,7 @@ function fix(lat, lon, ele, acc, spd, h, when, quiet) {
     if ((t - lastFix) / 1000 > GAP_S && d > GAP_M) open(p);
     else if (d < Math.max(MIN_STEP, acc * .35)) { lastFix = t; speed = spd ?? 0; return; }
     else if (d / Math.max(dt, .5) > MAX_SPEED) return;
-    else { seg.push(p); T.dist += d; speed = spd ?? d / dt; climb(p[2]); }
+    else { seg.push(p); T.dist += d; speed = spd || d / dt; climb(p[2]); }
   }
   lastFix = t;
   if (!quiet) { drawTrack(); render(); }
