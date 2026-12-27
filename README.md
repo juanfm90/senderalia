@@ -1,16 +1,17 @@
 # Senderalia
 
-Graba tus rutas con el GPS del móvil y revívelas en 3D sobre foto aérea real. Para senderismo, trekking y correr.
+Graba tus rutas con el GPS del móvil y revívelas en 3D sobre foto aérea real. Para senderismo, caminar, correr, bici, moto y coche.
 
 Es una app web, `index.html`, y también una app Android que graba con el móvil bloqueado. No hay que instalar nada y funciona sin registro. Si creas una cuenta, tus recorridos se guardan también en la nube.
 
 ## Qué hace
 
+- **Eliges cómo te mueves** y el icono se guarda con el recorrido. En bici, moto y coche mide en km/h; a pie, en min/km.
 - **Graba** el recorrido y lo dibuja en vivo sobre un callejero, un mapa de relieve o la foto aérea.
 - **Te sitúa en el mapa** al abrirla y, mientras grabas, te sigue con tu avance hacia arriba o con el norte arriba.
 - **Muestra los datos:** distancia, tiempo, ritmo, velocidad, altitud, pendiente y subida acumulada.
-- **Enseña la ruta en 3D**, con la línea coloreada según la pendiente.
-- **Repite el recorrido** con el mapa en grande y el perfil de altitud debajo, siguiendo tu avance o con el norte arriba.
+- **Enseña la ruta en 3D**, con la línea coloreada según la pendiente y los nombres de pueblos, picos y ríos.
+- **Repite el recorrido** con el mapa en grande y el perfil de altitud debajo, volando detrás de ti o con el norte arriba, y con botones para acercar y alejar.
 - **Exporta** en GPX (para Strava, Garmin o Wikiloc) y como imagen para compartir.
 - **Recupera** la grabación si la página se cierra a medias.
 - **Sincroniza** los recorridos entre dispositivos, si creas una cuenta.
@@ -107,6 +108,7 @@ Los servidores de OpenStreetMap y OpenTopoMap son gratuitos y están pensados pa
 Las librerías están en `lib/`, con sus licencias.
 
 - [Leaflet](https://leafletjs.com), BSD de 2 cláusulas
-- [three.js](https://threejs.org), MIT
+- [MapLibre GL JS](https://maplibre.org), BSD 3-Clause
+- Iconos de actividad: [Tabler Icons](https://tabler.io/icons), MIT
 - [Firebase JavaScript SDK](https://github.com/firebase/firebase-js-sdk), Apache 2.0
 - Tipografía Overpass, SIL Open Font License

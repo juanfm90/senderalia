@@ -44,22 +44,32 @@ body[data-s=rec] #panel{background:var(--red)}
 body[data-s=view] dd{font-size:clamp(17px,5vw,23px)}
 #panel>*{max-width:640px;margin-inline:auto}
 #state{display:flex;justify-content:space-between;gap:12px;font-size:15px}
-#name{display:block;width:100%;min-height:44px;margin-bottom:8px;padding:4px 12px 0;border:0;border-radius:10px;background:var(--soft);font-weight:700}
+#title{display:flex;gap:8px;margin-bottom:8px}
+#kbtn{flex:none;min-height:44px;width:52px;padding:0}
+.ico,#zoom svg{display:block;margin:auto}
+#kl{margin:0 0 6px;font-size:15px}
+.kinds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.kinds button{padding:0}
+.kinds [aria-pressed=true]{background:#fff;color:var(--ink)}
+#zoom{top:50%;right:12px;flex-direction:column;transform:translateY(-50%)}
+#zoom button{width:48px;min-height:48px;padding:0}
+#name{display:block;flex:1;min-height:44px;padding:4px 12px 0;border:0;border-radius:10px;background:var(--soft);font-weight:700}
 #big{font-size:clamp(56px,17vw,84px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;margin-block:8px 4px}
 #big small{font-size:.32em;margin-left:.25em}
 dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block:0 14px}
 dl div{display:flex;flex-direction:column-reverse}
 dt{font-size:13px}
 dd{margin:0;font-size:clamp(18px,5.4vw,24px);line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-#three{position:absolute;inset:0;z-index:900;background:linear-gradient(#5b93c2,#a9c9de 22%,#d6e2e8 45%)}
-#three canvas{position:absolute;inset:0;display:block;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#three{position:absolute;inset:0;z-index:900;background:linear-gradient(#1c3561,#42557a 32%)}
+#three #globe{position:absolute;inset:0;font:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#three .maplibregl-marker{will-change:auto}
 .tag{position:absolute;left:0;top:0;padding:5px 9px 2px;border-radius:8px;background:var(--ink);font-size:14px;line-height:1.25;white-space:nowrap;pointer-events:none}
-#cred{position:absolute;right:0;bottom:0;padding:3px 6px 1px;background:#ffffffd9;color:#333;font-size:13px;line-height:1.3}
-#cred a{color:#0b5c8a}
+#cred{position:absolute;right:0;bottom:0;padding:3px 6px 1px;background:#17181ab3;color:#fff;font-size:12px;line-height:1.35}
+#cred a{color:#fff}
 #two{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-block:4px 8px}
 #two div{font-size:clamp(36px,11vw,56px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #play{display:none;min-width:104px}
-body.big #name,body.big #sum dl,body.big #key,body.big [data-for=view]{display:none}
+body.big #title,body.big #kindv,body.big #sum dl,body.big #key,body.big [data-for=view]{display:none}
 body.big #panel{padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
 body.big #two{grid-template-columns:1fr 1fr auto;align-items:center;margin-block:0 8px}
 body.big #two div{font-size:30px}
@@ -98,7 +108,8 @@ h1{font-size:28px;line-height:1.1;margin:0}
 #cloud button{flex:none}
 body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
 #clean{width:100%;margin-top:20px}
-#items button{display:block;width:100%;margin-bottom:8px;padding:12px 14px 10px;text-align:left}
+#items button{display:grid;grid-template-columns:32px 1fr;column-gap:12px;align-items:center;width:100%;margin-bottom:8px;padding:12px 14px 10px;text-align:left}
+#items .ico{grid-row:span 2}
 #items span{display:block;font-weight:400;font-size:15px}
 @media (orientation:landscape) and (max-height:500px){
   body{flex-direction:row}#panel{width:46%;overflow-y:auto}#big{font-size:48px}body.big #panel{width:36%}body.big #two{grid-template-columns:1fr}
@@ -110,7 +121,7 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
 <div id="wrap">
   <div id="map"></div>
   <div id="three" hidden>
-    <span class="tag" id="t0">Salida</span><span class="tag" id="t1">Punto más alto</span>
+    <div id="globe"></div><span class="tag" id="t1" hidden></span>
     <div id="cred"></div>
   </div>
   <div class="over" id="topl"><button id="way" hidden><svg id="needle" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1l4 10H7z" fill="#ee2b3b"/><path d="M11 21l4-10H7z" fill="#fff"/></svg><span id="wayt"></span></button><button id="mode" hidden>Ver en 3D</button><button id="skin" hidden>Mapa</button></div>
@@ -120,17 +131,19 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
     <button id="close" hidden>Cerrar</button>
   </div>
   <div class="over" id="low"><button id="center" hidden>Centrar</button><button id="full" hidden>Ampliar</button></div>
+  <div class="over" id="zoom" hidden><button id="zin" aria-label="Acercar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Alejar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
   <div id="note" role="status" hidden></div>
 </div>
 
 <section id="panel">
   <div id="state"><b id="st">Listo para grabar</b><span id="gps"></span></div>
-  <input id="name" aria-label="Nombre del recorrido" maxlength="80" hidden>
+  <div id="title" hidden><button id="kbtn"></button><input id="name" aria-label="Nombre del recorrido" maxlength="80"></div>
+  <div id="kindv" class="kinds" role="group" aria-label="Actividad" hidden></div>
   <div id="live">
   <div id="big"><span id="km">0,00</span><small>km</small></div>
   <dl>
     <div><dt>Tiempo</dt><dd id="time">0:00</dd></div>
-    <div><dt>min/km</dt><dd id="pace">–</dd></div>
+    <div><dt id="pacel">min/km</dt><dd id="pace">–</dd></div>
     <div><dt id="spl">km/h</dt><dd id="speed">–</dd></div>
     <div><dt>Subida, m</dt><dd id="up">0</dd></div>
   </dl>
@@ -149,10 +162,12 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
       <div><dt>Subida</dt><dd id="vup">–</dd></div>
       <div><dt>Pendiente</dt><dd id="vslope">–</dd></div>
       <div><dt>Tiempo</dt><dd id="vtime">0:00</dd></div>
-      <div><dt>min/km</dt><dd id="vpace">–</dd></div>
+      <div><dt id="vpacel">min/km</dt><dd id="vpace">–</dd></div>
     </dl>
   </div>
   <div data-for="idle">
+    <p id="kl">Actividad: <b id="kname"></b></p>
+    <div id="kinds" class="kinds" role="group" aria-label="Actividad"></div>
     <div class="row"><button class="main" id="start">Grabar</button></div>
     <p id="simt">O prueba una simulación:</p>
     <div class="row"><button data-sim="hueva">Guadalajara – Peña Hueva</button><button data-sim="penalara">Cotos – Peñalara</button></div>
@@ -218,19 +233,28 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
 // ---------- Ajustes que puedes tocar ----------
 const MAX_ACC = 30;     // descarta puntos con peor precisión que esto (metros)
 const MIN_STEP = 3;     // movimiento mínimo para guardar un punto (metros)
-const MAX_SPEED = 50;   // descarta saltos imposibles (m/s)
 const GAP_S = 30, GAP_M = 80; // sin señal más de esto = hueco, no se suma distancia
 const CLIMB = 4;        // metros de cambio para contar desnivel (filtra ruido)
 
+// Formas de moverse. max: velocidad por encima de la cual es un salto del GPS (m/s). wheels: se mide en km/h, no en min/km.
+// zoom: el del mapa al grabar. gpx: el nombre que entienden Strava y otras apps. Iconos: Tabler (MIT)
+const TIPOS = {
+  senderismo: { name: 'Senderismo', max: 15, zoom: 17, wheels: false, gpx: 'hiking', d: 'M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 21l2 -4 M13 21v-4l-3 -3l1 -6l3 4l3 2 M10 14l-1.827 -1.218a2 2 0 0 1 -.831 -2.15l.28 -1.117a2 2 0 0 1 1.939 -1.515h1.439l4 1l3 -2 M17 12v9 M16 20h2' },
+  caminar: { name: 'Caminar', max: 15, zoom: 17, wheels: false, gpx: 'walking', d: 'M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 21l3 -4 M16 21l-2 -4l-3 -3l1 -6 M6 12l2 -3l4 -1l3 3l3 1' },
+  correr: { name: 'Correr', max: 15, zoom: 17, wheels: false, gpx: 'running', d: 'M11.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M4 17l5 1l.75 -1.5 M15 21v-4l-4 -3l1 -6 M7 12v-3l5 -1l3 3l3 1' },
+  bici: { name: 'Bici', max: 35, zoom: 16, wheels: true, gpx: 'cycling', d: 'M2 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M12 19v-4l-3 -3l5 -4l2 3h3 M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' },
+  moto: { name: 'Moto', max: 80, zoom: 15, wheels: true, gpx: 'motorcycling', d: 'M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M16 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7.5 14h5l4 -4h-10.5m1.5 4l4 -4 M13 6h2l1.5 3l2 4' },
+  coche: { name: 'Coche', max: 80, zoom: 15, wheels: true, gpx: 'driving', d: 'M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5' }
+};
 const COLORS = ['#ffd100', '#ff8a00', '#ee2b3b', '#a3155f'], LIMITS = [8, 16, 25]; // colores según la pendiente (%)
 const DEM_URL = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
 const TOPO_URL = (z, x, y) => `https://${'abc'[(x + y) % 3]}.tile.opentopomap.org/${z}/${x}/${y}.png`;
 // Foto aérea de España del Instituto Geográfico Nacional (numera las filas al revés)
-const PHOTO_URL = (z, x, y) => `https://tms-pnoa-ma.idee.es/1.0.0/pnoa-ma/${z}/${x}/${2 ** z - 1 - y}.jpeg`;
+const PHOTO = 'https://tms-pnoa-ma.idee.es/1.0.0/pnoa-ma/{z}/{x}/{y}.jpeg';
 const inSpain = p => p.la > 27.4 && p.la < 43.9 && p.lo > -18.3 && p.lo < 4.5;
 const CRED = {
-  foto: 'Foto aérea: <a href="https://pnoa.ign.es">PNOA</a> CC BY 4.0 scne.es · Terreno: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen</a>',
-  mapa: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA) · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terreno</a>'
+  foto: 'Foto aérea: <a href="https://pnoa.ign.es">PNOA</a> CC BY 4.0 scne.es · Terreno: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen</a> · Nombres: <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
+  mapa: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA) · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terreno</a> · Nombres: <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a>'
 };
 const OSM_URL = (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 
@@ -252,7 +276,7 @@ const save = (k, v) => { try { v === null ? localStorage.removeItem(k) : localSt
 // Los recorridos terminados van en IndexedDB, que tiene mucho más espacio que localStorage.
 // 'meta': resumen de cada uno. 'datos': sus puntos, que ocupan más y solo se leen al abrirlo.
 // mod: última modificación. sync: la modificación que ya está en la nube. owner: a qué cuenta pertenece.
-const FIELDS = ['id', 'name', 'start', 'sim', 'ms', 'dist', 'up', 'mod', 'sync', 'owner', 'borrado'];
+const FIELDS = ['id', 'name', 'tipo', 'start', 'sim', 'ms', 'dist', 'up', 'mod', 'sync', 'owner', 'borrado'];
 const metaOf = t => Object.fromEntries(FIELDS.filter(k => t[k] !== undefined).map(k => [k, t[k]]));
 let all = [], db = null, me = load('trazada.cuenta'); // me: { uid, email } de la sesión abierta
 const mem = new Map(); // puntos en memoria, por si el navegador no deja guardar
@@ -285,7 +309,7 @@ const ready = (async () => {
 // Guarda los cambios del recorrido abierto. changed: hay que volver a subirlo
 function keep(t, changed) {
   const m = all.find(x => x.id === t.id); if (!m || m.borrado) return;
-  m.name = t.name; m.up = t.up; if (changed) touch(m);
+  m.name = t.name; m.tipo = t.tipo; m.up = t.up; if (changed) touch(m);
   put(m, t); if (changed) later();
 }
 async function drop(id) {
@@ -295,6 +319,20 @@ async function drop(id) {
   await tx('readwrite', (a, b) => { a.put(metaOf(m)); b.delete(id); }).catch(() => {}); later();
 }
 const persist = () => { if (T && !T.sim && (state === 'rec' || state === 'pause')) save(CUR, { ...T, ms: elapsed(), at: Date.now() }); };
+
+// ---------- Tipo de actividad ----------
+let tipo = TIPOS[load('trazada.tipo')] ? load('trazada.tipo') : 'senderismo'; // el elegido para la próxima grabación
+const kindOf = t => TIPOS[t?.tipo] ? t.tipo : 'senderismo'; // los recorridos antiguos no lo tienen
+const icon = (k, n = 24) => `<svg class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TIPOS[k].d}"/></svg>`;
+for (const box of ['kinds', 'kindv']) for (const k in TIPOS) {
+  const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = icon(k, 26); b.setAttribute('aria-label', TIPOS[k].name); b.title = TIPOS[k].name; $(box).append(b);
+  b.onclick = () => { if (state === 'view') { T.tipo = k; keep(T, true); $('kindv').hidden = true; show(); } else { tipo = k; save('trazada.tipo', k); render(); } kinds(); };
+}
+function kinds() {
+  const v = state === 'view', k = v ? kindOf(T) : tipo;
+  document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); $('kname').textContent = TIPOS[k].name;
+  $('kbtn').innerHTML = icon(k, 26); $('kbtn').setAttribute('aria-label', `Actividad: ${TIPOS[k].name}. Cambiar`);
+}
 
 // ---------- Cálculos y formatos ----------
 const now = () => sim ? simNow : Date.now();
@@ -316,6 +354,7 @@ function paceOf(ms, m) {
   return s > 5999 ? '–' : `${Math.floor(s / 60)}:${two(s % 60)}`;
 }
 
+const kmh = (ms, m) => ms && m >= 50 ? num(m / ms * 3600, 1) : '–';
 let noteTimer;
 function note(text, secs = 7) {
   clearTimeout(noteTimer);
@@ -409,7 +448,7 @@ function drawPos(lat, lon, acc, h, spd) {
   pos = [lat, lon]; course(pos, acc, h, spd); if (!map) return;
   if (!who) {
     mark(pos); ring = L.circle(pos, { radius: acc, stroke: false, fillColor: '#1668e3', fillOpacity: .15, interactive: false }).addTo(map);
-    if (follow) map.setView(pos, 17, { animate: false });
+    if (follow) map.setView(pos, state === 'idle' ? 17 : TIPOS[kindOf(T)].zoom, { animate: false });
   }
   ring.setLatLng(pos).setRadius(acc); mark(pos); turn();
   if (follow && fingers.size < 2) map.panTo(pos, { animate: false });
@@ -448,7 +487,7 @@ function fix(lat, lon, ele, acc, spd, h, when, quiet) {
     const d = dist(last, p), dt = (t - last[3]) / 1000;
     if ((t - lastFix) / 1000 > GAP_S && d > GAP_M) open(p);
     else if (d < Math.max(MIN_STEP, acc * .35)) { lastFix = t; speed = spd ?? 0; return; }
-    else if (d / Math.max(dt, .5) > MAX_SPEED) return;
+    else if (d / Math.max(dt, .5) > TIPOS[kindOf(T)].max) return;
     else { seg.push(p); T.dist += d; speed = spd || d / dt; climb(p[2]); }
   }
   lastFix = t;
@@ -530,8 +569,9 @@ function go(s) {
   document.querySelectorAll('[data-for]').forEach(e => e.hidden = e.dataset.for !== s);
   $('st').textContent = { idle: 'Senderalia', rec: 'Grabando', pause: 'En pausa', view: '' }[s] + (T?.sim && s !== 'view' && s !== 'idle' ? ' (simulado)' : '');
   const v = s === 'view';
-  $('state').hidden = $('live').hidden = $('layer').hidden = v; $('name').hidden = $('sum').hidden = $('close').hidden = $('full').hidden = !v;
+  $('state').hidden = $('live').hidden = $('layer').hidden = v; $('title').hidden = $('sum').hidden = $('close').hidden = $('full').hidden = !v;
   if (!v) { big(false); show3D(false); $('mode').hidden = $('skin').hidden = true; }
+  $('zoom').hidden = !v; $('kbtn').hidden = !v; $('kindv').hidden = true; kinds();
   $('open').hidden = s !== 'idle';
   $('del').textContent = 'Borrar';
   tour = false; ways(); $('center').textContent = 'Centrar';
@@ -543,9 +583,10 @@ function render() {
   const ms = elapsed(), m = T ? T.dist : 0, avg = state === 'pause';
   $('km').textContent = num(m / 1000, 2);
   $('time').textContent = clock(ms);
-  $('pace').textContent = paceOf(ms, m);
-  const v = avg ? (ms ? m / ms * 1000 : null) : speed;
-  $('spl').textContent = avg ? 'km/h media' : 'km/h';
+  const w = T && TIPOS[kindOf(T)].wheels || !T && TIPOS[tipo].wheels; // en bici, moto y coche, velocidad media en vez de ritmo
+  $('pacel').textContent = w ? 'Media, km/h' : 'min/km'; $('pace').textContent = w ? kmh(ms, m) : paceOf(ms, m);
+  const v = avg ? (w ? 0 : ms ? m / ms * 1000 : null) : speed;
+  $('spl').textContent = avg && !w ? 'km/h media' : 'km/h';
   $('speed').textContent = v == null || !T ? '–' : num(v * 3.6, 1);
   $('up').textContent = Math.round(T ? T.up : 0);
 }
@@ -559,9 +600,9 @@ function record(simulated) {
   if (!simulated && (!window.isSecureContext || !navigator.geolocation)) return note('El navegador solo da acceso al GPS en direcciones https. Sube este archivo a un alojamiento https y ábrelo desde ahí.', 0);
   if (simulated) useSim(simulated);
   sim = simulated ? { a: 0, timer: 0 } : null; simNow = Date.now();
-  T = { id: Date.now(), name: '', start: Date.now(), sim: simulated, ms: 0, dist: 0, up: 0, segs: [] };
+  T = { id: Date.now(), name: '', tipo: simulated ? 'senderismo' : tipo, start: Date.now(), sim: simulated, ms: 0, dist: 0, up: 0, segs: [] };
   if (simulated) clearPos(); drawTrack(); simMap(!!simulated);
-  if (map && pos) map.setView(pos, 17, { animate: false });
+  if (map && pos) map.setView(pos, TIPOS[kindOf(T)].zoom, { animate: false });
   note(simulated ? 'La simulación dura unos 25 segundos. Al terminar verás el relieve en 3D.' : '');
   if (!simulated && NAT) note(`Puedes bloquear el móvil o cambiar de app: la grabación sigue.${NAT.unrestricted() ? '' : ' Si se corta, quita la restricción de batería desde Mis recorridos > Cuenta.'}`, 10);
   else if (!simulated) note(navigator.wakeLock ? 'Mantén esta página abierta y a la vista: si bloqueas el móvil o cambias de app, deja de grabar.' : 'Tu navegador no puede mantener la pantalla encendida. Desactiva el bloqueo automático mientras grabas.', 10);
@@ -583,7 +624,7 @@ function reset() {
 function stop() {
   if (T.dist < 10) { reset(); return note('Recorrido descartado: no había movimiento suficiente.'); }
   T.segs = T.segs.filter(s => s.length > 1);
-  T.name = T.sim ? SD.name : 'Recorrido del ' + new Date(T.start).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+  T.name = T.sim ? SD.name : TIPOS[kindOf(T)].name + ' del ' + new Date(T.start).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
   const m = { ...metaOf(T), mod: Date.now() }, t = T; if (me && !T.sim) m.owner = me.uid;
   all.push(m); sim = null; view(T);
   put(m, t).then(ok => {
@@ -593,14 +634,14 @@ function stop() {
 }
 // ---------- Resumen de un recorrido ----------
 let A = null, f = 1, play0 = 0, playing = false, pw = 0, job = 0;
-const PLAY_S = 25, ph = 92;
+const ph = 92;
 const at = (arr, x) => { const i = Math.min(Math.floor(x), arr.length - 2); return arr[i] + (arr[i + 1] - arr[i]) * (x - i); };
 const LABELS = ['0–8', '8–16', '16–25', 'más de 25'];
 $('key').innerHTML = '<span>Pendiente, %</span>' + LABELS.map((l, i) => `<span><i style="background:${COLORS[i]}"></i>${l}</span>`).join('');
 
-// Reparte el recorrido en como mucho 600 puntos a distancias iguales y calcula la pendiente de cada uno.
+// Reparte el recorrido en como mucho 3000 puntos a distancias iguales y calcula la pendiente de cada uno.
 function analyse(t) {
-  const step = Math.max(10, t.dist / 600), P = [];
+  const step = Math.max(10, t.dist / 3000), P = [];
   let d = 0, ms = 0;
   t.segs.forEach((g, gi) => {
     let next = d;
@@ -615,7 +656,7 @@ function analyse(t) {
       if (i === g.length - 1 && P[P.length - 1].d < d - .5) P.push({ la: p[0], lo: p[1], e: p[2], d, ms, g: gi });
     });
   });
-  const a = { P, D: P.map(p => p.d), S: P.map(p => p.ms), len: d || 1 };
+  const a = { P, D: P.map(p => p.d), S: P.map(p => p.ms), len: d || 1, play: Math.max(22, Math.min(80, 18 + d / 500)) }; // play: segundos que dura la repetición
   heights(a, t.e && t.e.length === P.length ? t.e : P.map(p => p.e));
   return a;
 }
@@ -662,7 +703,7 @@ function show() {
   const n = A.P.length, x = f * (n - 1), d = at(A.D, x), e = at(A.E, x), end = f === 1, ms = end ? T.ms : at(A.S, x), m = end ? T.dist : d;
   $('valt').textContent = A.ok ? num(e, 0) : '–'; $('vkm').textContent = num(m / 1000, 2);
   $('vup').textContent = A.ok ? num(at(A.U, x), 0) + ' m' : '–'; $('vslope').textContent = A.ok ? `${String(Math.round(at(A.G, x))).replace('-', '−')} %` : '–';
-  $('vtime').textContent = clock(ms); $('vpace').textContent = paceOf(ms, m);
+  $('vtime').textContent = clock(ms); const w = TIPOS[kindOf(T)].wheels; $('vpacel').textContent = w ? 'km/h media' : 'min/km'; $('vpace').textContent = w ? kmh(ms, m) : paceOf(ms, m);
   if (pw) {
     const px = 7 + d / A.len * (pw - 14);
     $('cr').setAttribute('width', playing ? px : pw); $('pl').setAttribute('x1', px); $('pl').setAttribute('x2', px);
@@ -699,309 +740,255 @@ const ease = v => 1 - Math.exp(-v * tick);
 function loop(t) {
   tick = Math.min(.25, (t - prev) / 1000); prev = t;
   if (state !== 'view') return void (looping = false);
-  if (playing) { play0 ||= t; f = Math.max(0, Math.min(1, (t - play0) / PLAY_S / 1000)); if (f === 1) { playing = tour = false; hdg = null; } show(); if (!tour) { ways(); layout(); $('center').hidden = true; R3?.auto(); if ($('three').hidden) fit(); } }
+  if (playing) { play0 ||= t; f = Math.max(0, Math.min(1, (t - play0) / A.play / 1000)); if (f === 1) { playing = tour = false; hdg = null; } show(); if (!tour) { ways(); layout(); $('center').hidden = true; R3?.auto(); if ($('three').hidden) fit(); } }
   if (R3 && !$('three').hidden) R3.frame(tour);
   requestAnimationFrame(loop);
 }
 let looping = false;
 const run = () => { if (!looping) { looping = true; requestAnimationFrame(loop); } };
 
-// ---------- Relieve: altitudes y mapa del terreno ----------
+// ---------- Relieve: altitudes del terreno y vista 3D ----------
 const merc = (la, lo, z) => { const n = 256 * 2 ** z, s = Math.sin(rad(la)); return [(lo + 180) / 360 * n, (.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * n]; };
 const pic = url => new Promise((ok, no) => {
-  const i = new Image(); if (!url.startsWith('data:')) i.crossOrigin = 'anonymous';
+  const i = new Image(); i.crossOrigin = 'anonymous';
   const t = setTimeout(() => { no(new Error('El servidor tarda demasiado')); i.src = ''; }, 15000);
   i.onload = () => { clearTimeout(t); ok(i); }; i.onerror = () => { clearTimeout(t); no(new Error('No hay conexión')); }; i.src = url;
 });
 const script = src => new Promise((ok, no) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = () => { e.remove(); no(new Error('No hay conexión')); }; document.head.append(e); });
+const sheet = href => new Promise(ok => { const e = document.createElement('link'); e.rel = 'stylesheet'; e.href = href; e.onload = e.onerror = ok; document.head.append(e); });
 function canvas(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
-// Dibuja en un lienzo las teselas que cubren el recuadro (en píxeles del nivel z)
-async function mosaic(cv, z, x0, y0, load) {
-  const g = cv.getContext('2d', { willReadFrequently: true }), jobs = [];
-  for (let ty = Math.floor(y0 / 256); ty * 256 < y0 + cv.height; ty++) for (let tx = Math.floor(x0 / 256); tx * 256 < x0 + cv.width; tx++)
-    jobs.push([tx, ty]);
-  const total = jobs.length; let bad = 0;
-  await Promise.all(Array.from({ length: 12 }, async () => {
-    for (let j; j = jobs.shift();) try { g.drawImage(await load(z, ...j), Math.round(j[0] * 256 - x0), Math.round(j[1] * 256 - y0)); } catch { bad++; }
-  }));
-  return bad / total; // parte que ha fallado
-}
 const inSim = a => a.P.every(p => p.la > SD.box[0][0] && p.la < SD.box[1][0] && p.lo > SD.box[0][1] && p.lo < SD.box[1][1]);
-function simTerrain(a) {
-  const raw = atob(SD.dem), H = new Uint16Array(raw.length / 2); for (let i = 0; i < H.length; i++) H[i] = raw.charCodeAt(i * 2) | raw.charCodeAt(i * 2 + 1) << 8;
-  const elev = (x, y) => {
-    const u = Math.max(0, Math.min(SD.gx - 1.001, x / SD.w * (SD.gx - 1))), v = Math.max(0, Math.min(SD.gy - 1.001, y / SD.h * (SD.gy - 1))), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * SD.gx + i;
-    return (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + SD.gx] * (1 - a) + H[k + SD.gx + 1] * a) * b;
-  };
-  const dm = elev; // guardado en decímetros
-  return { ...SD, mp: 40075016.686 * Math.cos(rad(a.P[0].la)) / 256 / 2 ** SD.z, elev: (x, y) => dm(x, y) / 10, pos: p => { const m = merc(p.la, p.lo, SD.z); return [m[0] - SD.x0, m[1] - SD.y0]; } };
-}
-async function terrain(a) {
-  const la = a.P.map(p => p.la), lo = a.P.map(p => p.lo), lat = (Math.min(...la) + Math.max(...la)) / 2;
-  const mp0 = 40075016.686 * Math.cos(rad(lat)) / 256; // metros por píxel en el nivel 0
-  const [ax, ay] = merc(Math.max(...la), Math.min(...lo), 0), [bx, by] = merc(Math.min(...la), Math.max(...lo), 0);
-  const side = Math.max(Math.max(bx - ax, by - ay) * 1.5, 1200 / mp0);
-  const z = Math.max(2, Math.min(17, Math.floor(Math.log2(1600 / side)))), dz = Math.min(z, 13), n = Math.ceil(side * 2 ** z);
-  const cx = (ax + bx) / 2, cy = (ay + by) / 2, x0 = Math.round((cx - side / 2) * 2 ** z), y0 = Math.round((cy - side / 2) * 2 ** z);
-  // Altitudes
-  const q = 2 ** (dz - z), ox = Math.floor(x0 * q) - 2, oy = Math.floor(y0 * q) - 2, dn = Math.ceil(n * q) + 5, dc = canvas(dn, dn);
-  if (await mosaic(dc, dz, ox, oy, (z, x, y) => pic(DEM_URL(z, x, y)))) throw new Error('No llego al servidor de altitudes. Si has abierto el archivo en la vista previa del chat, es normal: ábrelo desde una dirección https');
-  const px = dc.getContext('2d').getImageData(0, 0, dn, dn).data, H = new Float32Array(dn * dn);
-  for (let i = 0; i < H.length; i++) H[i] = Math.max(-430, px[i * 4] * 256 + px[i * 4 + 1] + px[i * 4 + 2] / 256 - 32768);
-  // (x, y) en píxeles del mapa, desde la esquina superior izquierda
-  const elev = (x, y) => {
-    const u = Math.max(0, Math.min(dn - 1.001, (x + x0) * q - ox - .5)), v = Math.max(0, Math.min(dn - 1.001, (y + y0) * q - oy - .5)), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * dn + i;
-    return (H[k] * (1 - a) + H[k + 1] * a) * (1 - b) + (H[k + dn] * (1 - a) + H[k + dn + 1] * a) * b;
-  };
-  return { z, n, x0, y0, mp: mp0 / 2 ** z, elev, pos: p => { const m = merc(p.la, p.lo, z); return [m[0] - x0, m[1] - y0]; } };
-}
-
-// Exageración vertical: 1 en montaña, hasta 2 en terreno llano
-function exag(ter) {
-  let lo = 1e9, hi = -1e9;
-  for (let j = 0; j <= 60; j++) for (let i = 0; i <= 60; i++) { const h = ter.elev(i / 60 * ter.n, j / 60 * ter.n); lo = Math.min(lo, h); hi = Math.max(hi, h); }
-  return Math.max(1, Math.min(2, .26 * ter.n * ter.mp / Math.max(hi - lo, 1)));
-}
-// Luz del sol desde el suroeste: laderas claras y oscuras, y sombras que proyectan los montes
-function sunlight(ter) {
-  const S = 384, d = ter.n * ter.mp / S, ex = exag(ter), H = new Float32Array(S * S), cv = canvas(S, S), g = cv.getContext('2d'), im = g.createImageData(S, S);
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) H[j * S + i] = ter.elev((i + .5) / S * ter.n, (j + .5) / S * ter.n) * ex;
-  const alt = rad(38), sx = -.707, sy = .707, tan = Math.tan(alt), cos = Math.cos(alt), sin = Math.sin(alt), c = v => Math.max(0, Math.min(S - 1, v));
-  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
-    const h = H[j * S + i], gx = (H[j * S + c(i + 1)] - H[j * S + c(i - 1)]) / 2 / d, gy = (H[c(j + 1) * S + i] - H[c(j - 1) * S + i]) / 2 / d;
-    const lit = (sin - (gx * sx + gy * sy) * cos) / Math.hypot(gx, gy, 1);
-    let over = 0;
-    for (let k = 2; k < 70; k++) { const x = Math.round(i + sx * k), y = Math.round(j + sy * k); if (x < 0 || y < 0 || x >= S || y >= S) break; over = Math.max(over, (H[y * S + x] - h - k * d * tan) / d); }
-    let v = 136 + 150 * (Math.max(0, lit) - sin); v *= 1 - .42 * Math.min(1, over);
-    const o = (j * S + i) * 4, dark = Math.max(0, 128 - v) / 128;
-    im.data[o] = v * (1 - .1 * dark); im.data[o + 1] = v; im.data[o + 2] = v * (1 + .16 * dark); im.data[o + 3] = 255;
-  }
-  g.putImageData(im, 0, 0); return cv;
-}
-// Prepara la foto: aclara las oscuras, da contraste y aplica la luz. Devuelve false si está vacía.
-function dress(cv, ter) {
-  const s = canvas(32, 32), sg = s.getContext('2d', { willReadFrequently: true }), g = cv.getContext('2d'); sg.drawImage(cv, 0, 0, 32, 32);
-  const p = sg.getImageData(0, 0, 32, 32).data; let sum = 0, blank = 0;
-  for (let i = 0; i < p.length; i += 4) { const m = (p[i] + p[i + 1] + p[i + 2]) / 3; sum += m; if (m > 250 || m < 4) blank++; }
-  if (blank > 256) return false;
-  const mix = (op, a, src) => { g.globalCompositeOperation = op; g.globalAlpha = a; g.drawImage(src, 0, 0, cv.width, cv.height); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; };
-  const mean = sum / 1024; if (mean < 120) mix('screen', Math.min(.9, (120 - mean) / 60), cv);
-  mix('soft-light', .45, cv); mix('hard-light', .85, sunlight(ter));
-  return true;
-}
-// Difumina los bordes para que el terreno se pierda en la bruma
-function haze(cv) {
-  const g = cv.getContext('2d'), n = cv.width, b = n * .09; g.globalCompositeOperation = 'destination-out';
-  [[0, 0, b, 0, 0, 0, b, n], [n, 0, n - b, 0, n - b, 0, b, n], [0, 0, 0, b, 0, 0, n, b], [0, n, 0, n - b, 0, n - b, n, b]].forEach(([x0, y0, x1, y1, x, y, w, h]) => {
-    const l = g.createLinearGradient(x0, y0, x1, y1); [[0, 1], [.25, .85], [.5, .5], [.75, .15], [1, 0]].forEach(([t, a]) => l.addColorStop(t, `rgba(0,0,0,${a})`)); g.fillStyle = l; g.fillRect(x, y, w, h);
+// Altitud del terreno en cada punto. Las simulaciones la llevan incluida en el archivo
+function simHeights(P) {
+  const raw = atob(SD.dem), W = SD.gx, H = i => (raw.charCodeAt(i * 2) | raw.charCodeAt(i * 2 + 1) << 8) / 10;
+  return P.map(p => {
+    const m = merc(p.la, p.lo, SD.z), lim = (v, n) => Math.max(0, Math.min(n - 1.001, v));
+    const u = lim((m[0] - SD.x0) / SD.w * (W - 1), W), v = lim((m[1] - SD.y0) / SD.h * (SD.gy - 1), SD.gy), i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, k = j * W + i;
+    return (H(k) * (1 - a) + H(k + 1) * a) * (1 - b) + (H(k + W) * (1 - a) + H(k + W + 1) * a) * b;
   });
-  g.globalCompositeOperation = 'source-over'; return cv;
 }
-async function photoSkin(a, ter, own) {
-  if (own) { const i = await pic(SD.photo), cv = canvas(i.width, i.height); cv.getContext('2d').drawImage(i, 0, 0); dress(cv, ter); return haze(cv); }
-  if (!a.P.every(inSpain)) return null; // fuera de España no hay foto: se usa el mapa
-  const cv = canvas(ter.n * 2, ter.n * 2), g = cv.getContext('2d', { willReadFrequently: true }); g.fillStyle = '#8f8a72'; g.fillRect(0, 0, cv.width, cv.height);
-  if (await mosaic(cv, ter.z + 1, ter.x0 * 2, ter.y0 * 2, (z, x, y) => pic(PHOTO_URL(z, x, y))) > .2) return null;
-  return dress(cv, ter) ? haze(cv) : null;
-}
-async function mapSkin(a, ter, own) {
-  const cv = canvas(ter.n, ter.n), g = cv.getContext('2d'); g.fillStyle = '#cfd8c4'; g.fillRect(0, 0, ter.n, ter.n);
-  if (own) g.drawImage(await pic(SD.map), 0, 0, ter.n, ter.n);
-  else await mosaic(cv, ter.z, ter.x0, ter.y0, (z, x, y) => pic(TOPO_URL(z, x, y)).catch(() => pic(OSM_URL(z, x, y))));
-  return haze(cv);
+// Para el resto, descarga solo las teselas de altitud por las que pasa la ruta
+async function heightsOf(P) {
+  let z = 13, need;
+  for (;; z--) {
+    need = new Map();
+    for (const p of P) { const [x, y] = merc(p.la, p.lo, z); for (const dx of [-.5, .5]) for (const dy of [-.5, .5]) { const a = Math.floor((x + dx) / 256), b = Math.floor((y + dy) / 256); need.set(a + '/' + b, [a, b]); } }
+    if (need.size <= 90 || z === 7) break;
+  }
+  const jobs = [...need], got = new Map();
+  await Promise.all(Array.from({ length: 8 }, async () => {
+    for (let j; j = jobs.shift();) {
+      const i = await pic(DEM_URL(z, ...j[1])).catch(() => { throw new Error('No llego al servidor de altitudes'); }), g = canvas(256, 256).getContext('2d', { willReadFrequently: true });
+      g.drawImage(i, 0, 0); got.set(j[0], g.getImageData(0, 0, 256, 256).data);
+    }
+  }));
+  const H = (x, y) => { const d = got.get(Math.floor(x / 256) + '/' + Math.floor(y / 256)), k = ((y & 255) * 256 + (x & 255)) * 4; return Math.max(-430, d[k] * 256 + d[k + 1] + d[k + 2] / 256 - 32768); };
+  return P.map(p => { const m = merc(p.la, p.lo, z), u = m[0] - .5, v = m[1] - .5, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j; return (H(i, j) * (1 - a) + H(i + 1, j) * a) * (1 - b) + (H(i, j + 1) * (1 - a) + H(i + 1, j + 1) * a) * b; });
 }
 
-let R3 = null, gl = null;
+let R3 = null;
 async function relief() {
   const id = ++job, t = T, a = A, live = () => id === job && state === 'view';
   R3?.dispose(); R3 = null; run(); $('mode').hidden = $('skin').hidden = true;
   try {
     note('Cargando el relieve y la foto aérea…', 0);
-    const own = t.sim && inSim(a), ter = own ? simTerrain(a) : await terrain(a); if (!live()) return;
+    const own = t.sim && inSim(a), raw = own ? simHeights(a.P) : await heightsOf(a.P); if (!live()) return;
     // Las altitudes del terreno sustituyen a las del GPS, que bailan mucho
-    t.e = a.P.map(p => +ter.elev(...ter.pos(p)).toFixed(1)); heights(a, t.e); const was = t.up; t.up = a.U[a.U.length - 1]; keep(t, Math.abs(t.up - was) > .5); paint();
-    if (!window.THREE) await script('lib/three.min.js');
-    const skins = { foto: await photoSkin(a, ter, own).catch(() => null) }; let skin = skins.foto ? 'foto' : 'mapa';
-    if (!skins.foto) skins.mapa = await mapSkin(a, ter, own);
-    const wear = () => { R3.skin(skins[skin]); $('cred').innerHTML = own && skin === 'mapa' && SD.cred || CRED[skin]; $('skin').textContent = skin === 'foto' ? 'Mapa' : 'Foto'; };
-    $('skin').onclick = async () => {
-      if (!skins.mapa) { note('Cargando el mapa…', 0); skins.mapa = await mapSkin(a, ter, own); if (!live()) return; note(''); }
-      skin = skin === 'foto' ? 'mapa' : 'foto'; wear();
-    };
+    t.e = raw.map(e => +e.toFixed(1)); heights(a, t.e); const was = t.up; t.up = a.U[a.U.length - 1]; keep(t, Math.abs(t.up - was) > .5); paint();
+    if (!window.maplibregl) await Promise.all([sheet('lib/maplibre-gl.css'), script('lib/maplibre-gl.js')]);
     if (!live()) return;
-    try { R3 = scene(a, ter); R3.photo = !!skins.foto; wear(); } catch (e) { console.error(e); throw new Error('Este navegador no permite gráficos 3D'); } $('mode').hidden = false; note(load('trazada.ayuda') ? '' : 'Un dedo mueve el mapa. Con dos: pellizca para acercar, gira para rotar y sube o baja ambos para inclinar.', 9); save('trazada.ayuda', 1); show3D(true); show(); R3.frame(false, true);
+    show3D(true); // el mapa necesita saber cuánto mide al crearse
+    let s; try { s = await scene(a, t.e, a.P.every(inSpain)); } catch (e) { console.error(e); throw new Error('Este navegador no permite gráficos 3D'); }
+    if (!live()) return s.dispose();
+    R3 = s; const wear = () => { R3.skin(R3.foto); $('cred').innerHTML = CRED[R3.foto ? 'foto' : 'mapa']; $('skin').textContent = R3.foto ? 'Mapa' : 'Foto'; };
+    $('skin').onclick = () => { R3.foto = !R3.foto; wear(); }; wear();
+    $('mode').hidden = false; note(load('trazada.ayuda') ? '' : 'Un dedo mueve el mapa. Con dos: pellizca para acercar, gira para rotar y sube o baja ambos para inclinar.', 9); save('trazada.ayuda', 1); show3D(!$('three').hidden); show();
   } catch (e) {
     if (!live()) return;
-    $('mode').hidden = false; $('mode').textContent = 'Ver en 3D';
+    show3D(false); $('mode').hidden = false; $('mode').textContent = 'Ver en 3D';
     note(`No he podido mostrar el relieve en 3D. ${e.message}. ${t.e ? 'El desnivel usa las altitudes del terreno.' : 'De momento, el desnivel sale del GPS y es menos preciso.'}`, 0);
   }
 }
 function big(b) { document.body.classList.toggle('big', b); $('full').textContent = b ? 'Reducir' : 'Ampliar'; if (state === 'view' && !tour) requestAnimationFrame(fit); }
 function replay() {
   if (f === 1 || !tour) { if (f === 1) f = 0; hdg = null; R3?.auto(); follow = true; $('center').hidden = true; }
-  playing = tour = true; ways(); play0 = performance.now() - f * PLAY_S * 1000; big(true);
+  playing = tour = true; ways(); play0 = performance.now() - f * A.play * 1000; big(true);
   show(); layout(); if ($('three').hidden && map && follow) map.setView(spot, Math.max(map.getZoom(), 15), { animate: false });
 }
 function show3D(b) {
-  $('center').hidden = true; $('three').hidden = !b; $('skin').hidden = !(b && R3?.photo); $('mode').textContent = b ? 'Ver en 2D' : 'Ver en 3D'; if (b) R3?.size(); else if (state === 'view') requestAnimationFrame(() => { layout(); if (tour) { follow = true; map?.setView(spot, 15, { animate: false }); turn(); } else fit(); }); if (b) layout(); }
+  $('center').hidden = true; $('three').hidden = !b; $('skin').hidden = !(b && R3?.photo); $('mode').textContent = b ? 'Ver en 2D' : 'Ver en 3D';
+  if (!b && state === 'view') requestAnimationFrame(() => { layout(); if (tour) { follow = true; map?.setView(spot, 15, { animate: false }); turn(); } else fit(); });
+  if (b) { R3?.size(); layout(); }
+}
+// Botones + y −, en 3D y en 2D
+function zoomBy(d) {
+  if (!$('three').hidden) return R3?.zoom(d);
+  map?.setZoom(map.getZoom() + d, { animate: !tour });
+}
 
-// ---------- Escena 3D. El terreno mide 50 unidades de lado ----------
-function scene(a, ter) {
-  const box = $('three');
-  if (!gl) { gl = new THREE.WebGLRenderer({ antialias: true, alpha: true }); gl.setPixelRatio(Math.min(devicePixelRatio, 2)); box.prepend(gl.domElement); }
-  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(38, 1, .3, 400);
-  const V3 = THREE.Vector3, M = 256, K = 50 / ter.n, hs = [];
-  for (let j = 0; j <= M; j++) for (let i = 0; i <= M; i++) hs.push(ter.elev(i / M * ter.n, j / M * ter.n));
-  const lo = hs.reduce((m, h) => Math.min(m, h)), hi = hs.reduce((m, h) => Math.max(m, h)), ex = exag(ter);
-  const Y = e => (e - lo) / ter.mp * K * ex, Q = v => v * K - 25;
-  const geo = new THREE.PlaneGeometry(50, 50, M, M); geo.rotateX(-Math.PI / 2); hs.forEach((h, i) => geo.attributes.position.setY(i, Y(h)));
-  let tx = null; const land = new THREE.MeshBasicMaterial({ transparent: true, alphaTest: .01 });
-  sc.add(new THREE.Mesh(geo, land)); sc.fog = new THREE.Fog(0xd6e2e8, 1, 200); // bruma con la distancia
-  // Altura de la malla en un punto, para que la línea no se hunda en ella
-  const mesh = (x, y) => { const u = Math.min(M - .001, x / ter.n * M), v = Math.min(M - .001, y / ter.n * M), i = Math.floor(u), j = Math.floor(v), p = u - i, q = v - j, k = j * (M + 1) + i; return (hs[k] * (1 - p) + hs[k + 1] * p) * (1 - q) + (hs[k + M + 1] * (1 - p) + hs[k + M + 2] * p) * q; };
-  const P = a.P.map(p => { const [x, y] = ter.pos(p); return new V3(Q(x), Y(mesh(x, y)) + .1, Q(y)); }), N = P.length;
-  // Trazada: un tubo por segmento, para no unir las pausas ni los huecos
-  class Path extends THREE.Curve {
-    constructor(p) { super(); this.p = p; }
-    getPoint(t, o = new V3()) { const x = t * (this.p.length - 1), i = Math.min(Math.floor(x), this.p.length - 2); return o.lerpVectors(this.p[i], this.p[i + 1], x - i); }
-    getPointAt(t, o) { return this.getPoint(t, o); } getTangentAt(t, o) { return this.getTangent(t, o); }
-  }
-  const cc = COLORS.map(k => new THREE.Color(k).toArray()), tubes = [];
-  const core = new THREE.MeshBasicMaterial({ vertexColors: true, fog: false }), rim = new THREE.MeshBasicMaterial({ color: 0x17181a, side: THREE.BackSide, fog: false }), edge = rim.clone();
-  // El grosor de la línea se adapta al zoom
-  const wide = [[core, .12], [rim, .19]].map(([m, w]) => { const u = { value: 0 }; m.onBeforeCompile = s => { s.uniforms.uW = u; s.vertexShader = 'uniform float uW;\n' + s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n  transformed += normal * uW;'); }; return k => u.value = w * (k - 1); });
-  for (let i = 0; i < N;) {
-    let j = i; while (j < N - 1 && a.P[j + 1].g === a.P[i].g) j++;
-    if (j > i) {
-      const path = new Path(P.slice(i, j + 1)), g1 = new THREE.TubeGeometry(path, j - i, .12, 8), g2 = new THREE.TubeGeometry(path, j - i, .19, 8), col = [];
-      for (let k = i; k <= j; k++) for (let m = 0; m <= 8; m++) col.push(...cc[a.C[k]]);
-      g1.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); sc.add(new THREE.Mesh(g1, core), new THREE.Mesh(g2, rim)); tubes.push([i, j, g1, g2]);
-    }
-    i = j + 1;
-  }
-  const ball = new THREE.Mesh(new THREE.SphereGeometry(.34, 20, 14), new THREE.MeshBasicMaterial({ color: 0xffffff, fog: false }));
-  ball.add(new THREE.Mesh(new THREE.SphereGeometry(.46, 20, 14), edge)); sc.add(ball);
+// ---------- Escena 3D ----------
+// La línea se dibuja aparte, encima del terreno, para que salga nítida y avance sin volver a pintar el mapa.
+// Cada tramo es una cápsula: un rectángulo que en pantalla se recorta con los extremos redondos.
+const VS = `#version 300 es
+precision highp float;
+in vec2 q; in vec3 a, b; in vec3 c; uniform mat4 M; uniform vec2 V; uniform float R, W, N, F; out vec2 P; flat out vec2 A, B; flat out vec2 r; flat out vec3 k;
+void main() {
+  vec4 p = M * vec4(a, 1.), s = M * vec4(b, 1.);
+  if (p.w < N && s.w < N) { gl_Position = vec4(2., 2., 2., 1.); return; }
+  if (p.w < N) p = mix(p, s, (N - p.w) / (s.w - p.w)); else if (s.w < N) s = mix(s, p, (N - s.w) / (p.w - s.w));
+  A = p.xy / p.w * V * .5; B = s.xy / s.w * V * .5; r = R * clamp(sqrt(W / vec2(p.w, s.w)), .45, 1.5); k = c;
+  vec2 d = B - A; d = length(d) < .01 ? vec2(1., 0.) : normalize(d); float m = max(r.x, r.y) + 1.;
+  P = (q.x < 0. ? A : B) + d * q.x * m + vec2(-d.y, d.x) * q.y * m;
+  float z = q.x < 0. ? p.z / p.w : s.z / s.w;
+  gl_Position = vec4(P / V * 2., F + (z - F) * 1.05, 1.); // un poco hacia la cámara, para que el terreno no la tape a trozos
+}`, FS = `#version 300 es
+precision highp float;
+in vec2 P; flat in vec2 A, B; flat in vec2 r; flat in vec3 k; out vec4 o;
+void main() { vec2 d = B - A; float t = clamp(dot(P - A, d) / max(dot(d, d), 1e-4), 0., 1.), e = clamp(.5 + mix(r.x, r.y, t) - length(P - A - d * t), 0., 1.); if (e <= 0.) discard; o = vec4(k * e, e); }`;
+const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16) / 255);
+const LIVE = '#ff5a1f', DARK = '#17181a'; // color de la línea al repetir y de su borde
 
-  // ---------- Cámara: gira alrededor de un punto del suelo (t) con rumbo az, inclinación po y distancia r
-  const bb = new THREE.Box3().setFromPoints(P), dim = bb.getSize(new V3()), near = Math.max(.42, Math.min(1, Math.max(dim.x, dim.z) / 33)); // recorridos cortos: más cerca
-  const mid = bb.getCenter(new V3()), top = a.E.indexOf(a.hi), v = new V3(), clamp = (x, a, b) => Math.max(a, Math.min(b, x));
-  // free: la has movido y ya no sigue al punto. own: has elegido tú el zoom y el giro.
-  let free = false, own = { az: false, po: false, r: false }, twist = 0, dirty = true, cur = null, tween = null;
-  const glide = new V3(), ray = new THREE.Raycaster(), floor = new THREE.Plane(new V3(0, 1, 0), 0);
-  const up = v.copy(P[top]).sub(P[a.E.indexOf(a.lo)]), az = (up.lengthSq() ? Math.atan2(-up.x, -up.z) : 0) + .35; // mira del lado bajo al alto
-  const height = (x, z) => Y(mesh(clamp((x + 25) / K, 0, ter.n), clamp((z + 25) / K, 0, ter.n)));
-  const goal = moving => {
-    const far = Math.max(1, 1.05 / cam.aspect);
-    if (moving) { // detrás de ti mirando hacia donde avanzas, o siempre desde el sur
-      const a = northUp ? 0 : -rad(hdg || 0), r = own.r && cur ? cur.r : 22 * Math.min(1, near * 1.3) * Math.min(far, 1.25);
-      return { az: a, po: 1.08, r, t: v.set(-Math.sin(a), 0, -Math.cos(a)).multiplyScalar(r * .14).add(ball.position) };
+async function scene(a, H, photo) {
+  const ml = maplibregl, P = a.P, N = P.length, ex = Math.max(1, Math.min(1.5, a.len * .05 / Math.max(a.hi - a.lo, 1))); // en terreno llano exagera un poco el relieve
+  const box = new ml.LngLatBounds(); P.forEach(p => box.extend([p.lo, p.la]));
+  const raster = (tiles, maxzoom, o) => ({ type: 'raster', tiles, tileSize: 256, maxzoom, ...o }), dem = () => ({ type: 'raster-dem', tiles: [DEM_URL('{z}', '{x}', '{y}')], tileSize: 256, maxzoom: 13, encoding: 'terrarium' });
+  if (!scene.ready) { // mapa con curvas de nivel y, si no responde, el callejero
+    scene.ready = true;
+    ml.addProtocol('mapa', async ({ url }, { signal }) => {
+      const t = url.slice(7).split('/').map(Number);
+      for (const u of [TOPO_URL, OSM_URL]) { const r = await fetch(u(...t), { signal }).catch(() => null); if (r?.ok) return { data: await r.arrayBuffer() }; }
+      throw new Error('mapa');
+    });
+  }
+  const m = new ml.Map({
+    container: 'globe', attributionControl: false, maxPitch: 82, fadeDuration: 150, pixelRatio: Math.min(devicePixelRatio, 2), canvasContextAttributes: { antialias: true }, refreshExpiredTiles: false,
+    center: box.getCenter(), zoom: 11, pitch: 55,
+    style: {
+      version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
+      sources: { foto: raster([PHOTO], 18, { scheme: 'tms', bounds: [-18.4, 27.4, 4.6, 44] }), mapa: raster(['mapa://{z}/{x}/{y}'], 17), dem: dem(), sombra: dem() },
+      layers: [
+        { id: 'fondo', type: 'background', paint: { 'background-color': '#8b8468' } },
+        { id: 'foto', type: 'raster', source: 'foto', layout: { visibility: photo ? 'visible' : 'none' }, paint: { 'raster-contrast': .06, 'raster-saturation': .12, 'raster-fade-duration': 200 } },
+        { id: 'mapa', type: 'raster', source: 'mapa', layout: { visibility: photo ? 'none' : 'visible' } },
+        { id: 'sombra', type: 'hillshade', source: 'sombra', paint: { 'hillshade-exaggeration': .3, 'hillshade-illumination-anchor': 'map', 'hillshade-illumination-direction': 225, 'hillshade-shadow-color': '#10182a', 'hillshade-highlight-color': '#fff3d6', 'hillshade-accent-color': '#10182a' } }
+      ],
+      terrain: { source: 'dem', exaggeration: ex } // el cielo es el fondo de #three
     }
-    return { az, po: 1.1, r: 50 * near * far, t: mid };
+  });
+  m.touchZoomRotate.enableRotation(); m.keyboard.disable();
+  let fail = 0, told = false; const seen = new Set();
+  m.on('error', e => { if (['foto', 'mapa', 'dem'].includes(e.sourceId) && ++fail > 8 && !seen.size && !told) { told = true; note('No llego a los mapas. Comprueba la conexión.', 9); } });
+  m.on('sourcedata', e => { if (e.tile?.state === 'loaded' && (e.sourceId === 'foto' || e.sourceId === 'mapa')) seen.add(e.sourceId); });
+
+  // ---------- Línea, salida y posición
+  const O = ml.MercatorCoordinate.fromLngLat(box.getCenter()), S = 4096; // coordenadas pequeñas, para que no tiemble
+  const Q = P.map((p, i) => { const c = ml.MercatorCoordinate.fromLngLat([p.lo, p.la], H[i] * ex + 1.5); return [(c.x - O.x) * S, (c.y - O.y) * S, c.z * S]; });
+  const seg = [], first = []; // tramos sin unir las pausas; first[i]: cuántos hay antes del punto i
+  for (let i = 0; i < N; i++) { first.push(seg.length); if (i < N - 1 && P[i].g === P[i + 1].g) seg.push(i); }
+  const cols = COLORS.map(hex), data = (n, fn) => { const d = new Float32Array(n * 9); for (let i = 0; i < n; i++) d.set(fn(i), i * 9); return d; };
+  const mixQ = x => { const i = Math.min(Math.floor(x), N - 2), k = x - i; return Q[i].map((v, n) => v + (Q[i + 1][n] - v) * k); };
+  let at = N - 1, on = false, gl, prog, U, vao, stat, dyn; const L = {};
+  const line = {
+    id: 'ruta', type: 'custom', renderingMode: '3d',
+    onAdd(_, g) {
+      gl = g; prog = gl.createProgram();
+      for (const [t, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const h = gl.createShader(t); gl.shaderSource(h, s); gl.compileShader(h); if (!gl.getShaderParameter(h, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(h)); gl.attachShader(prog, h); }
+      gl.linkProgram(prog); U = Object.fromEntries(['M', 'V', 'R', 'W', 'N', 'F'].map(n => [n, gl.getUniformLocation(prog, n)]));
+      for (const n of ['q', 'a', 'b', 'c']) L[n] = gl.getAttribLocation(prog, n);
+      const make = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); return b; };
+      vao = gl.createVertexArray(); gl.bindVertexArray(vao); make(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])); gl.enableVertexAttribArray(L.q); gl.vertexAttribPointer(L.q, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
+      const set = fn => make(data(seg.length, i => [...Q[seg[i]], ...Q[seg[i] + 1], ...fn(seg[i])]));
+      stat = { dark: set(() => hex(DARK)), slope: set(i => cols[a.C[i]]), live: set(() => hex(LIVE)) }; dyn = make(new Float32Array(9));
+    },
+    render(_, x) {
+      const M = x.defaultProjectionData.mainMatrix, T = new Float32Array(16); // origen y escala propios
+      for (let i = 0; i < 4; i++) { for (let j = 0; j < 3; j++) T[j * 4 + i] = M[j * 4 + i] / S; T[12 + i] = M[i] * O.x + M[4 + i] * O.y + M[12 + i]; }
+      const W = gl.drawingBufferWidth, h = gl.drawingBufferHeight, px = W / m.getCanvas().clientWidth, i = Math.min(Math.floor(at), N - 2), n = on ? first[i] : seg.length;
+      gl.useProgram(prog); gl.bindVertexArray(vao); gl.uniformMatrix4fv(U.M, false, T); gl.uniform2f(U.V, W, h); gl.uniform1f(U.W, m.transform.cameraToCenterDistance); gl.uniform1f(U.N, x.nearZ); gl.uniform1f(U.F, (x.farZ + x.nearZ) / (x.farZ - x.nearZ));
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+      const draw = (b, n, r) => {
+        if (!n) return; gl.bindBuffer(gl.ARRAY_BUFFER, b); ['a', 'b', 'c'].forEach((k, j) => { gl.enableVertexAttribArray(L[k]); gl.vertexAttribPointer(L[k], 3, gl.FLOAT, false, 36, j * 12); gl.vertexAttribDivisor(L[k], 1); });
+        gl.uniform1f(U.R, r * px); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
+      };
+      const one = (p, q, c, r) => { gl.bindBuffer(gl.ARRAY_BUFFER, dyn); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([...p, ...q, ...hex(c)])); draw(dyn, 1, r); };
+      const now = mixQ(at), tip = on && P[i].g === P[i + 1].g; // último tramo, a medias
+      draw(stat.dark, n, 6.2); if (tip) one(Q[i], now, DARK, 6.2);
+      draw(on ? stat.live : stat.slope, n, 4.2); if (tip) one(Q[i], now, LIVE, 4.2);
+      one(Q[0], Q[0], DARK, 9.5); one(Q[0], Q[0], '#4f8a3a', 7.5);
+      gl.disable(gl.DEPTH_TEST); one(now, now, '#ffffff', 11.5); one(now, now, LIVE, 7);
+      gl.bindVertexArray(null);
+    }
   };
-  function put() {
-    cam.position.setFromSphericalCoords(cur.r, cur.po, cur.az).add(cur.t);
-    const p = cam.position; if (Math.abs(p.x) < 25 && Math.abs(p.z) < 25) p.y = Math.max(p.y, height(p.x, p.z) + .8); // nunca bajo tierra
-    const k = clamp(cur.r / 28, .22, 1.5); wide.forEach(w => w(k)); ball.scale.setScalar(k);
-    cam.lookAt(cur.t); cam.updateMatrixWorld(); dirty = true;
-  }
-  // Mantiene el punto de mira dentro del terreno y pegado al suelo
-  function limit() { const t = cur.t; t.x = clamp(t.x, -23, 23); t.z = clamp(t.z, -23, 23); t.y += (height(t.x, t.z) - t.y) * .15; }
-  function place(moving, k) {
-    const o = goal(moving); if (!cur) { cur = { az: o.az, po: o.po, r: o.r, t: o.t.clone() }; k = 1; }
-    let m = 0;
-    if (!free) { m += cur.t.distanceTo(o.t) * k; cur.t.lerp(o.t, k); }
-    for (const n of ['az', 'po', 'r']) if (!own[n] && !(pts.size > 1)) { let e = o[n] - cur[n]; if (n === 'az') e = Math.atan2(Math.sin(e), Math.cos(e)); e *= k; cur[n] += e; m += Math.abs(e); }
-    if (tween) { zoom(.93, tween.at); if (!--tween.n) tween = null; }
-    if (!pts.size && glide.lengthSq() > 1e-5) { cur.t.add(glide); glide.multiplyScalar(.93); limit(); m = 1; }
-    if (m > 1e-4 || k === 1) put();
-  }
+  await new Promise((ok, no) => { m.once('style.load', ok); setTimeout(no, 15000, new Error('estilo')); });
+  m.addLayer(line);
+  // Nombres de pueblos, picos y ríos
+  const text = (id, src, filter, field, size, color, minzoom) => ({ id, type: 'symbol', source: 'nombres', 'source-layer': src, minzoom, filter, layout: { 'text-field': field, 'text-font': [src === 'waterway' ? 'Noto Sans Italic' : 'Noto Sans Regular'], 'text-size': size, 'text-padding': 24, 'text-max-width': 9 }, paint: { 'text-color': color, 'text-halo-color': '#10131acc', 'text-halo-width': 1.4 } });
+  m.once('load', () => {
+    m.addSource('nombres', { type: 'vector', url: 'https://tiles.openfreemap.org/planet' });
+    m.addLayer(text('rios', 'waterway', ['==', ['get', 'class'], 'river'], ['get', 'name'], 13, '#8cc4f0', 10));
+    m.addLayer(text('picos', 'mountain_peak', ['has', 'ele'], ['concat', ['get', 'name'], '\n', ['to-string', ['round', ['get', 'ele']]], ' m'], 12.5, '#ffe9b8', 11));
+    m.addLayer(text('pueblos', 'place', ['in', ['get', 'class'], ['literal', ['city', 'town', 'village']]], ['get', 'name'], ['match', ['get', 'class'], 'city', 18, 'town', 16, 14], '#ffffff', 7));
+  });
+  const top = a.E.indexOf(a.hi), flag = $('t1').cloneNode(true); flag.id = ''; flag.hidden = false; flag.textContent = `Punto más alto, ${num(a.hi, 0)} m`;
+  const peak = a.hi - a.lo < 30 ? null : new ml.Marker({ element: flag, anchor: 'bottom', offset: [0, -12], opacityWhenCovered: '1' }).setLngLat([P[top].lo, P[top].la]).addTo(m);
 
-  // ---------- Gestos: un dedo mueve, dos dedos acercan, giran e inclinan
-  const el = gl.domElement, pts = new Map(), ac = new AbortController(); let two = null, down = null, tap = null, lastMove = 0;
-  const on = (t, fn) => el.addEventListener(t, fn, { signal: ac.signal, passive: false });
-  const loc = e => { const b = el.getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top]; };
-  // Punto del suelo que hay bajo el dedo
-  function ground([x, y]) {
-    ray.setFromCamera({ x: x / el.clientWidth * 2 - 1, y: 1 - y / el.clientHeight * 2 }, cam); floor.constant = -cur.t.y;
-    if (ray.ray.direction.y > -.04) return null;
-    const p = ray.ray.intersectPlane(floor, new V3()); return p && p.distanceTo(cam.position) < cur.r * 5 ? p : null;
-  }
-  // Mueve el mapa para que el suelo siga al dedo de p a q. Cerca del horizonte, donde no hay suelo, usa la distancia en pantalla.
-  function drag(p, q) {
-    const a = ground(p), b = ground(q), d = new V3();
-    if (a && b) d.subVectors(a, b);
-    else { const u = cur.r * .7 / el.clientHeight, x = (p[0] - q[0]) * u, z = (p[1] - q[1]) * u * 1.6; d.set(x * Math.cos(cur.az) + z * Math.sin(cur.az), 0, -x * Math.sin(cur.az) + z * Math.cos(cur.az)); }
-    d.clampLength(0, cur.r * .25); cur.t.add(d); free = true; limit(); return d;
-  }
-  // Acerca hacia el dedo; si está siguiendo al punto en la repetición, no deja de seguirlo
-  function zoom(k, at) {
-    const p = playing && !free ? null : ground(at); own.r = true; cur.r = clamp(cur.r * k, 3, 90); put();
-    if (p) { const q = ground(at); if (q) { cur.t.add(p.sub(q).clampLength(0, cur.r * .5)); free = true; limit(); } }
-    put();
-  }
-  const tilt = dy => { own.po = true; cur.po = clamp(cur.po - dy * .006, .05, 1.42); };
-  const pair = () => { const [a, b] = [...pts.values()]; return { a, b, d: Math.hypot(b[0] - a[0], b[1] - a[1]), g: Math.atan2(b[1] - a[1], b[0] - a[0]), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; };
-  on('pointerdown', e => {
-    e.preventDefault(); if (pts.size > 1) return;
-    try { el.setPointerCapture(e.pointerId); } catch {}
-    pts.set(e.pointerId, loc(e)); glide.set(0, 0, 0); tween = null;
-    if (pts.size === 1) down = { at: loc(e), time: e.timeStamp, moved: false }; else { two = { ...pair(), mode: '' }; twist = 0; down.moved = true; }
-  });
-  on('pointermove', e => {
-    const p = pts.get(e.pointerId), q = loc(e); if (!p) return;
-    if (pts.size === 1) {
-      if (!down.moved && Math.hypot(q[0] - down.at[0], q[1] - down.at[1]) < 6) return;
-      down.moved = true; pts.set(e.pointerId, q); lastMove = e.timeStamp;
-      if (e.pointerType === 'mouse' && (e.buttons & 2 || e.shiftKey || e.ctrlKey)) { own.az = true; cur.az -= (q[0] - p[0]) * .006; tilt(q[1] - p[1]); }
-      else glide.multiplyScalar(.5).add(drag(p, q).multiplyScalar(.5));
-    } else {
-      pts.set(e.pointerId, q); const n = pair(); let g = n.g - two.g; g = Math.atan2(Math.sin(g), Math.cos(g));
-      if (!two.mode) {
-        const ya = n.a[1] - two.a[1], yb = n.b[1] - two.b[1];
-        if (Math.abs(n.d - two.d) > 16 || Math.abs(g) > .14 || Math.abs(n.m[0] - two.m[0]) > 18) two = { ...n, mode: 'map' };
-        else if (ya * yb > 0 && Math.min(Math.abs(ya), Math.abs(yb)) > 9) two = { ...n, mode: 'tilt' };
-        return;
-      }
-      if (two.mode === 'tilt') tilt(n.m[1] - two.m[1]);
-      else { if (free || !playing) drag(two.m, n.m); cur.az += g; twist += g; if (Math.abs(twist) > .2) own.az = true; zoom(two.d / Math.max(n.d, 1), n.m); }
-      two = { ...n, mode: two.mode };
-    }
-    put(); $('center').hidden = !(free || own.az || own.po || own.r);
-  });
+  // ---------- Cámara: al repetir va detrás de ti; parada, enseña toda la ruta
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lat = Math.cos(rad(box.getCenter().lat));
+  const auto = clamp(Math.log2(78271.5 * lat * 95 / (a.len / a.play)), 11, 15.6); // zoom al que la ruta pasa a una velocidad cómoda
+  const lowest = a.E.indexOf(a.lo), dx = (P[top].lo - P[lowest].lo) * lat, dy = P[top].la - P[lowest].la, az = (Math.hypot(dx, dy) ? Math.atan2(dx, dy) * 180 / Math.PI : 0) - 20; // mira del lado bajo al alto
+  let free = false, own = {}, cam = null; // free: la has movido y ya no sigue al punto. own: zoom, giro e inclinación que has elegido
+  const pts = new Map(); let two = false, moved = false;
+  const el = m.getCanvasContainer(), ac = new AbortController(), hear = (n, fn, o) => el.addEventListener(n, fn, { signal: ac.signal, passive: true, ...o });
+  const chase = () => tour && !free;
+  const mine = () => $('center').hidden = !(free || Object.keys(own).length);
+  hear('pointerdown', e => { if (!pts.size) two = moved = false; pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size > 1) two = true; }, { capture: true });
+  addEventListener('pointermove', e => {
+    const p = pts.get(e.pointerId); if (!p || Math.hypot(e.clientX - p[0], e.clientY - p[1]) < 10) return;
+    moved = true; if (!two && !(e.pointerType === 'mouse' && (e.buttons & 2 || e.ctrlKey))) loose();
+  }, { signal: ac.signal, passive: true });
   const lift = e => {
-    if (!pts.delete(e.pointerId)) return; two = null;
-    if (pts.size) { glide.set(0, 0, 0); return; }
-    if (e.timeStamp - lastMove > 70) glide.set(0, 0, 0);
-    if (e.type === 'pointerup' && !down.moved && e.timeStamp - down.time < 300) { // doble toque: acercar
-      if (tap && e.timeStamp - tap.time < 350 && Math.hypot(down.at[0] - tap.at[0], down.at[1] - tap.at[1]) < 40) { tween = { at: down.at, n: 10 }; tap = null; $('center').hidden = false; }
-      else tap = { at: down.at, time: e.timeStamp };
-    }
+    if (!pts.delete(e.pointerId) || pts.size || !moved) return;
+    if (chase() && cam) { // se queda con el zoom, el giro y la inclinación que le has dado, y sigue avanzando
+      if (Math.abs(m.getZoom() - cam.z) > .08) own.z = cam.z = m.getZoom();
+      const g = near180(m.getBearing() - cam.b); if (Math.abs(g) > 6) { own.b = near180((own.b || 0) + g); cam.b = m.getBearing(); }
+      if (Math.abs(m.getPitch() - cam.p) > 3) own.p = cam.p = m.getPitch();
+      cam.off = [m.getCenter().lng - spot[1], m.getCenter().lat - spot[0]];
+    } else own.z = m.getZoom();
+    mine();
   };
-  on('pointerup', lift); on('pointercancel', lift); on('contextmenu', e => e.preventDefault());
-  on('wheel', e => { e.preventDefault(); zoom(Math.exp(clamp(e.deltaY, -120, 120) * .0016), loc(e)); $('center').hidden = false; });
-  $('t1').textContent = `Punto más alto, ${num(a.hi, 0)} m`; $('t1').hidden = a.hi - a.lo < 30;
-  const tags = [[$('t0'), P[0]], [$('t1'), P[top]]], pr = new V3();
+  for (const n of ['pointerup', 'pointercancel']) addEventListener(n, lift, { signal: ac.signal });
+  hear('wheel', e => { if (!chase()) { own.z = 1; mine(); return; } e.preventDefault(); e.stopPropagation(); own.z = clamp((own.z ?? auto) - clamp(e.deltaY, -120, 120) * .004, 8, 18.5); mine(); }, { capture: true, passive: false });
+  function loose() { if (free) return; free = true; cam = null; m.setCenterClampedToGround(true); mine(); }
+  function whole(ms) { // toda la ruta a la vista
+    cam = null; m.setCenterClampedToGround(true);
+    const c = m.cameraForBounds(box, { bearing: az, padding: { top: 90, bottom: 50, left: 44, right: 44 }, maxZoom: 16 }); if (!c) return;
+    const o = { center: c.center, zoom: c.zoom - .15, bearing: az, pitch: 58, padding: { top: 0, bottom: 0, left: 0, right: 0 } }; ms ? m.easeTo({ ...o, duration: ms }) : m.jumpTo(o);
+  }
+  whole(0);
   const o3 = {
-    skin(cv) { tx?.dispose(); tx = new THREE.CanvasTexture(cv); tx.anisotropy = gl.capabilities.getMaxAnisotropy(); land.map = tx; land.needsUpdate = true; dirty = true; },
-    size() { const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return; gl.setSize(W, H); cam.aspect = W / H; cam.updateProjectionMatrix(); dirty = true; if (cur) put(); else place(false, 1); },
-    move(x) {
-      const i = Math.min(Math.floor(x), N - 2), k = x - i; ball.position.lerpVectors(P[i], P[i + 1], k); ball.position.y += .2;
-      tubes.forEach(([s, e, g1, g2]) => { const n = playing ? Math.max(0, Math.min(e - s, i + 1 - s)) : e - s; g1.setDrawRange(0, n * 48); g2.setDrawRange(0, n * 48); }); dirty = true;
+    photo, foto: photo,
+    skin(b) { m.setLayoutProperty('foto', 'visibility', b ? 'visible' : 'none'); m.setLayoutProperty('mapa', 'visibility', b ? 'none' : 'visible'); m.setPaintProperty('sombra', 'hillshade-exaggeration', b ? .3 : .15); },
+    size() { m.resize(); },
+    move(x) { at = x; on = tour; if (peak) flag.style.visibility = on ? 'hidden' : ''; m.triggerRepaint(); },
+    zoom(d) {
+      if (chase()) own.z = clamp((own.z ?? auto) + d, 8, 18.5); else { own.z = 1; m.easeTo({ zoom: clamp(m.getZoom() + d, 5, 18.5), duration: 260 }); }
+      mine();
     },
-    // Vuelve a la cámara automática girando por el lado corto
-    auto() { free = false; own = { az: false, po: false, r: false }; tween = null; glide.set(0, 0, 0); if (cur) cur.az += Math.round((az - cur.az) / 2 / Math.PI) * 2 * Math.PI; $('center').hidden = true; },
-    cam: () => ({ ...cur, t: cur.t.toArray(), free, own: own.az || own.po || own.r }),
-    frame(moving, now) {
-      place(moving, now ? 1 : ease(3.7)); if (cur) $('needle').style.transform = `rotate(${(cur.az * 180 / Math.PI).toFixed(1)}deg)`;
-      if (!dirty) return; dirty = false; const far = cur.r; sc.fog.near = far * .9; sc.fog.far = far * 3.4; gl.render(sc, cam);
-      const W = box.clientWidth, H = box.clientHeight;
-      tags.forEach(([el, p]) => {
-        pr.copy(p); pr.y += .9; pr.project(cam); const w = el.offsetWidth, x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, (pr.x + 1) / 2 * W));
-        el.style.visibility = pr.z > 1 || pr.y < -.82 || pr.y > 1 || Math.abs(pr.x) > 1.05 ? 'hidden' : ''; 
-        const y = (1 - pr.y) / 2 * H, y1 = y - el.offsetHeight - 4; el.style.transform = `translate(${(x - w / 2).toFixed(1)}px,${(y1 < 62 ? Math.max(62, y + 22) : y1).toFixed(1)}px)`;
-      });
+    // Vuelve a la cámara automática
+    auto() { free = false; own = {}; $('center').hidden = true; if (!tour) whole(900); },
+    cam: () => ({ z: +m.getZoom().toFixed(2), az: Math.round(m.getBearing()), p: Math.round(m.getPitch()), free, own: { ...own }, px: m.project([spot[1], spot[0]]), map: m }),
+    frame(moving) {
+      $('needle').style.transform = `rotate(${(-m.getBearing()).toFixed(1)}deg)`;
+      if (!moving || free || pts.size) return;
+      const c = m.getCenter(), x = f * (N - 1), h = $('three').clientHeight;
+      if (!cam) { cam = { off: [c.lng - spot[1], c.lat - spot[0]], z: m.getZoom(), b: m.getBearing(), p: m.getPitch(), t: 0, e: m.transform.elevation }; m.setCenterClampedToGround(false); }
+      const k = ease(3), to = { z: own.z ?? auto, b: northUp ? own.b || 0 : (hdg || 0) + (own.b || 0), p: own.p ?? (northUp ? 55 : 74), t: northUp ? 0 : h * .3, e: Math.max(0, a.E[Math.round(x)] * ex) };
+      const was = JSON.stringify(cam); cam.off = cam.off.map(v => Math.abs(v) < 1e-7 ? 0 : v * (1 - k));
+      for (const n of ['z', 'p', 't', 'e']) cam[n] += Math.abs(to[n] - cam[n]) < .001 ? to[n] - cam[n] : (to[n] - cam[n]) * k;
+      cam.b += near180(to.b - cam.b) * k; cam.at = spot.join(); if (JSON.stringify(cam) === was) return; // en pausa no gasta batería
+      m.jumpTo({ center: [spot[1] + cam.off[0], spot[0] + cam.off[1]], zoom: cam.z, bearing: cam.b, pitch: cam.p, elevation: cam.e, padding: { top: cam.t, bottom: 0, left: 0, right: 0 } });
     },
-    dispose() { ac.abort(); tx?.dispose(); sc.traverse(m => m.geometry?.dispose()); }
+    dispose() { ac.abort(); m.remove(); }
   };
   return o3;
 }
@@ -1016,7 +1003,7 @@ const download = (blob, ext) => saveAs(blob, (T.name.normalize('NFD').replace(/[
 function gpx() {
   const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const segs = T.segs.map(s => '<trkseg>\n' + s.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}">${p[2] == null ? '' : `<ele>${p[2]}</ele>`}<time>${new Date(p[3]).toISOString()}</time></trkpt>`).join('\n') + '\n</trkseg>').join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Senderalia" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(T.name)}</name>\n${segs}\n</trk>\n</gpx>\n`;
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Senderalia" xmlns="http://www.topografix.com/GPX/1/1">\n<trk><name>${esc(T.name)}</name>\n<type>${TIPOS[kindOf(T)].gpx}</type>\n${segs}\n</trk>\n</gpx>\n`;
 }
 function picture() {
   const c = canvas(1080, 1350), g = c.getContext('2d'), P = A.P, seg = runs(A);
@@ -1030,7 +1017,8 @@ function picture() {
     const px = i => 80 + A.D[i] / A.len * 920; g.fillStyle = COLORS[A.C[a]]; g.beginPath(); g.moveTo(px(a), 1030);
     for (let i = a; i <= b; i++) g.lineTo(px(i), 1012 - (A.E[i] - A.lo) / A.span * 160); g.lineTo(px(b), 1030); g.fill();
   });
-  g.fillStyle = '#fff'; F(44, 400); g.fillText(T.name, 80, 1115, 920);
+  g.save(); g.translate(76, 1070); g.scale(2.4, 2.4); g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(TIPOS[kindOf(T)].d)); g.restore();
+  g.fillStyle = '#fff'; F(44, 400); g.fillText(T.name, 152, 1115, 848);
   [[num(T.dist / 1000, 2), 'km'], [clock(T.ms), 'tiempo'], [A.ok ? num(T.up, 0) + ' m' : '–', 'subida']].forEach(([v, l], i) => {
     const x = 80 + i * 320; F(80, 700); g.fillText(v, x, 1220, 290); F(36, 400); g.fillText(l, x, 1272);
   });
@@ -1047,6 +1035,8 @@ $('close').onclick = () => { job++; playing = tour = false; R3?.dispose(); R3 = 
 $('mode').onclick = () => { if (R3) show3D($('three').hidden); else relief(); };
 $('again').onclick = () => { f = 1; replay(); };
 $('play').onclick = () => { if (playing) { playing = false; show(); } else replay(); };
+$('kbtn').onclick = () => $('kindv').hidden = !$('kindv').hidden;
+$('zin').onclick = () => zoomBy(1); $('zout').onclick = () => zoomBy(-1);
 $('full').onclick = () => big(!document.body.classList.contains('big'));
 $('prof').onpointerdown = e => { $('prof').setPointerCapture(e.pointerId); scrub(e); };
 $('prof').onpointermove = e => { if (e.buttons) scrub(e); };
@@ -1079,7 +1069,7 @@ function items() {
   $('items').textContent = ts.length ? '' : 'Todavía no hay ninguno. Graba el primero o prueba una simulación.';
   ts.forEach(m => {
     const b = document.createElement('button'), s = document.createElement('span');
-    b.textContent = m.name;
+    const n = document.createElement('b'); n.textContent = m.name; b.innerHTML = icon(kindOf(m), 28); b.firstChild.setAttribute('aria-hidden', 'false'); b.firstChild.setAttribute('role', 'img'); b.firstChild.setAttribute('aria-label', TIPOS[kindOf(m)].name); b.append(n);
     s.textContent = `${new Date(m.start).toLocaleDateString('es-ES')} · ${num(m.dist / 1000, 2)} km · ${clock(m.ms)} · ${Math.round(m.up)} m de subida${me && !m.sim && m.sync !== m.mod ? ' · Sin subir' : ''}`;
     b.append(s); b.onclick = () => openTrack(m); $('items').append(b);
   });
@@ -1174,7 +1164,7 @@ async function syncOnce() {
     if (m?.owner && m.owner !== uid) continue;
     if (x.borrado) { if (m) await forget(id); continue; }
     if (!m) all.push(m = { id }); else if (m.mod > x.mod || m.borrado) { m.sync = x.mod; m.owner = uid; await put(m); continue; }
-    Object.assign(m, { name: String(x.name), start: +x.start, ms: +x.ms, dist: +x.dist, up: +x.up, mod: +x.mod, sync: +x.mod, owner: uid }); await put(m);
+    Object.assign(m, { name: String(x.name), tipo: kindOf(x), start: +x.start, ms: +x.ms, dist: +x.dist, up: +x.up, mod: +x.mod, sync: +x.mod, owner: uid }); await put(m);
   }
   if (last) save('trazada.visto', { uid, s: last.seconds, n: last.nanoseconds });
   // 2. Sube lo nuevo o modificado aquí. Las simulaciones no se suben
@@ -1188,7 +1178,7 @@ async function syncOnce() {
         const p = await pack(d.segs); if (p.b.length > 1e6) { big++; continue; } // Firestore admite 1 MB por documento
         b.set(track, { v: 1, gz: p.gz, datos: st.Bytes.fromUint8Array(p.b) });
       }
-      b.set(st.doc(col, id), { borrado: false, name: m.name, start: m.start, ms: Math.round(m.ms), dist: m.dist, up: m.up, mod, subido: st.serverTimestamp() });
+      b.set(st.doc(col, id), { borrado: false, name: m.name, tipo: kindOf(m), start: m.start, ms: Math.round(m.ms), dist: m.dist, up: m.up, mod, subido: st.serverTimestamp() });
     }
     await b.commit();
     if (gone) { await forget(m.id); continue; }
@@ -1242,7 +1232,7 @@ async function restore(file) {
   let list; try { list = JSON.parse(await file.text()); } catch {} list = list?.app === 'senderalia' && Array.isArray(list.recorridos) ? list.recorridos.filter(fine) : [];
   if (!list.length) return 'Ese archivo no es una copia de Senderalia.';
   let n = 0;
-  for (const t of list) if (!all.some(m => m.id === t.id)) { const m = { id: t.id, name: String(t.name || 'Recorrido'), start: t.start, ms: t.ms, dist: t.dist, up: t.up, mod: Date.now() }; if (me) m.owner = me.uid; all.push(m); await put(m, { segs: t.segs }); n++; }
+  for (const t of list) if (!all.some(m => m.id === t.id)) { const m = { id: t.id, name: String(t.name || 'Recorrido'), tipo: kindOf(t), start: t.start, ms: t.ms, dist: t.dist, up: t.up, mod: Date.now() }; if (me) m.owner = me.uid; all.push(m); await put(m, { segs: t.segs }); n++; }
   later(); return n ? `Recuperados ${n} recorrido${n > 1 ? 's' : ''}.` : 'Ya tenías todos los recorridos de esa copia.';
 }
 $('battgo').onclick = () => NAT.batterySettings();
@@ -1287,7 +1277,7 @@ if (NAT) setInterval(() => { if (!document.hidden) pull(); }, 1000);
 // ---------- Recuperar una grabación interrumpida ----------
 const cur = load(CUR), alive = !!NAT?.recording();
 if (alive || cur?.segs && (cur.segs.length || NAT)) {
-  T = cur?.segs ? cur : { id: NAT.startedAt(), name: '', start: NAT.startedAt(), sim: false, ms: 0, dist: 0, up: 0, segs: [], nat: 0 };
+  T = cur?.segs ? cur : { id: NAT.startedAt(), name: '', tipo, start: NAT.startedAt(), sim: false, ms: 0, dist: 0, up: 0, segs: [], nat: 0 };
   const g = T.segs[T.segs.length - 1], z = g?.[g.length - 1]; newSeg = !z; lastFix = z ? z[3] : 0; altS = altRef = z ? z[2] : null;
   since = cur?.at || T.start;
   if (alive) { go('rec'); pull(); NAT.start(false); persist(); } // la grabación seguía en marcha: se pone al día
