@@ -18,7 +18,7 @@ for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb 
 adb shell settings put secure location_mode 3; adb shell svc power stayon false; adb shell settings put system screen_off_timeout 600000
 adb shell cmd package query-services -a android.intent.action.TTS_SERVICE | grep -i packageName | head -3
 adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 12; textos inicio
-for q in 1 2 3 4; do toca "Cotos"; [ -n "$XY" ] && break; adb shell am start -n $P/.MainActivity; sleep 8; done
+for q in 1 2 3 4; do adb shell input swipe 540 1700 540 600 300; sleep 1; toca "Cotos"; [ -n "$XY" ] && break; adb shell am start -n $P/.MainActivity; sleep 8; done
 sleep 15; foto d0-graba; sleep 40; foto d1-resumen; adb shell input swipe 540 1900 540 300 300; sleep 2; foto d2-abajo; textos abajo
 toca Ampliar; sleep 2; foto d3-grafica; toca Girar; sleep 4; foto d4-girada; textos girada; toca Cerrar; sleep 3; foto d5-vuelta
 for k in 1 2 3 4; do adb shell input swipe 540 1900 540 300 200; sleep 1; done; foto d6-botones; toca "Vídeo"; sleep 20; foto d7-video
