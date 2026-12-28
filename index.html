@@ -49,7 +49,7 @@ body[data-s=view] dd{font-size:clamp(17px,5vw,23px)}
 #kbtn{flex:none;min-height:44px;width:52px;padding:0}
 .ico,#zoom svg{display:block;margin:auto}
 #kl{margin:0 0 6px;font-size:15px}
-.kinds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:12px}
+.kinds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin-bottom:12px}
 .kinds button{padding:0}
 .kinds [aria-pressed=true]{background:#fff;color:var(--ink)}
 #zoom{top:50%;right:12px;flex-direction:column;transform:translateY(-50%)}
@@ -357,13 +357,13 @@ const GAP_S = 30, GAP_M = 80; // sin señal más de esto = hueco, no se suma dis
 const CLIMB = 4;        // metros de cambio para contar desnivel (filtra ruido)
 
 // Formas de moverse. max: velocidad por encima de la cual es un salto del GPS (m/s); es generoso por si olvidas cambiar de actividad. wheels: se mide en km/h, no en min/km.
-// indoor: en interior, sin GPS: cuenta el tiempo y la distancia la escribes tú. zoom: el del mapa al grabar. gpx: el nombre que entienden Strava y otras apps. Iconos: Tabler (MIT)
+// gone: ya no se ofrece, pero se conserva para que un recorrido antiguo no pase a ser senderismo. indoor: en interior, sin GPS: cuenta el tiempo y la distancia la escribes tú. zoom: el del mapa al grabar. gpx: el nombre que entienden Strava y otras apps. Iconos: Tabler (MIT)
 const TIPOS = {
   senderismo: { name: 'Senderismo', max: 50, zoom: 16, wheels: false, gpx: 'hiking', d: 'M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 21l2 -4 M13 21v-4l-3 -3l1 -6l3 4l3 2 M10 14l-1.827 -1.218a2 2 0 0 1 -.831 -2.15l.28 -1.117a2 2 0 0 1 1.939 -1.515h1.439l4 1l3 -2 M17 12v9 M16 20h2' },
   caminar: { name: 'Caminar', max: 50, zoom: 16, wheels: false, gpx: 'walking', d: 'M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 21l3 -4 M16 21l-2 -4l-3 -3l1 -6 M6 12l2 -3l4 -1l3 3l3 1' },
   correr: { name: 'Correr', max: 50, zoom: 16, wheels: false, gpx: 'running', d: 'M11.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M4 17l5 1l.75 -1.5 M15 21v-4l-4 -3l1 -6 M7 12v-3l5 -1l3 3l3 1' },
   bici: { name: 'Bici', max: 50, zoom: 15, wheels: true, gpx: 'cycling', d: 'M2 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M12 19v-4l-3 -3l5 -4l2 3h3 M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' },
-  moto: { name: 'Moto', max: 80, zoom: 14, wheels: true, gpx: 'motorcycling', d: 'M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M16 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7.5 14h5l4 -4h-10.5m1.5 4l4 -4 M13 6h2l1.5 3l2 4' },
+  moto: { name: 'Moto', gone: true, max: 80, zoom: 14, wheels: true, gpx: 'motorcycling', d: 'M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M16 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7.5 14h5l4 -4h-10.5m1.5 4l4 -4 M13 6h2l1.5 3l2 4' },
   coche: { name: 'Coche', max: 80, zoom: 14, wheels: true, gpx: 'driving', d: 'M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5' },
   estatica: { name: 'Bici estática', indoor: true, max: 50, zoom: 16, wheels: true, gpx: 'cycling', d: 'M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M12 18v-3l-3 -3l5 -4l2 3h3 M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M2 21h20 M6 21v-6 M3.5 15h5' }
 };
@@ -443,11 +443,11 @@ async function drop(id) {
 const persist = () => { if (T && !T.sim && (state === 'rec' || state === 'pause')) { stretch(); save(CUR, { ...T, ms: elapsed(), at: Date.now(), on: state === 'rec' }); } };
 
 // ---------- Tipo de actividad ----------
-let tipo = TIPOS[load('trazada.tipo')] ? load('trazada.tipo') : 'senderismo'; // el elegido para la próxima grabación
+let tipo = load('trazada.tipo'); if (!TIPOS[tipo] || TIPOS[tipo].gone) tipo = 'senderismo'; // el elegido para la próxima grabación
 const kindOf = t => TIPOS[t?.tipo] ? t.tipo : 'senderismo'; // los recorridos antiguos no lo tienen
 const indoor = t => !!TIPOS[kindOf(t)].indoor;
 const icon = (k, n = 24) => `<svg class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TIPOS[k].d}"/></svg>`;
-for (const box of ['kinds', 'kindv']) for (const k in TIPOS) {
+for (const box of ['kinds', 'kindv']) for (const k in TIPOS) if (!TIPOS[k].gone) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = icon(k, 26); b.setAttribute('aria-label', TIPOS[k].name); b.title = TIPOS[k].name; $(box).append(b);
   b.onclick = () => { if (state === 'view') { T.tipo = k; keep(T, true); $('kindv').hidden = true; show(); burn(); } else { tipo = k; save('trazada.tipo', k); render(); stage(); } kinds(); };
 }
@@ -937,7 +937,7 @@ function render() {
   const inn = T ? indoor(T) : !!TIPOS[tipo].indoor; document.body.toggleAttribute('data-clock', inn);
   $('km').textContent = inn ? clock(ms) : num(m / 1000, 2); if (T && inn) coach();
   $('time').textContent = clock(ms);
-  const w = T && TIPOS[kindOf(T)].wheels || !T && TIPOS[tipo].wheels; // en bici, moto y coche, velocidad media en vez de ritmo
+  const w = T && TIPOS[kindOf(T)].wheels || !T && TIPOS[tipo].wheels; // en bici y coche, velocidad media en vez de ritmo
   $('pacel').textContent = w ? 'Media, km/h' : 'min/km'; $('pace').textContent = w ? kmh(ms, m) : paceOf(ms, m);
   const v = avg ? (w ? 0 : ms ? m / ms * 1000 : null) : speed;
   $('spl').textContent = avg && !w ? 'km/h media' : 'km/h';

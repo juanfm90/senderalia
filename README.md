@@ -1,12 +1,12 @@
 # Senderalia
 
-Graba tus rutas con el GPS del móvil y revívelas en 3D sobre foto aérea real. Para senderismo, caminar, correr, bici, moto y coche.
+Graba tus rutas con el GPS del móvil y revívelas en 3D sobre foto aérea real. Para senderismo, caminar, correr, bici y coche.
 
 Es una app web, `index.html`, y también una app Android que graba con el móvil bloqueado. No hay que instalar nada y funciona sin registro. Si creas una cuenta, tus recorridos se guardan también en la nube.
 
 ## Qué hace
 
-- **Eliges cómo te mueves** y el icono se guarda con el recorrido. En bici, moto y coche mide en km/h; a pie, en min/km.
+- **Eliges cómo te mueves** y el icono se guarda con el recorrido. En bici y coche mide en km/h; a pie, en min/km.
 - **Graba** el recorrido y lo dibuja en vivo sobre un mapa pensado para el monte, el mapa de relieve o la foto aérea.
 - **El mapa propio** destaca sendas, pistas, curvas de nivel, picos, fuentes, refugios y miradores.
 - **Guarda mapas** para usarlos sin conexión, en 2D y en 3D (solo en la app Android).
