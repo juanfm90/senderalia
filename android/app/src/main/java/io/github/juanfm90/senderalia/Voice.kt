@@ -22,11 +22,12 @@ class Voice(c: Context) {
 
     @Synchronized
     private fun prepare() {
+        android.util.Log.i("VOZ", "es-ES: ${tts.isLanguageAvailable(Locale("es", "ES"))} motor ${tts.defaultEngine}")
         if (tts.setLanguage(Locale("es", "ES")) < TextToSpeech.LANG_AVAILABLE) return // sin voz en español, mejor callar
         tts.setAudioAttributes(how)
         tts.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-            override fun onStart(id: String?) {}
-            override fun onDone(id: String?) { audio.abandonAudioFocusRequest(focus) }
+            override fun onStart(id: String?) { android.util.Log.i("VOZ", "empieza a hablar") }
+            override fun onDone(id: String?) { android.util.Log.i("VOZ", "termina"); audio.abandonAudioFocusRequest(focus) }
             @Deprecated("Lo llaman los Android antiguos") override fun onError(id: String?) { audio.abandonAudioFocusRequest(focus) }
         })
         ready = true
@@ -35,6 +36,7 @@ class Voice(c: Context) {
 
     @Synchronized
     fun say(text: String) {
+        android.util.Log.i("VOZ", "listo=$ready $text")
         if (!ready) { waiting = text; return }
         audio.requestAudioFocus(focus)
         if (tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "aviso") != TextToSpeech.SUCCESS) audio.abandonAudioFocusRequest(focus)
