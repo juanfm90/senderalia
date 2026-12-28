@@ -70,6 +70,7 @@ dd{margin:0;font-size:clamp(18px,5.4vw,24px);line-height:1.2;font-weight:700;fon
 #two{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-block:4px 8px}
 #two div{font-size:clamp(36px,11vw,56px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
 #play{display:none;min-width:104px}
+@media(orientation:portrait){body[data-s=view]:not(.big,[data-in]) #panel{max-height:60vh;max-height:60svh;overflow-y:auto}}
 body.big #title,body.big #kindv,body.big #sum dl,body.big #key,body.big [data-for=view]{display:none}
 body.big #panel{padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
 body.big #two{grid-template-columns:1fr 1fr auto;align-items:center;margin-block:0 8px}
@@ -110,7 +111,8 @@ body.big #box{margin:0 auto}
 #zones .f{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-bottom:12px}
 #zones label{display:block;font-size:15px}
 #zones input{display:block;width:100%;min-height:48px;margin-top:4px;padding:6px 12px 2px;border:0;border-radius:10px;background:var(--soft);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
-#zones h2{margin:24px auto 8px;font-size:18px}
+#zones h2{margin:28px auto 8px;font-size:20px}
+#zones h3{margin:20px auto 8px;font-size:16px}
 #zf{display:grid;gap:8px}
 #zf label{display:grid;grid-template-columns:12px 1fr 84px 76px;align-items:center;gap:10px}
 #zf input{margin:0}
@@ -132,7 +134,16 @@ body[data-clock] #live{padding-bottom:14px}
 #pulse span{flex:1;padding-top:3px;color:#fff}
 #pulse small{display:block;font-size:13px;line-height:1.3}
 #pulse button{flex:none;min-height:44px;color:#fff}
-body.big #badd{display:none}
+body.big :is(#badd,#burn){display:none}
+#burn{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}
+#burn[hidden]{display:none}
+#burn svg{flex:none;color:#ffae45}
+#burn span{flex:1;padding-top:3px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+#burn small{display:block;font-size:13px;font-weight:400;line-height:1.3}
+#burn button{flex:none;min-height:44px}
+#sex [aria-pressed=true]{background:#fff;color:var(--ink)}
+#sex button{min-height:48px;padding-inline:4px}
+#sexl{margin:0 auto 4px;font-size:15px}
 #key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
 .row{display:flex;gap:8px}
 .row button{flex:1 1 0}
@@ -183,6 +194,7 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
 #days i{display:flex;font-style:normal}
 #days em{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:1px 4px 0;border-radius:9px;background:#fff;color:var(--ink);font-size:12px;font-style:normal;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--ink)}
 #msum{margin:16px auto 0}
+#msum:has(div:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
 #dname{margin:24px auto 10px;font-size:18px}
 #maps h2{font-size:20px;margin:32px 0 8px}
 #mapl div{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:10px 14px;border-radius:10px;background:var(--soft)}
@@ -238,6 +250,7 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
       <svg id="prof" role="slider" tabindex="0" aria-label="Perfil de altitud: desliza para recorrer la ruta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></svg>
       <div id="key"></div>
       <div id="pulse" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12z"/></svg><b id="bpm"></b><span id="bavg"></span><button id="badd"></button></div>
+      <div id="burn" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.8 2c.6 3.6-1 5.300-2.600 7.200C8.500 11.100 6 13 6 16a6 6 0 0 0 12 0c0-2.300-1-4.200-2.300-5.800-.3 1.300-.9 2.200-1.900 2.800.6-3.900.4-8.200-1-11z"/></svg><span><b id="kc"></b><small id="kh"></small></span><button id="kb"></button></div>
     </div>
     <dl>
       <div><dt>Subida</dt><dd id="vup">–</dd></div>
@@ -280,14 +293,21 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
 </section>
 
 <section id="zones" hidden>
-  <header><h1>Zonas de pulso</h1><button id="zback">Volver</button></header>
+  <header><h1>Tus datos</h1><button id="zback">Volver</button></header>
+  <p class="hint">Se quedan en este móvil. Puedes rellenar solo lo que quieras.</p>
+  <h2>Calorías</h2>
+  <div class="f"><label>Peso, en kg<input id="zkg" type="text" inputmode="decimal" maxlength="5" autocomplete="off"></label><label>Edad<input id="zage" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
+  <p id="sexl">Sexo</p>
+  <div id="sex" class="row" role="group" aria-labelledby="sexl"><button data-sex="h">Hombre</button><button data-sex="m">Mujer</button></div>
+  <p class="hint">Con el peso basta para una estimación. La edad y el sexo solo hacen falta para calcularlas con el pulso: la fórmula tiene una versión para cada uno.</p>
+  <h2>Zonas de pulso</h2>
   <p class="hint">Sirven para ver cuánto tiempo pasas en cada intensidad. Si ya las tienes en Garmin Connect, copia aquí los mismos números.</p>
-  <div class="f"><label>Tu edad<input id="zage" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label><label>Pulso máximo<input id="zmax" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
-  <p class="hint">Si no sabes tu máximo, escribe tu edad y se calcula como 220 menos la edad. Es solo una estimación: puede fallar en 10 pulsaciones o más.</p>
-  <h2>Pulsaciones de cada zona</h2>
+  <div class="f"><label>Pulso máximo<input id="zmax" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
+  <p class="hint">Si no lo sabes, al escribir tu edad se calcula como 220 menos la edad. Es solo una estimación: puede fallar en 10 pulsaciones o más.</p>
+  <h3>Pulsaciones de cada zona</h3>
   <div id="zf"></div>
   <p id="zmsg" class="hint" role="alert"></p>
-  <div class="row"><button id="zdel">Quitar zonas</button><button id="zsave" class="main">Guardar</button></div>
+  <div class="row"><button id="zdel">Borrar mis datos</button><button id="zsave" class="main">Guardar</button></div>
 </section>
 <section id="acct" hidden>
   <header><h1>Tu cuenta</h1><button id="aback">Volver</button></header>
@@ -378,7 +398,7 @@ const save = (k, v) => { try { v === null ? localStorage.removeItem(k) : localSt
 // Los recorridos terminados van en IndexedDB, que tiene mucho más espacio que localStorage.
 // 'meta': resumen de cada uno. 'datos': sus puntos, que ocupan más y solo se leen al abrirlo.
 // mod: última modificación. sync: la modificación que ya está en la nube. owner: a qué cuenta pertenece.
-const FIELDS = ['id', 'name', 'tipo', 'start', 'sim', 'ms', 'dist', 'up', 'mod', 'sync', 'owner', 'borrado'];
+const FIELDS = ['id', 'name', 'tipo', 'start', 'sim', 'ms', 'dist', 'up', 'mod', 'sync', 'owner', 'borrado', 'kcal'];
 const metaOf = t => Object.fromEntries(FIELDS.filter(k => t[k] !== undefined).map(k => [k, t[k]]));
 let all = [], db = null, me = load('trazada.cuenta'); // me: { uid, email } de la sesión abierta
 const mem = new Map(); // puntos en memoria, por si el navegador no deja guardar
@@ -429,7 +449,7 @@ const indoor = t => !!TIPOS[kindOf(t)].indoor;
 const icon = (k, n = 24) => `<svg class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TIPOS[k].d}"/></svg>`;
 for (const box of ['kinds', 'kindv']) for (const k in TIPOS) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = icon(k, 26); b.setAttribute('aria-label', TIPOS[k].name); b.title = TIPOS[k].name; $(box).append(b);
-  b.onclick = () => { if (state === 'view') { T.tipo = k; keep(T, true); $('kindv').hidden = true; show(); } else { tipo = k; save('trazada.tipo', k); render(); stage(); } kinds(); };
+  b.onclick = () => { if (state === 'view') { T.tipo = k; keep(T, true); $('kindv').hidden = true; show(); burn(); } else { tipo = k; save('trazada.tipo', k); render(); stage(); } kinds(); };
 }
 function kinds() {
   const v = state === 'view', k = v ? kindOf(T) : tipo;
@@ -1027,14 +1047,26 @@ function tos() { const f = readZ(); document.querySelectorAll('#zf span').forEac
 const spread = () => { const m = +$('zmax').value; if (m >= 100 && m <= 250) { document.querySelectorAll('#zf input').forEach((e, i) => e.value = Math.round(m * ZONES[i][2])); tos(); } };
 $('zf').innerHTML = ZONES.map(([n, c], i) => `<label style="--c:${c}"><i></i><b>${i + 1}. ${n}</b><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Zona ${i + 1}, ${n}: desde"><span></span></label>`).join('');
 $('zf').oninput = tos; $('zmax').oninput = spread;
-$('zage').oninput = () => { const a = +$('zage').value; if (a >= 10 && a <= 100) { $('zmax').value = 220 - a; spread(); } };
+// Con zonas ya guardadas, la edad no las cambia: pueden ser las de tu reloj
+$('zage').oninput = () => { const a = +$('zage').value; if (!fc && a >= 10 && a <= 100) { $('zmax').value = 220 - a; spread(); } };
+// Para las calorías: { kg, age, sex }, solo en este móvil
+let yo = load('trazada.yo') || {}, sexo = null;
+const sexes = v => { sexo = v; document.querySelectorAll('#sex button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sex === v)); };
+$('sex').onclick = e => { const v = e.target.closest('button')?.dataset.sex; if (v) sexes(v === sexo ? null : v); };
 function setZones() {
-  $('zage').value = ''; $('zmsg').textContent = ''; $('zmax').value = fc?.max || ''; document.querySelectorAll('#zf input').forEach((e, i) => e.value = fc?.z[i] || ''); tos(); $('zdel').hidden = !fc; $('zones').hidden = false; $('zones').scrollTop = 0;
+  $('zkg').value = yo.kg ? num(yo.kg, yo.kg % 1 ? 1 : 0) : ''; $('zage').value = yo.age || ''; sexes(yo.sex || null); $('zmsg').textContent = ''; $('zmax').value = fc?.max || ''; document.querySelectorAll('#zf input').forEach((e, i) => e.value = fc?.z[i] || ''); tos(); $('zdel').hidden = !fc && !yo.kg && !yo.age && !yo.sex; $('zones').hidden = false; $('zones').scrollTop = 0;
 }
 $('zback').onclick = () => { $('zones').hidden = true; };
-const newZ = f => { fc = f; save('trazada.fc', f); $('zones').hidden = true; stage(); };
-$('zsave').onclick = () => { const f = readZ(); goodZ(f) ? newZ(f) : $('zmsg').textContent = 'Revisa los números: cada zona tiene que empezar más arriba que la anterior y la última, por debajo del máximo.'; };
-$('zdel').onclick = () => newZ(null);
+const newZ = (f, y) => { fc = f; yo = y; save('trazada.fc', f); save('trazada.yo', Object.values(y).some(Boolean) ? y : null); $('zones').hidden = true; stage(); if (state === 'view') burn(); burnAll(true); };
+$('zsave').onclick = () => {
+  const bad = t => { $('zmsg').textContent = t; $('zmsg').scrollIntoView({ block: 'nearest' }); }, val = id => $(id).value.trim().replace(',', '.');
+  const kg = val('zkg') === '' ? null : Math.round(+val('zkg') * 10) / 10, age = val('zage') === '' ? null : +val('zage'), f = readZ(), none = !f.max && f.z.every(v => !v);
+  if (kg !== null && !(kg >= 30 && kg <= 250)) return bad('Revisa el peso: escribe los kilos, por ejemplo 72,5.');
+  if (age !== null && !(Number.isInteger(age) && age >= 10 && age <= 100)) return bad('Revisa la edad.');
+  if (!none && !goodZ(f)) return bad('Revisa las zonas: cada una tiene que empezar más arriba que la anterior y la última, por debajo del máximo. O déjalas todas vacías.');
+  newZ(none ? null : f, { kg, age, sex: sexo });
+};
+$('zdel').onclick = () => newZ(null, {});
 
 // ---------- Sesión de bici estática ----------
 // La pantalla que en las rutas ocupa el mapa: antes, eliges la sesión; durante, te guía; después, el pulso
@@ -1139,13 +1171,13 @@ function view(t) {
 // Llega de Health Connect, solo en la app. T.hr: [segundos desde el inicio, pulsaciones]. Se queda en el móvil: no se sube a la nube
 const HR_GAP = 150; // sin lecturas más de esto (segundos), no se inventa el pulso
 // Parte del tiempo grabado que tiene pulso, de 0 a 1
-const inside = () => T.segs.map(g => [(g[0][3] - T.start) / 1000, (g[g.length - 1][3] - T.start) / 1000]);
-function covered() {
-  const hr = T.hr || []; let on = 0, all = 0;
-  for (const [a, b] of inside()) { all += b - a; for (let i = 1; i < hr.length; i++) if (hr[i][0] - hr[i - 1][0] <= HR_GAP) on += Math.max(0, Math.min(b, hr[i][0]) - Math.max(a, hr[i - 1][0])); }
+const inside = (t = T) => t.segs.map(g => [(g[0][3] - t.start) / 1000, (g[g.length - 1][3] - t.start) / 1000]);
+function covered(t = T) {
+  const hr = t.hr || []; let on = 0, all = 0;
+  for (const [a, b] of inside(t)) { all += b - a; for (let i = 1; i < hr.length; i++) if (hr[i][0] - hr[i - 1][0] <= HR_GAP) on += Math.max(0, Math.min(b, hr[i][0]) - Math.max(a, hr[i - 1][0])); }
   return all ? on / all : 0;
 }
-const whole = () => { const c = covered(), miss = (1 - c) * T.ms; return !!T.hr?.length && (c > .9 || miss < 60000); }; // completo, o falta menos de un minuto
+const whole = (t = T) => { const c = covered(t), miss = (1 - c) * t.ms; return !!t.hr?.length && (c > .9 || miss < 60000); }; // completo, o falta menos de un minuto
 function heart() {
   const hr = T.hr, el = $('pulse'), can = NAT?.pulseState && !T.sim ? NAT.pulseState() : 'no'; if (A) A.H = null; $('bpm').textContent = $('bavg').textContent = '';
   el.hidden = !hr?.length && can === 'no'; el.toggleAttribute('data-off', !hr?.length); $('badd').hidden = !!hr?.length && (can !== 'ok' || whole()); $('bpm').hidden = !hr?.length || !A;
@@ -1164,6 +1196,67 @@ function heart() {
     if (A) A.hlo = Math.min(...use.map(h => h[1])), A.hhi = Math.max(...use.map(h => h[1]), A.hlo + 20);
   } else if (can !== 'no') { $('bavg').textContent = can === 'ok' ? 'Sin datos de pulso' : 'Pulso del reloj'; $('badd').textContent = can === 'ok' ? 'Buscar' : 'Añadir'; }
   if (!A) room();
+  burn();
+}
+// ---------- Calorías ----------
+// Estimación total: incluye lo que gastarías en reposo, como el total de una actividad en Garmin. Todo en kcal por hora
+// Andando: ecuación LCDA con pendiente (Looney y otros, 2019), en W/kg. rough: por el campo cuesta más que en asfalto (coeficiente de terreno de Pandolf, 1977)
+// Corriendo y en bici: ecuaciones del ACSM. v en m/s, g en %
+const REST = 1.05; // kcal por kg y hora sin moverse
+function onFoot(v, g, rough) {
+  if (v >= 2) return .3 * (3.5 + 60 * v * (.2 + .9 * Math.max(-.1, Math.min(.4, g / 100))));
+  g = Math.max(-40, Math.min(40, g));
+  return (1.44 + (rough ? 1.2 : 1) * Math.max(0, 1.94 * v ** .43 + .24 * v ** 4 + .34 * v * g * (1 - 1.05 ** (1 - 1.1 ** (g + 32))))) / 1.163;
+}
+// En bici, de la velocidad y la pendiente sale la potencia: rodadura, aire y peso, con una bici de 12 kg. Cuesta abajo no se pedalea
+const onBike = (v, g, kg) => { const F = (kg + 12) * 9.81 * (.008 + Math.max(-.3, Math.min(.3, g / 100))) + .24 * v * v; return .3 * (7 + 10.8 * Math.max(0, F * v) / .97 / kg); };
+// Trozos de unos 100 m: [segundos, metros, pendiente]. Las paradas van aparte
+function chunks(t) {
+  if (!t.segs) { const g = t.dist ? Math.min(40, t.up * 200 / t.dist) : 0, s = t.ms / 2000, d = t.dist / 2; return [[s, d, g], [s, d, -g]]; } // solo está el resumen: mitad subiendo y mitad bajando
+  const a = analyse(t), o = [], n = a.P.length; let i0 = 0, s = 0, d = 0;
+  const cut = i => { if (d > 0) o.push([s, d, a.ok ? (a.E[i] - a.E[i0]) / d * 100 : 0]); i0 = i; s = d = 0; };
+  for (let i = 1; i < n; i++) {
+    if (a.P[i].g !== a.P[i - 1].g) { cut(i - 1); i0 = i; continue; }
+    const ds = (a.S[i] - a.S[i - 1]) / 1000, dd = a.D[i] - a.D[i - 1];
+    if (dd < .3 * ds) { cut(i - 1); if (ds > 0) o.push([ds, 0, 0]); i0 = i; } else { s += ds; d += dd; if (d >= 100) cut(i); }
+  }
+  cut(n - 1); return o;
+}
+const byPace = t => { const k = kindOf(t); return chunks(t).reduce((n, [s, d, g]) => n + (s > 0 ? s / 3600 * yo.kg * (!d ? REST : k === 'bici' ? onBike(d / s, g, yo.kg) : onFoot(d / s, g, k === 'senderismo')) : 0), 0); };
+// Por pulso: Keytel y otros, 2005. Vale desde un 57 % del máximo; por debajo, se une en línea recta con el gasto en reposo a 60 pulsaciones
+function byPulse(t) {
+  if (!yo.age || !yo.sex || !t.segs || !t.hr?.length || !whole(t)) return null;
+  const eq = h => (yo.sex === 'h' ? -55.0969 + .6309 * h + .1988 * yo.kg + .2017 * yo.age : -20.4022 + .4472 * h - .1263 * yo.kg + .074 * yo.age) / 4.184 * 60;
+  const base = REST * yo.kg, lo = .57 * (fc?.max || 208 - .7 * yo.age), rate = h => Math.max(base, h >= lo ? eq(h) : base + (eq(lo) - base) * Math.max(0, h - 60) / Math.max(1, lo - 60));
+  let n = 0, sec = 0; const hr = t.hr;
+  for (const [a, b] of inside(t)) for (let i = 1; i < hr.length; i++) { const d = Math.min(b, hr[i][0]) - Math.max(a, hr[i - 1][0]); if (d > 0 && hr[i][0] - hr[i - 1][0] <= HR_GAP) { sec += d; n += d / 3600 * rate((hr[i][1] + hr[i - 1][1]) / 2); } }
+  return sec ? n * t.ms / 1000 / sec : null;
+}
+// A pie manda el recorrido, que está medido; en bici y en la estática, el pulso si está completo. other: lo que daría el otro método
+function energy(t) {
+  const k = kindOf(t); if (!yo.kg || k === 'coche' || k === 'moto') return null;
+  const h = byPulse(t), way = indoor(t) ? [t.ms / 3600000 * yo.kg * 6.8, 'Por la tabla de bici estática'] : [byPace(t), k === 'bici' ? 'Por velocidad y desnivel' : 'Por ritmo y desnivel'];
+  const useH = h != null && (k === 'bici' || indoor(t)), [n, how] = useH ? [h, 'Por tu pulso'] : way;
+  return Number.isFinite(n) ? { n, how, other: useH ? [way[0], indoor(t) ? 'la tabla' : 'la velocidad'] : h != null ? [h, 'el pulso'] : null } : null;
+}
+const kcal = n => num(n >= 100 ? Math.round(n / 10) * 10 : Math.round(n / 5) * 5, 0);
+const setKcal = (m, e) => { const n = e ? Math.round(e.n) : undefined; if (m.kcal === n) return false; m.kcal = n; put(m); return true; };
+// Las del recorrido abierto
+function burn() {
+  if (!T) return; const k = kindOf(T), e = energy(T), m = all.find(x => x.id === T.id); $('burn').hidden = k === 'coche' || k === 'moto'; if (m && !m.borrado) setKcal(m, e);
+  $('kc').textContent = e ? `Unas ${kcal(e.n)} kcal` : 'Calorías'; $('kb').textContent = e ? 'Mis datos' : 'Añadir peso'; $('kb').setAttribute('aria-label', e ? 'Cambiar mis datos' : 'Añadir mi peso para calcular las calorías');
+  $('kh').textContent = !e ? 'Se calculan con tu peso' : e.how + (e.other ? `. Con ${e.other[1]}, ${kcal(e.other[0])}` : '');
+}
+$('kb').onclick = setZones;
+// Las de todos los guardados, para la lista y el calendario. redo: han cambiado tus datos
+let burning = 0;
+async function burnAll(redo) {
+  const id = ++burning; let some = false; await ready;
+  for (const m of visible()) {
+    if (id !== burning) return; if (!redo && (m.kcal !== undefined || !yo.kg)) continue;
+    const d = yo.kg ? await local(m.id) : null; if (id !== burning) return; some = setKcal(m, energy({ ...m, segs: d?.segs, e: d?.e, hr: d?.hr })) || some;
+  }
+  if (some && !$('list').hidden) items();
 }
 function hrPath() {
   if (!A.H) return ''; let d = '', pen = false;
@@ -1299,7 +1392,7 @@ async function relief() {
     note('Cargando el relieve y la foto aérea…', 0);
     const own = t.sim && inSim(a), raw = own ? simHeights(a.P) : await heightsOf(a.P); if (!live()) return;
     // Las altitudes del terreno sustituyen a las del GPS, que bailan mucho
-    t.e = raw.map(e => +e.toFixed(1)); heights(a, t.e); const was = t.up; t.up = a.U[a.U.length - 1]; keep(t, Math.abs(t.up - was) > .5); paint();
+    t.e = raw.map(e => +e.toFixed(1)); heights(a, t.e); const was = t.up; t.up = a.U[a.U.length - 1]; keep(t, Math.abs(t.up - was) > .5); paint(); burn();
     if (!window.maplibregl) throw new Error('Este navegador no permite gráficos 3D');
     show3D(true); // el mapa necesita saber cuánto mide al crearse
     let s; try { s = await scene(a, t.e, a.P.every(inSpain)); } catch (e) { console.error(e); throw new Error('Este navegador no permite gráficos 3D'); }
@@ -1573,7 +1666,7 @@ $('way').onclick = () => {
 };
 $('layer').onclick = () => { if (map?.isStyleLoaded() || map?.getLayer('topo')) wear((kind + 1) % 3); };
 $('back').onclick = () => $('list').hidden = true;
-$('open').onclick = async () => { await ready; if (!kept) month = day = null; kept = false; calm(); items(); mapItems(); $('list').hidden = false; sync(); };
+$('open').onclick = async () => { await ready; if (!kept) month = day = null; kept = false; calm(); items(); mapItems(); $('list').hidden = false; burnAll(); sync()?.then?.(() => burnAll()); };
 function items() {
   const ts = visible(), cal = calOn(); $('list').toggleAttribute('data-cal', cal); $('cal').hidden = !cal;
   $('tl').setAttribute('aria-pressed', !cal); $('tc').setAttribute('aria-pressed', cal);
@@ -1582,7 +1675,7 @@ function items() {
   show.forEach(m => {
     const b = document.createElement('button'), s = document.createElement('span');
     const n = document.createElement('b'); n.textContent = m.name; b.innerHTML = icon(kindOf(m), 28); b.firstChild.setAttribute('aria-hidden', 'false'); b.firstChild.setAttribute('role', 'img'); b.firstChild.setAttribute('aria-label', TIPOS[kindOf(m)].name); b.append(n);
-    s.textContent = `${new Date(m.start).toLocaleDateString('es-ES')} · ${indoor(m) && !m.dist ? '' : num(m.dist / 1000, 2) + ' km · '}${clock(m.ms)}${indoor(m) ? '' : ` · ${Math.round(m.up)} m de subida`}${me && !m.sim && m.sync !== m.mod ? ' · Sin subir' : ''}`;
+    s.textContent = `${new Date(m.start).toLocaleDateString('es-ES')} · ${indoor(m) && !m.dist ? '' : num(m.dist / 1000, 2) + ' km · '}${clock(m.ms)}${indoor(m) ? '' : ` · ${Math.round(m.up)} m de subida`}${m.kcal ? ` · ${kcal(m.kcal)} kcal` : ''}${me && !m.sim && m.sync !== m.mod ? ' · Sin subir' : ''}`;
     b.append(s); b.onclick = () => { kept = cal; openTrack(m); }; $('items').append(b);
   });
   $('cst').textContent = me ? cloudMsg : 'Guardados solo en este móvil.';
@@ -1616,7 +1709,7 @@ function calendar(ts) {
     }
     $('days').append(e); if (focus && +focus === t) e.focus({ preventScroll: true });
   }
-  $('msum').innerHTML = [[all.length === 1 ? 'Actividad' : 'Actividades', all.length], ['Distancia, km', num(sum('dist') / 1000, 1)], ['Subida, m', num(sum('up'), 0)], ['Tiempo, h', hours(sum('ms'))]].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+  $('msum').innerHTML = [[all.length === 1 ? 'Actividad' : 'Actividades', all.length], ['Distancia, km', num(sum('dist') / 1000, 1)], ['Subida, m', num(sum('up'), 0)], ['Tiempo, h', hours(sum('ms'))], ...yo.kg ? [['Calorías, kcal', kcal(all.reduce((s, m) => s + (m.kcal || 0), 0))]] : []].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
   $('dname').textContent = day ? full(day, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Todo el mes';
   return day ? by.get(day) : all;
 }
@@ -1711,7 +1804,7 @@ async function syncOnce() {
     if (m?.owner && m.owner !== uid) continue;
     if (x.borrado) { if (m) await forget(id); continue; }
     if (!m) all.push(m = { id }); else if (m.mod > x.mod || m.borrado) { m.sync = x.mod; m.owner = uid; await put(m); continue; }
-    Object.assign(m, { name: String(x.name), tipo: kindOf(x), start: +x.start, ms: +x.ms, dist: +x.dist, up: +x.up, mod: +x.mod, sync: +x.mod, owner: uid }); await put(m);
+    Object.assign(m, { name: String(x.name), tipo: kindOf(x), start: +x.start, ms: +x.ms, dist: +x.dist, up: +x.up, mod: +x.mod, sync: +x.mod, owner: uid, kcal: undefined }); await put(m);
   }
   if (last) save('trazada.visto', { uid, s: last.seconds, n: last.nanoseconds });
   // 2. Sube lo nuevo o modificado aquí. Las simulaciones no se suben
@@ -1769,7 +1862,7 @@ async function wipe() {
 }
 async function backup() {
   const out = []; let miss = 0;
-  for (const m of visible().filter(m => !m.sim)) { const d = await points(m.id).catch(() => null); if (d) { const { sync, owner, ...x } = metaOf(m); out.push({ ...x, segs: d.segs, hr: d.hr }); } else miss++; }
+  for (const m of visible().filter(m => !m.sim)) { const d = await points(m.id).catch(() => null); if (d) { const { sync, owner, kcal, ...x } = metaOf(m); out.push({ ...x, segs: d.segs, hr: d.hr }); } else miss++; }
   if (!out.length) return miss ? 'No he podido descargar los recorridos de la nube. Prueba con conexión.' : 'Todavía no hay recorridos que copiar.';
   saveAs(new Blob([JSON.stringify({ app: 'senderalia', v: 1, recorridos: out })], { type: 'application/json' }), `senderalia-copia-${new Date().toLocaleDateString('sv')}.json`);
   return `Copia descargada con ${out.length} recorrido${out.length > 1 ? 's' : ''}.${miss ? ` Faltan ${miss} que no he podido traer de la nube.` : ''}`;

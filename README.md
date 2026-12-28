@@ -16,6 +16,7 @@ Es una app web, `index.html`, y también una app Android que graba con el móvil
 - **Repite el recorrido** con el mapa en grande y el perfil de altitud debajo, volando detrás de ti o con el norte arriba, y con botones para acercar y alejar.
 - **Exporta** en GPX (para Strava, Garmin o Wikiloc) y como imagen para compartir.
 - **Bici estática:** sesión libre, por tiempo o por intervalos, con avisos en cada cambio. Guarda la distancia que escribas y muestra tu pulso.
+- **Calorías estimadas** con tu peso: por ritmo y desnivel a pie, y por el pulso en bici si lo hay.
 - **Zonas de pulso** configurables, con el tiempo que pasas en cada una en la bici estática.
 - **Añade el pulso de tu reloj** a cada recorrido, a través de Health Connect (solo en la app, con Android 14 o posterior).
 - **Calendario mensual** con el icono de lo que hiciste cada día y los totales del mes.
@@ -85,6 +86,7 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 
 - **Sin cuenta,** los recorridos se guardan solo en tu navegador.
 - **Con cuenta,** tu correo y tus recorridos se guardan en Firebase, un servicio de Google. Las reglas impiden que otros usuarios los lean. Quien administra el proyecto de Firebase sí puede verlos.
+- **Tu peso, edad, sexo y zonas de pulso** se guardan solo en el móvil. No van a la nube ni a la copia de seguridad.
 - **El pulso** se guarda solo en el móvil. No se sube a la nube, pero sí va dentro de la copia de seguridad que descargues.
 - Puedes borrar la cuenta y sus datos en la nube desde la propia app.
 - Al cargar los mapas, sus servidores ven tu dirección IP y la zona que consultas, como en cualquier web con mapa.
