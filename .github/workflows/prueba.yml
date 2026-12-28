@@ -4,10 +4,10 @@ permissions: { contents: write }
 jobs:
   prueba:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 28
     steps:
       - uses: actions/checkout@v5
-      - run: pip install -q playwright && playwright install --with-deps chromium >/dev/null 2>&1
+      - run: pip install -q playwright pillow && playwright install --with-deps chromium >/dev/null 2>&1
       - run: python3 prueba/diseno.py > prueba/registro.txt 2>&1 || true
       - run: |
           rm -f cap.html; git config user.name prueba; git config user.email prueba@users.noreply.github.com
