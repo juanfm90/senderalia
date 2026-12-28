@@ -18,7 +18,7 @@ for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb 
 adb shell settings put secure location_mode 3; adb shell svc power stayon false; adb shell settings put system screen_off_timeout 600000
 adb shell cmd package query-services -a android.intent.action.TTS_SERVICE | grep -i packageName | head -3
 adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 12; anda 6
-textos inicio; toca Grabar; sleep 1; anda 20; foto c0-grabando; adb shell locksettings set-pin 1234
+textos inicio; for q in 1 2 3 4; do toca Grabar; [ -n "$XY" ] && break; adb shell dumpsys activity activities | grep -m1 ResumedActivity; adb logcat -d | grep -E "$P" | grep -iE 'died|kill|crash|ANR|finish' | cut -c1-220 | tail -5; adb shell am start -n $P/.MainActivity; sleep 8; done; sleep 1; anda 20; foto c0-grabando; adb shell locksettings set-pin 1234
 adb shell input keyevent 26; sleep 2; anda 85 & for i in $(seq 45); do sleep 2; adb shell dumpsys audio 2>/dev/null | grep -iE "senderalia|USAGE_ASSISTANCE_NAVIGATION" | tail -2; done | sort | uniq -c | tail -14; wait; N=$((N+85))
 adb logcat -d | grep -E "TextToSpeech|GoogleTTS|SynthesisS|TTS\." | cut -c1-200 | tail -12
 adb shell input keyevent 224; sleep 2; foto c1-bloqueada; adb shell input tap 965 690; sleep 2; foto c15-abierta; for y in 880 920 960; do adb shell input tap 237 $y; sleep 1; done; sleep 2; foto c2-pausada; adb shell dumpsys notification --noredact | grep -E "android.(title|text)=" | head -3; echo "servicio: $(adb shell dumpsys activity services $P | grep -c 'ServiceRecord')"
