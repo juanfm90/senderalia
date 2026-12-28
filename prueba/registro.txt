@@ -2,20 +2,31 @@ Performing Streamed Install
 Success
       packageName=com.google.android.tts
         packageName=com.google.android.tts
-Pin set to '1234'
 Status: ok
-toca [Grabar] -> 
-  bloqueada: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
+  inicio: Senderalia|Map| · | | · |Tilezen|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Tu primera actividad empieza aquí|Elige cómo te mueves y toca Grabar.|Objetivo semanal: 0 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Foto de portada, subida a Peñalara: |PNOA| CC BY 4.0 scne.es|Principal|Inicio|Progreso|Perfil|
+toca [Grabar] -> 540 1274
+Pin set to '1234'
+  (sin vista)
+  bloqueada: 
+  (sin vista)
+  (sin vista)
+  (sin vista)
+  (sin vista)
+  (sin vista)
+  (sin vista)
 toca [Pausar] -> 
-  pausada: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
-servicio: 1
-  abierta: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
+  (sin vista)
+  pausada: 
+servicio: 2
+Starting: Intent { cmp=io.github.juanfm90.senderalia/.MainActivity }
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+  abierta: Senderalia|Map| · | | · |Tilezen|Norte arriba|Relieve|Grabando senderismo|GPS ±5 m|1,02|km|tiempo|17:31|min/km|17:15|m de subida|20|Pausar|
 toca [Seguir] -> 
-  sigue: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
-toca [Pausar] -> 
-toca [Terminar] -> 
-  resumen: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
-toca [Cerrar] -> 
-toca [Progreso] -> 
-toca [Perfil] -> 
-  perfil: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
+  sigue: Senderalia|Map| · | | · |Tilezen|Norte arriba|Relieve|Grabando senderismo|GPS ±5 m|1,13|km|tiempo|18:21|min/km|16:15|m de subida|20|Pausar|
+toca [Pausar] -> 540 2171
+toca [Terminar] -> 792 2171
+  resumen: Senderalia|Map|Map|Foto aérea: |PNOA| CC BY 4.0 scne.es · Terreno: |Tilezen| · Nombres: | © | © |Senderismo del 28 de diciembre|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 17:29|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|1,13|tiempo|18:25|m de subida|36|min/km|16:19|kcal aprox.|–|ppm de media|–|Llevas 1 de 3|
+toca [Cerrar] -> 944 219
+toca [Progreso] -> 540 2238
+toca [Perfil] -> 874 2238
+  perfil: Senderalia|Map| · | | · |Tilezen|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Te faltan 2 actividades esta semana|Llevas 1 de 3: senderismo|Objetivo semanal: 1 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|0 semanas seguidas1,1 km en diciembre|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Foto de portada, subida a Peñalara: |PNOA| CC BY 4.0 scne.es|Perfil|Tu objetivo|Menos|
