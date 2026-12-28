@@ -22,10 +22,10 @@ adb shell settings put secure location_mode 3; adb shell svc power stayon false;
 adb shell cmd package query-services -a android.intent.action.TTS_SERVICE | grep -i packageName | head -3
 adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 12; textos inicio
 for q in 1 2 3 4; do adb shell input swipe 540 1700 540 600 300; sleep 1; toca "Cotos"; [ -n "$XY" ] && break; adb shell am start -n $P/.MainActivity; sleep 8; done
-sleep 15; foto d0-graba; sleep 40; foto d1-resumen; adb shell input swipe 540 1900 540 300 300; sleep 2; foto d2-abajo; textos abajo
-adb shell input tap 874 1117; sleep 2; foto d3-grafica; toca Girar; sleep 4; foto d4-girada; textos girada; toca Cerrar; sleep 3; foto d5-vuelta
-for k in 1 2 3 4; do adb shell input swipe 540 1900 540 300 200; sleep 1; done; foto d6-botones; adb shell input tap 260 2070; sleep 20; foto d7-video
-for k in $(seq 40); do sleep 10; [ "$(adb shell ls /sdcard/Movies/Senderalia 2>/dev/null | grep -c 'mp4$')" -gt 0 ] && break; done; sleep 4; echo "tras $((k*10)) s"; foto d8-fin; textos fin
+sleep 55; foto d1-resumen; adb shell input swipe 540 1900 540 900 1500; sleep 2; foto d2-abajo
+for y in 1190 1240 1140; do adb shell input tap 887 $y; sleep 2; done; foto d3-grafica; adb shell input tap 420 220; sleep 4; foto d4-girada; adb shell input tap 900 500; sleep 1; foto d45-punto; adb shell input keyevent 4; sleep 4; foto d5-vuelta
+for k in 1 2 3 4; do adb shell input swipe 540 1900 540 300 200; sleep 1; done; adb shell input tap 260 2070; sleep 20; foto d7-video
+for k in $(seq 110); do sleep 10; [ "$(adb shell ls /sdcard/Movies/Senderalia 2>/dev/null | grep -c 'mp4$')" -gt 0 ] && break; done; sleep 4; echo "tras $((k*10)) s"; foto d8-fin; textos fin
 adb shell ls -la /sdcard/Movies/Senderalia; adb shell content query --uri content://media/external/video/media --projection _display_name:duration:width:height:is_pending | head
 F=$(adb shell ls /sdcard/Movies/Senderalia | head -1 | tr -d '\r'); adb pull "/sdcard/Movies/Senderalia/$F" capturas/ruta.mp4
 adb shell dumpsys package com.google.android.webview | grep -m1 versionName
