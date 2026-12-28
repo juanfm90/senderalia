@@ -4,14 +4,18 @@ escritura concedida
 package:com.google.android.health.connect.backuprestore
 package:com.google.android.healthconnect.controller
 Status: ok
-  inicio: 
-toca [Bici estática] -> 973 1816
+  inicio: Senderalia|Relieve|Mis recorridos|Listo para grabar|0,00|km|Tiempo|0:00|min/km|–|km/h|–|Subida, m|0|Actividad:|Actividad|Grabar|O prueba una simulación:|Guadalajara – Peña Hueva|Cotos – Peñalara|
+toca [Bici estática] -> 
+toca [Intervalos] -> 
+  config: Senderalia|Relieve|Mis recorridos|Listo para grabar|0,00|km|Tiempo|0:00|min/km|–|km/h|–|Subida, m|0|Actividad:|Actividad|Grabar|O prueba una simulación:|Guadalajara – Peña Hueva|Cotos – Peñalara|
+toca [Configurar mis zonas de pulso] -> 
+toca [Guardar] -> 
 toca [Grabar] -> 542 1990
+pantalla encendida: 0
+vibraciones: 0
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.Semilla }
---------- beginning of main
-12-28 11:25:56.433  4974  4974 I SEMILLA : guardadas 3000
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.MainActivity }
 Warning: Activity not started, intent has been delivered to currently running top-most instance.
-  resumen: Senderalia|Pulso de 11:24 a 11:26, entre 139 y 139 pulsaciones por minuto|Cerrar|Actividad: Bici estática. Cambiar|Bici estática del 28 de diciembre|2:06|Tiempo|km|Lo que marca la bici|Medio 139 · Máximo 139|Borrar|
-toca [Actualizar] -> 
-  actualizado: Senderalia|Pulso de 11:24 a 11:26, entre 139 y 139 pulsaciones por minuto|Cerrar|Actividad: Bici estática. Cambiar|Bici estática del 28 de diciembre|2:06|Tiempo|km|Lo que marca la bici|Medio 139 · Máximo 139|Borrar|
+pantalla encendida en pausa: 0
+  resumen: Senderalia|Relieve|Mis recorridos|Listo para grabar|0,00|km|Tiempo|0:00|min/km|–|km/h|–|Subida, m|0|Actividad:|Actividad|Grabar|O prueba una simulación:|Guadalajara – Peña Hueva|Cotos – Peñalara|
+      1 12-28 11:40:49.801  5608  5608 I chromium: [INFO:CONSOLE(912)] "Uncaught SyntaxError: Unexpected token '<<'", source: https://appassets.androidplatform.net/index.html (912)
