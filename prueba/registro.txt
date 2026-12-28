@@ -5,21 +5,13 @@ package:com.google.android.health.connect.backuprestore
 package:com.google.android.healthconnect.controller
 Status: ok
   inicio: 
+toca [Bici estática] -> 973 1816
 toca [Grabar] -> 542 1990
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.Semilla }
 --------- beginning of main
-12-27 23:33:33.808  5631  5631 I SEMILLA : guardadas 180
+12-28 11:25:56.433  4974  4974 I SEMILLA : guardadas 3000
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.MainActivity }
 Warning: Activity not started, intent has been delivered to currently running top-most instance.
-  resumen: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Map|Foto aérea: |PNOA| CC BY 4.0 scne.es · Terreno: |Tilezen| · Nombres: |OpenFreeMap| © |OpenMapTiles| © |OpenStreetMap|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|
-toca [Añadir] -> 920 1922
-  permiso: Get Started with Health Connect|Health Connect stores your health and fitness data, giving you a simple way to sync the different apps on your phone|Share data with your apps|Choose the data each app can read or write to Health Connect|Manage your settings and privacy|Change app permissions and manage your data at any time|Go back|Get started|
-toca [Get started] -> 877 2210
-  lista: Allow Senderalia to access Health Connect?|Choose data you want this app to read or write to Health Connect|If you give read access, this app can read new data and data from the past 30 days|You can learn how Senderalia handles your data in the developer's privacy policy|Allow all|Allow “Senderalia” to read|Heart rate|Cancel|Allow|
-toca [Allow all] -> 435 1280
-  marcado: Allow Senderalia to access Health Connect?|Choose data you want this app to read or write to Health Connect|If you give read access, this app can read new data and data from the past 30 days|You can learn how Senderalia handles your data in the developer's privacy policy|Allow all|Allow “Senderalia” to read|Heart rate|Cancel|Allow|
-toca [Allow] -> 906 2227
-  con pulso: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Map|Foto aérea: |PNOA| CC BY 4.0 scne.es · Terreno: |Tilezen| · Nombres: |OpenFreeMap| © |OpenMapTiles| © |OpenStreetMap|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|
-      android.permission.health.READ_HEART_RATE
-        android.permission.health.READ_HEART_RATE: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]
-Status: ok
+  resumen: Senderalia|Pulso de 11:24 a 11:26, entre 139 y 139 pulsaciones por minuto|Cerrar|Actividad: Bici estática. Cambiar|Bici estática del 28 de diciembre|2:06|Tiempo|km|Lo que marca la bici|Medio 139 · Máximo 139|Borrar|
+toca [Actualizar] -> 
+  actualizado: Senderalia|Pulso de 11:24 a 11:26, entre 139 y 139 pulsaciones por minuto|Cerrar|Actividad: Bici estática. Cambiar|Bici estática del 28 de diciembre|2:06|Tiempo|km|Lo que marca la bici|Medio 139 · Máximo 139|Borrar|
