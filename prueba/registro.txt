@@ -4,15 +4,15 @@ Success
         packageName=com.google.android.tts
 Status: ok
   inicio: 
-toca [Cotos] -> 792 2234
-  abajo: Senderalia|Map|Fuentes del mapa|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Tu primera actividad empieza aquí|Elige cómo te mueves y toca Grabar.|Objetivo semanal: 0 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Perfil|Tu objetivo|Menos|3|actividades por semana|Más|Tus datos|Peso, en kg|Edad|Sexo|
-toca [Ampliar] -> 
+toca [Cotos] -> 792 2003
+  abajo: Senderalia|Map|Fuentes del mapa|Map|Subida a Peñalara (simulada)|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 20:37 (ejemplo)|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|5,02|tiempo|1:39:22|m de subida|591|min/km|19:47|kcal aprox.|–|ppm de media|–|Calorías|Se calculan con tu peso|Añadir mi peso para calcular las calorías|Altitud|Ampliar|5,02|km|
+toca [Ampliar] -> 0 0
 toca [Girar] -> 
-  girada: Senderalia|Map|Fuentes del mapa|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Tu primera actividad empieza aquí|Elige cómo te mueves y toca Grabar.|Objetivo semanal: 0 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Perfil|Tu objetivo|Menos|3|actividades por semana|Más|Tus datos|Peso, en kg|Edad|Sexo|
-toca [Cerrar] -> 
-toca [Vídeo] -> 
+  girada: Senderalia|Map|Fuentes del mapa|Map|Subida a Peñalara (simulada)|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 20:37 (ejemplo)|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|5,02|tiempo|1:39:22|m de subida|591|min/km|19:47|kcal aprox.|–|ppm de media|–|Calorías|Se calculan con tu peso|Añadir mi peso para calcular las calorías|Altitud|Ampliar|5,02|km|
+toca [Cerrar] -> 0 0
+toca [Vídeo] -> 289 352
 tras 400 s
-  fin: Senderalia|Map|Fuentes del mapa|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Tu primera actividad empieza aquí|Elige cómo te mueves y toca Grabar.|Objetivo semanal: 0 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Perfil|Tu objetivo|Menos|3|actividades por semana|Más|Tus datos|Peso, en kg|Edad|Sexo|
+  fin: Senderalia|Map|Fuentes del mapa|Map|Subida a Peñalara (simulada)|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 20:37 (ejemplo)|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|5,02|tiempo|1:39:22|m de subida|591|min/km|19:47|kcal aprox.|–|ppm de media|–|Calorías|Se calculan con tu peso|Añadir mi peso para calcular las calorías|Altitud|Ampliar|2,51|km|
 ls: /sdcard/Movies/Senderalia: No such file or directory
 No result found.
 ls: /sdcard/Movies/Senderalia: No such file or directory
