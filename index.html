@@ -319,6 +319,7 @@ body:not([data-s=idle]) #nav,body[data-map] :is(#nav,#home),body:not([data-map])
 body[data-s=view]:not(.big):not([data-in]) #hero{padding-bottom:44px}body[data-s=view]:not(.big) #low{bottom:calc(108px + var(--nh,36px))}
 body[data-s=view]:not(.big) :is(#cred,#mcred){z-index:960;left:0;right:0;bottom:0;padding:4px 20px;background:none;color:var(--dim,#d3ccec);font-size:10px;line-height:1.3;text-align:left}body[data-s=view]:not(.big) #mcred a{color:inherit}
 body[data-in] #close{background:var(--soft)}
+body[data-s=view]:not(.big) #three{z-index:auto}body[data-s=view]:not(.big) #globe{z-index:900}#three:not([hidden])~#mcred,#wrap:has(#three:not([hidden])) #mcred{display:none}
 </style>
 </head>
 <body data-s="idle">
