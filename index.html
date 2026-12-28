@@ -592,7 +592,7 @@ async function drop(id) {
   m.borrado = true; touch(m); mem.delete(id); // se recuerda hasta avisar a la nube
   await tx('readwrite', (a, b) => { a.put(metaOf(m)); b.delete(id); }).catch(() => {}); later();
 }
-const persist = () => { if (T && !T.sim && (state === 'rec' || state === 'pause')) { stretch(); save(CUR, { ...T, ms: elapsed(), at: Date.now(), on: state === 'rec' }); if (state === 'rec') tellNative(); } };
+const persist = () => { if (T && !T.sim && (state === 'rec' || state === 'pause')) { stretch(); save(CUR, { ...T, ms: elapsed(), at: Date.now(), on: state === 'rec' }); if (state === 'rec' && !document.hidden) tellNative(); } };
 
 // ---------- Tipo de actividad ----------
 let tipo = load('trazada.tipo'); if (!TIPOS[tipo] || TIPOS[tipo].gone) tipo = 'senderismo'; // el elegido para la próxima grabación
@@ -1133,7 +1133,8 @@ function voice(m, ms) {
   if (NAT || !prefs.voz || first || !window.speechSynthesis || indoor(T)) return;
   const p = Math.round(ms / m), u = new SpeechSynthesisUtterance(`${n} kilómetro${n > 1 ? 's' : ''}. ${TIPOS[k].wheels ? `Media, ${num(m / ms * 3600, 1)} kilómetros por hora` : `Ritmo, ${Math.floor(p / 60)} minutos ${p % 60}`}.`); u.lang = 'es-ES'; speechSynthesis.speak(u);
 }
-// Le cuenta al servicio de Android cómo va la actividad, para la pantalla bloqueada y la voz
+// Le cuenta al servicio de Android cómo va la actividad, para la pantalla bloqueada y la voz.
+// Solo con la app a la vista: en segundo plano la web no recoge puntos y el servicio lleva mejor la cuenta.
 const tellNative = () => { if (NAT?.base && T && !T.sim && !indoor(T)) { const k = kindOf(T), w = !!TIPOS[k].wheels; NAT.base(Math.round(elapsed()), T.dist, TIPOS[k].name, w, !prefs.voz || k === 'coche' || k === 'moto' ? 0 : w ? 5 : 1, TIPOS[k].max); } };
 function reset() {
   T = null; sim = null; speed = null; save(CUR, null); clearPos(); drawTrack(); gps(''); follow = true; go('idle');
