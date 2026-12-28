@@ -4,41 +4,40 @@ escritura concedida
 package:com.google.android.health.connect.backuprestore
 package:com.google.android.healthconnect.controller
 Status: ok
-delante:     topResumedActivity=ActivityRecord{6bd4116 u0 io.github.juanfm90.senderalia/.MainActivity t8}
-proceso: 5132
-12-28 12:04:18.533   520   899 I wm_set_resumed_activity: [0,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,minimalResumeActivityLocked - onActivityStateChanged]
-12-28 12:04:21.423  1091  1091 I wm_on_paused_called: [158687904,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,0]
-12-28 12:05:05.571   520  1673 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.juanfm90.senderalia/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
-12-28 12:05:05.579  1091  1091 I wm_on_paused_called: [158687904,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,0]
-12-28 12:05:05.994   520  1672 I wm_set_resumed_activity: [0,io.github.juanfm90.senderalia/.MainActivity,minimalResumeActivityLocked - onActivityStateChanged]
-12-28 12:05:08.552  1091  1091 I wm_on_paused_called: [158687904,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,1]
-12-28 12:05:07.268  5132  5132 I Choreographer: Skipped 61 frames!  The application may be doing too much work on its main thread.
-12-28 12:05:07.824   520   539 I wm_activity_launch_time: [0,113066262,io.github.juanfm90.senderalia/.MainActivity,2396]
-12-28 12:05:07.824   520   539 I ActivityTaskManager: Displayed io.github.juanfm90.senderalia/.MainActivity for user 0: +2s396ms
-12-28 12:05:07.946   520   520 W Looper  : Slow dispatch took 243ms main h=android.app.ActivityThread$H c=android.provider.DeviceConfig$$ExternalSyntheticLambda0@977d348 m=0
-12-28 12:05:07.946   520   520 W Looper  : Slow delivery took 242ms main h=android.app.ActivityThread$H c=android.app.LoadedApk$ServiceDispatcher$RunConnection@c1515e1 m=0
-12-28 12:05:08.013  5132  5132 I Choreographer: Skipped 43 frames!  The application may be doing too much work on its main thread.
-12-28 12:05:08.614   520   520 W Looper  : Slow dispatch took 112ms main h=android.os.Handler c=com.android.server.PackageWatchdog$$ExternalSyntheticLambda2@1d7d8eb m=0
-12-28 12:05:08.632  1091  1091 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
-12-28 12:05:09.813  5132  5132 I Choreographer: Skipped 81 frames!  The application may be doing too much work on its main thread.
-12-28 12:05:14.691   520   520 W Looper  : Slow dispatch took 134ms main h=android.app.ActivityThread$H c=null m=113
-12-28 12:05:16.667   520   520 W Looper  : Slow dispatch took 172ms main h=android.os.Handler c=com.android.server.PackageWatchdog$$ExternalSyntheticLambda2@1d7d8eb m=0
-12-28 12:05:20.353   520   520 W Looper  : Slow dispatch took 130ms main h=android.app.ActivityThread$H c=android.app.AppOpsManager$5$$ExternalSyntheticLambda0@9810125 m=0
-no se ve, reabro 1
-Status: ok
-TotalTime: 1127
+delante:     topResumedActivity=ActivityRecord{6e4dba7 u0 io.github.juanfm90.senderalia/.MainActivity t8}
+proceso: 4831
+12-28 12:12:34.818   522   594 I wm_set_resumed_activity: [0,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-28 12:12:38.545  1103  1103 I wm_on_paused_called: [5030709,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,10]
+12-28 12:12:47.506   522  3334 I am_crash: [522,0,com.google.android.googlequicksearchbox:search,953925189,Native crash,Illegal instruction,unknown,0,0]
+12-28 12:13:20.039   522  1794 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.juanfm90.senderalia/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-28 12:13:20.044  1103  1103 I wm_on_paused_called: [5030709,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,0]
+12-28 12:13:20.210   522  2190 I wm_set_resumed_activity: [0,io.github.juanfm90.senderalia/.MainActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-28 12:13:33.350   522   803 W ContentProviderHelper: Slow operation: 57ms so far, now at getContentProviderImpl: after updateOomAdj
+12-28 12:13:33.350   522   803 W ContentProviderHelper: Slow operation: 57ms so far, now at getContentProviderImpl: done!
+12-28 12:13:34.253   522   552 W ActivityManager: Slow operation: 112ms so far, now at startProcess: returned from zygote!
+12-28 12:13:34.253   522   552 W ActivityManager: Slow operation: 113ms so far, now at startProcess: done updating battery stats
+12-28 12:13:34.253   522   552 W ActivityManager: Slow operation: 113ms so far, now at startProcess: building log message
+12-28 12:13:34.253   522   552 W ActivityManager: Slow operation: 113ms so far, now at startProcess: starting to update pids map
+12-28 12:13:34.258   522   552 W ActivityManager: Slow operation: 117ms so far, now at startProcess: done updating pids map
+12-28 12:13:34.568   522   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: returned from zygote!
+12-28 12:13:34.568   522   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: done updating battery stats
+12-28 12:13:34.568   522   552 W ActivityManager: Slow operation: 65ms so far, now at startProcess: building log message
+12-28 12:13:34.568   522   552 W ActivityManager: Slow operation: 66ms so far, now at startProcess: starting to update pids map
+12-28 12:13:34.568   522   552 W ActivityManager: Slow operation: 66ms so far, now at startProcess: done updating pids map
   inicio: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Relieve|Mis recorridos|Guardar mapa|Senderalia|GPS ±5 m|0,00|km|Tiempo|0:00|min/km|–|km/h|–|Subida, m|0|Actividad: |Senderismo|Actividad|
 toca [Bici estática] -> 973 1816
 toca [Intervalos] -> 880 864
   config: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Tipo de sesión|Libre|Tiempo|Intervalos|Calentamiento|Menos calentamiento|0 min|Más calentamiento|Vuelta a la calma|Menos vuelta a la calma|5 min|Más vuelta a la calma|Repeticiones|Menos repeticiones|8|Más repeticiones|Fuerte|Menos fuerte|
 toca [Configurar mis zonas de pulso] -> 542 1512
-toca [Guardar] -> 542 1749
-toca [Grabar] -> 542 1513
-pantalla encendida: 0
-vibraciones: 0
+toca [Guardar] -> 542 1943
+toca [Grabar] -> 542 2218
+pantalla encendida: 1
+vibraciones: 2
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.Semilla }
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.MainActivity }
 Warning: Activity not started, intent has been delivered to currently running top-most instance.
+toca [Pausar] -> 542 2218
 pantalla encendida en pausa: 0
-    topResumedActivity=ActivityRecord{bc44855 u0 io.github.juanfm90.senderalia/.MainActivity t9}
-  resumen: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Tipo de sesión|Libre|Tiempo|Intervalos|Calentamiento|Menos calentamiento|0 min|Más calentamiento|Vuelta a la calma|Menos vuelta a la calma|5 min|Más vuelta a la calma|Repeticiones|Menos repeticiones|8|Más repeticiones|Fuerte|Menos fuerte|
+toca [Terminar] -> 795 2218
+    topResumedActivity=ActivityRecord{6e4dba7 u0 io.github.juanfm90.senderalia/.MainActivity t8}
+  resumen: Senderalia|Pulso de 12:15 a 12:17, entre 139 y 139 pulsaciones por minuto|5. Máxima|161–179 ppm|0:00|4. Umbral|143–160 ppm|0:00|3. Aeróbica|125–142 ppm|1:35|2. Suave|107–124 ppm|0:00|1. Calentamiento|90–106 ppm|0:00|Cerrar|Actividad: Bici estática. Cambiar|Bici estática del 28 de diciembre|2:15|Tiempo|km|Lo que marca la bici|Medio 139 · Máximo 139|Borrar|
