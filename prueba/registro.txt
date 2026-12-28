@@ -1,0 +1,19 @@
+Performing Streamed Install
+Success
+escritura concedida
+package:com.google.android.health.connect.backuprestore
+package:com.google.android.healthconnect.controller
+Status: ok
+  inicio: Mon, Dec 28|Gmail|Photos|YouTube|Phone|Messages|Chrome|Senderalia|
+toca [Bici estática] -> 
+toca [Intervalos] -> 
+  config: Mon, Dec 28|Gmail|Photos|YouTube|Phone|Messages|Chrome|Senderalia|
+toca [Configurar mis zonas de pulso] -> 
+toca [Guardar] -> 
+toca [Grabar] -> 
+pantalla encendida: 0
+vibraciones: 0
+Starting: Intent { cmp=io.github.juanfm90.senderalia/.Semilla }
+Starting: Intent { cmp=io.github.juanfm90.senderalia/.MainActivity }
+pantalla encendida en pausa: 1
+  resumen: 
