@@ -4,6 +4,20 @@ escritura concedida
 package:com.google.android.health.connect.backuprestore
 package:com.google.android.healthconnect.controller
 Status: ok
+delante:     topResumedActivity=ActivityRecord{a779fa u0 io.github.juanfm90.senderalia/.MainActivity t8}
+proceso: 5155
+12-28 11:56:54.932   522   537 I wm_set_resumed_activity: [0,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-28 11:56:58.514  1105  1105 I wm_on_paused_called: [143592950,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,1]
+12-28 11:57:00.654   522  2775 I am_anr  : [0,1105,com.google.android.apps.nexuslauncher,885767749,Input dispatching timed out (Application does not have a focused window)]
+12-28 11:57:11.653   522   542 I am_kill : [0,1105,com.google.android.apps.nexuslauncher,0,user request after error]
+12-28 11:57:12.081   522   902 I am_proc_died: [0,1105,com.google.android.apps.nexuslauncher,0,2]
+12-28 11:57:12.382   522  2350 I wm_set_resumed_activity: [0,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-28 11:57:52.929   522  2337 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.juanfm90.senderalia/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-28 11:57:52.942  3612  3612 I wm_on_paused_called: [143592950,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,0]
+12-28 11:57:53.158   522  2354 I wm_set_resumed_activity: [0,io.github.juanfm90.senderalia/.MainActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-28 11:57:56.329  3612  3612 I wm_on_paused_called: [143592950,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,1]
+12-28 11:58:07.867  3612  3612 I wm_on_paused_called: [143592950,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,0]
+delante:     topResumedActivity=ActivityRecord{a779fa u0 io.github.juanfm90.senderalia/.MainActivity t8}
   inicio: Mon, Dec 28|Gmail|Photos|YouTube|Phone|Messages|Chrome|Senderalia|
 toca [Bici estática] -> 
 toca [Intervalos] -> 
@@ -16,4 +30,5 @@ vibraciones: 0
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.Semilla }
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.MainActivity }
 pantalla encendida en pausa: 1
+    topResumedActivity=ActivityRecord{3d1035e u0 io.github.juanfm90.senderalia/.MainActivity t10}
   resumen: 
