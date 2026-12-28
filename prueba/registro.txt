@@ -4,31 +4,41 @@ escritura concedida
 package:com.google.android.health.connect.backuprestore
 package:com.google.android.healthconnect.controller
 Status: ok
-delante:     topResumedActivity=ActivityRecord{a779fa u0 io.github.juanfm90.senderalia/.MainActivity t8}
-proceso: 5155
-12-28 11:56:54.932   522   537 I wm_set_resumed_activity: [0,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,minimalResumeActivityLocked - onActivityStateChanged]
-12-28 11:56:58.514  1105  1105 I wm_on_paused_called: [143592950,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,1]
-12-28 11:57:00.654   522  2775 I am_anr  : [0,1105,com.google.android.apps.nexuslauncher,885767749,Input dispatching timed out (Application does not have a focused window)]
-12-28 11:57:11.653   522   542 I am_kill : [0,1105,com.google.android.apps.nexuslauncher,0,user request after error]
-12-28 11:57:12.081   522   902 I am_proc_died: [0,1105,com.google.android.apps.nexuslauncher,0,2]
-12-28 11:57:12.382   522  2350 I wm_set_resumed_activity: [0,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,minimalResumeActivityLocked - onActivityStateChanged]
-12-28 11:57:52.929   522  2337 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.juanfm90.senderalia/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
-12-28 11:57:52.942  3612  3612 I wm_on_paused_called: [143592950,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,0]
-12-28 11:57:53.158   522  2354 I wm_set_resumed_activity: [0,io.github.juanfm90.senderalia/.MainActivity,minimalResumeActivityLocked - onActivityStateChanged]
-12-28 11:57:56.329  3612  3612 I wm_on_paused_called: [143592950,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,1]
-12-28 11:58:07.867  3612  3612 I wm_on_paused_called: [143592950,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,0]
-delante:     topResumedActivity=ActivityRecord{a779fa u0 io.github.juanfm90.senderalia/.MainActivity t8}
-  inicio: Mon, Dec 28|Gmail|Photos|YouTube|Phone|Messages|Chrome|Senderalia|
-toca [Bici estática] -> 
-toca [Intervalos] -> 
-  config: Mon, Dec 28|Gmail|Photos|YouTube|Phone|Messages|Chrome|Senderalia|
-toca [Configurar mis zonas de pulso] -> 
-toca [Guardar] -> 
-toca [Grabar] -> 
+delante:     topResumedActivity=ActivityRecord{6bd4116 u0 io.github.juanfm90.senderalia/.MainActivity t8}
+proceso: 5132
+12-28 12:04:18.533   520   899 I wm_set_resumed_activity: [0,com.google.android.apps.nexuslauncher/.NexusLauncherActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-28 12:04:21.423  1091  1091 I wm_on_paused_called: [158687904,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,0]
+12-28 12:05:05.571   520  1673 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=io.github.juanfm90.senderalia/.MainActivity} with LAUNCH_SINGLE_TASK from uid 2000 (BAL_ALLOW_PERMISSION) result code=0
+12-28 12:05:05.579  1091  1091 I wm_on_paused_called: [158687904,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,0]
+12-28 12:05:05.994   520  1672 I wm_set_resumed_activity: [0,io.github.juanfm90.senderalia/.MainActivity,minimalResumeActivityLocked - onActivityStateChanged]
+12-28 12:05:08.552  1091  1091 I wm_on_paused_called: [158687904,com.google.android.apps.nexuslauncher.NexusLauncherActivity,performPause,1]
+12-28 12:05:07.268  5132  5132 I Choreographer: Skipped 61 frames!  The application may be doing too much work on its main thread.
+12-28 12:05:07.824   520   539 I wm_activity_launch_time: [0,113066262,io.github.juanfm90.senderalia/.MainActivity,2396]
+12-28 12:05:07.824   520   539 I ActivityTaskManager: Displayed io.github.juanfm90.senderalia/.MainActivity for user 0: +2s396ms
+12-28 12:05:07.946   520   520 W Looper  : Slow dispatch took 243ms main h=android.app.ActivityThread$H c=android.provider.DeviceConfig$$ExternalSyntheticLambda0@977d348 m=0
+12-28 12:05:07.946   520   520 W Looper  : Slow delivery took 242ms main h=android.app.ActivityThread$H c=android.app.LoadedApk$ServiceDispatcher$RunConnection@c1515e1 m=0
+12-28 12:05:08.013  5132  5132 I Choreographer: Skipped 43 frames!  The application may be doing too much work on its main thread.
+12-28 12:05:08.614   520   520 W Looper  : Slow dispatch took 112ms main h=android.os.Handler c=com.android.server.PackageWatchdog$$ExternalSyntheticLambda2@1d7d8eb m=0
+12-28 12:05:08.632  1091  1091 I Choreographer: Skipped 40 frames!  The application may be doing too much work on its main thread.
+12-28 12:05:09.813  5132  5132 I Choreographer: Skipped 81 frames!  The application may be doing too much work on its main thread.
+12-28 12:05:14.691   520   520 W Looper  : Slow dispatch took 134ms main h=android.app.ActivityThread$H c=null m=113
+12-28 12:05:16.667   520   520 W Looper  : Slow dispatch took 172ms main h=android.os.Handler c=com.android.server.PackageWatchdog$$ExternalSyntheticLambda2@1d7d8eb m=0
+12-28 12:05:20.353   520   520 W Looper  : Slow dispatch took 130ms main h=android.app.ActivityThread$H c=android.app.AppOpsManager$5$$ExternalSyntheticLambda0@9810125 m=0
+no se ve, reabro 1
+Status: ok
+TotalTime: 1127
+  inicio: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Relieve|Mis recorridos|Guardar mapa|Senderalia|GPS ±5 m|0,00|km|Tiempo|0:00|min/km|–|km/h|–|Subida, m|0|Actividad: |Senderismo|Actividad|
+toca [Bici estática] -> 973 1816
+toca [Intervalos] -> 880 864
+  config: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Tipo de sesión|Libre|Tiempo|Intervalos|Calentamiento|Menos calentamiento|0 min|Más calentamiento|Vuelta a la calma|Menos vuelta a la calma|5 min|Más vuelta a la calma|Repeticiones|Menos repeticiones|8|Más repeticiones|Fuerte|Menos fuerte|
+toca [Configurar mis zonas de pulso] -> 542 1512
+toca [Guardar] -> 542 1749
+toca [Grabar] -> 542 1513
 pantalla encendida: 0
 vibraciones: 0
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.Semilla }
 Starting: Intent { cmp=io.github.juanfm90.senderalia/.MainActivity }
-pantalla encendida en pausa: 1
-    topResumedActivity=ActivityRecord{3d1035e u0 io.github.juanfm90.senderalia/.MainActivity t10}
-  resumen: 
+Warning: Activity not started, intent has been delivered to currently running top-most instance.
+pantalla encendida en pausa: 0
+    topResumedActivity=ActivityRecord{bc44855 u0 io.github.juanfm90.senderalia/.MainActivity t9}
+  resumen: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Tipo de sesión|Libre|Tiempo|Intervalos|Calentamiento|Menos calentamiento|0 min|Más calentamiento|Vuelta a la calma|Menos vuelta a la calma|5 min|Más vuelta a la calma|Repeticiones|Menos repeticiones|8|Más repeticiones|Fuerte|Menos fuerte|
