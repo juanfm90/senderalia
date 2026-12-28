@@ -13,7 +13,7 @@ PY
 ); }
 toca(){ XY=; for q in 1 2 3; do busca "$1"; [ -n "$XY" ] && break; sleep 1; done; echo "toca [$1] -> $XY"; [ -n "$XY" ] && adb shell input tap $XY; }
 textos(){ vista; echo "  $1: $(grep -oE ' text="[^"]+"' capturas/vista.xml | sed 's/ text=//' | tr -d '"' | grep -v 'OpenS\|OpenF\|OpenM\|Map marker' | head -34 | tr '\n' '|')"; }
-adb shell settings put global hide_error_dialogs 1; sleep 45; adb install -r senderalia.apk
+adb shell settings put global hide_error_dialogs 1; sleep 200; adb install -r senderalia.apk
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$p; done
 adb shell settings put secure location_mode 3; adb shell svc power stayon false; adb shell settings put system screen_off_timeout 600000
 adb shell cmd package query-services -a android.intent.action.TTS_SERVICE | grep -i packageName | head -3
