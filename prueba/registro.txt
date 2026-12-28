@@ -5,16 +5,18 @@ Success
 Status: ok
   inicio: 
 toca [Cotos] -> 792 2003
-  abajo: Senderalia|Map|Fuentes del mapa|Map|Subida a Peñalara (simulada)|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 20:37 (ejemplo)|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|5,02|tiempo|1:39:22|m de subida|591|min/km|19:47|kcal aprox.|–|ppm de media|–|Calorías|Se calculan con tu peso|Añadir mi peso para calcular las calorías|Altitud|Ampliar|5,02|km|
-toca [Ampliar] -> 0 0
+  abajo: Senderalia|Map|Fuentes del mapa|Map|Subida a Peñalara (simulada)|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 20:52 (ejemplo)|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|5,02|tiempo|1:39:22|m de subida|591|min/km|19:47|kcal aprox.|–|ppm de media|–|Calorías|Se calculan con tu peso|Añadir mi peso para calcular las calorías|Altitud|Ampliar|5,02|km|
 toca [Girar] -> 
-  girada: Senderalia|Map|Fuentes del mapa|Map|Subida a Peñalara (simulada)|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 20:37 (ejemplo)|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|5,02|tiempo|1:39:22|m de subida|591|min/km|19:47|kcal aprox.|–|ppm de media|–|Calorías|Se calculan con tu peso|Añadir mi peso para calcular las calorías|Altitud|Ampliar|5,02|km|
-toca [Cerrar] -> 0 0
-toca [Vídeo] -> 289 352
-tras 400 s
-  fin: Senderalia|Map|Fuentes del mapa|Map|Subida a Peñalara (simulada)|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 20:37 (ejemplo)|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|5,02|tiempo|1:39:22|m de subida|591|min/km|19:47|kcal aprox.|–|ppm de media|–|Calorías|Se calculan con tu peso|Añadir mi peso para calcular las calorías|Altitud|Ampliar|2,51|km|
-ls: /sdcard/Movies/Senderalia: No such file or directory
-No result found.
-ls: /sdcard/Movies/Senderalia: No such file or directory
-adb: error: failed to stat remote object '/sdcard/Movies/Senderalia/': No such file or directory
+  girada: Senderalia|Map|Fuentes del mapa|Map|Subida a Peñalara (simulada)|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 20:52 (ejemplo)|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|5,02|tiempo|1:39:22|m de subida|591|min/km|19:47|kcal aprox.|–|ppm de media|–|Calorías|Se calculan con tu peso|Añadir mi peso para calcular las calorías|Altitud|Ampliar|4,29|km|
+toca [Cerrar] -> 
+tras 90 s
+  fin: Senderalia|Map|Fuentes del mapa|Map|Subida a Peñalara (simulada)|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 20:52 (ejemplo)|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|5,02|tiempo|1:39:22|m de subida|591|min/km|19:47|kcal aprox.|–|ppm de media|–|Calorías|Se calculan con tu peso|Añadir mi peso para calcular las calorías|Altitud|Ampliar|4,29|km|
+total 3816
+-rwxrwx--- 1 u0_a190 media_rw 3899403 2026-12-28 20:55 Subida-a-Penalara-simulada.mp4
+Row: 0 _display_name=Subida-a-Penalara-simulada.mp4, duration=4500, width=720, height=1280, is_pending=0
+/sdcard/Movies/Senderalia/Subida-a-Penalara-simulada.mp4: 1 file pulled, 0 skipped. 215.4 MB/s (3899403 bytes in 0.017s)
     versionName=113.0.5672.136
+      1 12-28 20:54:02.901  6150  6150 I chromium: [INFO:CONSOLE(1997)] "CODEC 1008 1792 avc1.640028 false", source: https://appassets.androidplatform.net/index.html (1997)
+      1 12-28 20:54:02.902  6150  6150 I chromium: [INFO:CONSOLE(1997)] "CODEC 1008 1792 avc1.42e028 true", source: https://appassets.androidplatform.net/index.html (1997)
+      1 12-28 20:54:02.902  6150  6150 I chromium: [INFO:CONSOLE(1997)] "CODEC 720 1280 avc1.42e028 true", source: https://appassets.androidplatform.net/index.html (1997)
+      1 12-28 20:54:02.902  6150  6150 I chromium: [INFO:CONSOLE(1997)] "CODEC 720 1280 avc1.640028 false", source: https://appassets.androidplatform.net/index.html (1997)
