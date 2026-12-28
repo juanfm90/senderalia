@@ -3,38 +3,18 @@ Success
       packageName=com.google.android.tts
         packageName=com.google.android.tts
 Status: ok
-  inicio: Senderalia|Map| · | | · |Tilezen|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Tu primera actividad empieza aquí|Elige cómo te mueves y toca Grabar.|Objetivo semanal: 0 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Foto de portada, subida a Peñalara: |PNOA| CC BY 4.0 scne.es|Principal|Inicio|Progreso|Perfil|
-toca [Grabar] -> 540 1274
-Pin set to '1234'
-      2   AudioPlaybackConfiguration piid:119 deviceId:2 type:android.media.AudioTrack u/pid:10149/2575 state:started attr:AudioAttributes: usage=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null sessionId:137 mutedState:none  FormatInfo{isSpatialized=false, channelMask=0x1, sampleRate=48000}
-      9 12-28 18:36:08:417 requestAudioFocus() from uid/pid 10192/5903 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@369a6be callingPack=io.github.juanfm90.senderalia req=3 flags=0x0 sdk=35
-     11 12-28 18:36:08:963 new player piid:119 uid/pid:10149/2575 type:android.media.AudioTrack attr:AudioAttributes: usage=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE content=CONTENT_TYPE_SPEECH flags=0x800 tags= bundle=null session:137
-12-28 18:36:08.366   523   523 D TextToSpeechManagerPerUserService: Connected successfully to TTS engine: com.google.android.tts
-12-28 18:36:08.367  5903  5914 I TextToSpeech: Connected to TTS engine
-12-28 18:36:08.368  2575  6365 I GoogleTTSServiceImpl: currentLocale = en-US
-12-28 18:36:08.369  2575  6365 I GoogleTTSServiceImpl: For default lang en-us is name en-US-language (en-us-x-iog-server)
-12-28 18:36:08.370  5903  6370 I TextToSpeech: Setting up the connection to TTS engine...
-12-28 18:36:08.371  2575  6365 I GoogleTTSServiceImpl: currentLocale = es-ES
-12-28 18:36:08.373  2575  6365 I GoogleTTSServiceImpl: currentLocale = es-ES
-12-28 18:36:08.374  2575  4914 I GoogleTTSServiceImpl: currentLocale = es-ES
-12-28 18:36:08.374  2575  4914 I GoogleTTSServiceImpl: For default lang es-es is name es-ES-language (es-es-x-eed-server)
-12-28 18:36:08.377  2575  6367 I GoogleTTSServiceImpl: currentLocale = es-ES
-12-28 18:36:08.420  2575  6368 I GoogleTTSServiceImpl: Synthesis request for locale spa-ESP and name es-ES-language
-12-28 18:36:08.423  2575  6368 I GoogleTTSServiceImpl: TTS dispatch: es-es-x-eed-server
-12-28 18:36:08:417 requestAudioFocus() from uid/pid 10192/5903 AA=USAGE_ASSISTANCE_NAVIGATION_GUIDANCE/CONTENT_TYPE_SPEECH clientId=android.media.AudioManager@369a6be callingPack=io.github.juanfm90.senderalia req=3 flags=0x0 sdk=35
-                android.title=String (1,14 km, en pausa)
-                android.text=String (Toca para seguir o terminar)
-                android.title=String (Serial console enabled)
-servicio: 1
-Starting: Intent { cmp=io.github.juanfm90.senderalia/.MainActivity }
-Warning: Activity not started, intent has been delivered to currently running top-most instance.
-  abierta: Senderalia|Map| · | | · |Tilezen|Norte arriba|Relieve|En pausa, senderismo|1,15|km|tiempo|2:25|min/km|2:07|m de subida|20|Seguir|Terminar mantén pulsado|
-toca [Seguir] -> 289 2171
-  sigue: Senderalia|Map| · | | · |Tilezen|Norte arriba|Relieve|Grabando senderismo|GPS ±5 m|1,22|km|tiempo|2:40|min/km|2:12|m de subida|20|Pausar|
-toca [Pausar] -> 540 2171
-toca [Terminar] -> 792 2171
-  resumen: Senderalia|Map|Map|Foto aérea: |PNOA| CC BY 4.0 scne.es · Terreno: |Tilezen| · Nombres: | © | © |Senderismo del 28 de diciembre|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 18:34|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|1,22|tiempo|2:48|m de subida|36|min/km|2:18|kcal aprox.|–|ppm de media|–|Llevas 1 de 3|
-toca [Cerrar] -> 944 219
-toca [Progreso] -> 540 2238
-toca [Perfil] -> 874 2238
-  perfil: Senderalia|Map| · | | · |Tilezen|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Te faltan 2 actividades esta semana|Llevas 1 de 3: senderismo|Objetivo semanal: 1 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|0 semanas seguidas1,2 km en diciembre|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Foto de portada, subida a Peñalara: |PNOA| CC BY 4.0 scne.es|Perfil|Tu objetivo|Menos|
+  inicio: 
+toca [Cotos] -> 792 2234
+  abajo: Senderalia|Map|Fuentes del mapa|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Tu primera actividad empieza aquí|Elige cómo te mueves y toca Grabar.|Objetivo semanal: 0 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Perfil|Tu objetivo|Menos|3|actividades por semana|Más|Tus datos|Peso, en kg|Edad|Sexo|
+toca [Ampliar] -> 
+toca [Girar] -> 
+  girada: Senderalia|Map|Fuentes del mapa|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Tu primera actividad empieza aquí|Elige cómo te mueves y toca Grabar.|Objetivo semanal: 0 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Perfil|Tu objetivo|Menos|3|actividades por semana|Más|Tus datos|Peso, en kg|Edad|Sexo|
+toca [Cerrar] -> 
+toca [Vídeo] -> 
+tras 400 s
+  fin: Senderalia|Map|Fuentes del mapa|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Tu primera actividad empieza aquí|Elige cómo te mueves y toca Grabar.|Objetivo semanal: 0 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Perfil|Tu objetivo|Menos|3|actividades por semana|Más|Tus datos|Peso, en kg|Edad|Sexo|
+ls: /sdcard/Movies/Senderalia: No such file or directory
+No result found.
+ls: /sdcard/Movies/Senderalia: No such file or directory
+adb: error: failed to stat remote object '/sdcard/Movies/Senderalia/': No such file or directory
+    versionName=113.0.5672.136
