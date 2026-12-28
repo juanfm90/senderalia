@@ -319,6 +319,7 @@ body:not([data-s=idle]) #nav,body[data-map] :is(#nav,#home),body:not([data-map])
 body[data-s=view]:not(.big) #low{bottom:calc(88px + var(--nh,36px))}body[data-s=view]:not(.big) #wrap{--cb:calc(96px + var(--nh,36px))}
 #panel>.row[data-for=view]{flex-wrap:wrap}#panel>.row[data-for=view] button{flex:1 1 40%}
 body[data-in] #close{background:var(--soft)}
+body:not([data-kb]) :is(#prof,#gs2){outline:none}
 body[data-s=view] #three{z-index:auto}body[data-s=view] #globe{z-index:900}#three:not([hidden])~#mcred,#wrap:has(#three:not([hidden])) #mcred{display:none!important}
 
 /* Bici estática: la gráfica y el título, uno debajo del otro */
@@ -1418,13 +1419,13 @@ function room() {
 
 // ---------- Gráfica a pantalla completa ----------
 // gw: parte visible, de 0 a 1. gc: punto elegido. Con un dedo eliges el punto o, si has ampliado, mueves la gráfica; con dos, amplías
-let gw = [0, 1], gc = 1, gauto = false, gm = null;
+let gw = [0, 1], gc = 1, gauto = false, gm = null, gy = 0, ly = 0; // gy: por dónde iba el resumen al abrirla. ly: último desplazamiento en vertical
 const landscape = matchMedia('(orientation:landscape) and (max-height:500px)'), canTurn = () => NAT ? !!NAT.rotate : !!(document.documentElement.requestFullscreen && screen.orientation?.lock && matchMedia('(pointer:coarse)').matches);
 function openG(auto) {
   if (state !== 'view' || !A && !(T.hr?.length > 1) || !$('gv').hidden) return;
-  gauto = !!auto; gw = [0, 1]; gc = A ? A.D[Math.round(f * (A.D.length - 1))] / A.len : T.hr.reduce((a, h) => h[1] > a[1] ? h : a)[0] / Math.max((span()[1] - T.start) / 1000, 1); playing = false; $('gv').hidden = false; $('gturn').hidden = !canTurn(); $('note').hidden = true; drawG(); $('gx').focus({ preventScroll: true });
+  gauto = !!auto; gw = [0, 1]; gy = auto ? ly : scrollY; gc = A ? A.D[Math.round(f * (A.D.length - 1))] / A.len : T.hr.reduce((a, h) => h[1] > a[1] ? h : a)[0] / Math.max((span()[1] - T.start) / 1000, 1); playing = false; $('gv').hidden = false; $('gturn').hidden = !canTurn(); $('note').hidden = true; drawG(); $('gx').focus({ preventScroll: true });
 }
-function closeG() { if ($('gv').hidden) return; $('gv').hidden = true; NAT?.rotate?.(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); if (A) requestAnimationFrame(() => { profile(); show(); }); else room(); }
+function closeG() { if ($('gv').hidden) return; $('gv').hidden = true; NAT?.rotate?.(false); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); for (const t of [0, 350, 700]) setTimeout(() => { if (state === 'view' && $('gv').hidden && !landscape.matches && Math.abs(scrollY - gy) > 40) scrollTo(0, gy); }, t); if (A) requestAnimationFrame(() => { profile(); show(); }); else room(); }
 async function turnG() { if (NAT) return NAT.rotate(true); try { await document.documentElement.requestFullscreen(); await screen.orientation.lock('landscape'); } catch { note('Tu navegador no deja girar la pantalla desde aquí. Gira el móvil con el giro automático activado.'); } }
 function drawG() {
   if ($('gv').hidden) return; const el = $('gs2'), W = el.clientWidth, H = el.clientHeight; if (W < 50 || H < 50) return;
@@ -1473,6 +1474,7 @@ function zoomG(k, u = Math.max(0, Math.min(1, (gc - gw[0]) / (gw[1] - gw[0])))) 
   new ResizeObserver(drawG).observe(el);
   $('gv').onkeydown = e => { const k = { ArrowRight: .01, ArrowLeft: -.01 }[e.key]; if (e.key === 'Escape') closeG(); else if (k) { e.preventDefault(); pickG(gc + k * (gw[1] - gw[0])); } };
   // Al girar el móvil con la gráfica a la vista, pasa a ocupar toda la pantalla; al enderezarlo, vuelve al resumen
+  addEventListener('scroll', () => { if ($('gv').hidden && !landscape.matches) ly = scrollY; }, { passive: true });
   let seen = false; new IntersectionObserver(l => { if (!landscape.matches) seen = l.some(e => e.target.id === 'prof' ? e.intersectionRatio > .5 : e.isIntersecting) || (l.every(e => !e.isIntersecting) ? false : seen); }, { threshold: [0, .5, 1] }).observe($('prof'));
   landscape.addEventListener('change', () => { if (landscape.matches) { if (state === 'view' && !document.body.classList.contains('big') && (A ? seen : scrollY < 200)) openG(true); } else if (gauto) closeG(); });
 }
@@ -2014,6 +2016,15 @@ async function shoot(M, o, r3, me) {
   m.setPixelRatio(k); m.resize(); r3.auto(); for (const l of ['foto', 'mapa']) if (m.getLayer(l)) m.setPaintProperty(l, 'raster-fade-duration', 0);
   const pause = ms => new Promise(ok => setTimeout(ok, ms)), art = filmArt(a, k), A0 = 2.4, B0 = Math.max(12, Math.min(40, a.play)), C0 = 3.6, total = Math.round((A0 + B0 + C0) * FPS); let slow = 0, n = 0, t0 = performance.now(); const old = canvas(o.width, o.height), og = old.getContext('2d');
   const calm = async (max = slow > 60000 ? 150 : 2500) => { m.redraw(); if (m.areTilesLoaded()) return; const s = performance.now(); while (!m.areTilesLoaded() && performance.now() - s < max && !me.stop) await pause(8); slow += performance.now() - s; m.redraw(); };
+  // Encuadra la ruta entera entre dos alturas. Con montañas hay que medirlo en pantalla: la cima queda más arriba que su sitio en el mapa
+  const encuadra = async (y0, y1, max) => {
+    m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); r3.whole(0); await calm(max);
+    for (let j = 0; j < 5; j++) {
+      const q = Array.from({ length: 60 }, (_, i) => a.P[Math.round(i / 59 * (N - 1))]).map(p => m.project([p.lo, p.la])), X = q.map(p => p.x), Y = q.map(p => p.y), l = Math.min(...X), t = Math.min(...Y), w = Math.max(...X) - l, h = Math.max(...Y) - t, z = Math.log2(Math.min((VW - 90) / Math.max(w, 1), (y1 - y0) / Math.max(h, 1)));
+      m.panBy([l + w / 2 - VW / 2, t + h / 2 - (y0 + y1) / 2], { duration: 0 }); if (Math.abs(z) > .04) m.jumpTo({ zoom: Math.min(16, m.getZoom() + Math.max(-1, Math.min(.6, z)) * .9) }); m.redraw();
+    }
+    await calm(max);
+  };
   const snap = () => { const s = g.createLinearGradient(0, 0, 0, o.height * .32); s.addColorStop(0, '#1c3561'); s.addColorStop(1, '#42557a'); g.globalAlpha = 1; g.fillStyle = s; g.fillRect(0, 0, o.width, o.height); g.drawImage(m.getCanvas(), 0, 0, o.width, o.height); };
   const add = async () => {
     if (me.stop) throw new Error('cancelado'); if (err) throw err;
@@ -2024,13 +2035,13 @@ async function shoot(M, o, r3, me) {
   try {
     $('vt').textContent = 'Preparando el mapa…'; $('vb').firstElementChild.style.width = 0;
     // 1. Toda la ruta, con su nombre
-    tour = false; f = 1; show(); r3.whole(0); await calm(12000); snap(); og.drawImage(cv, 0, 0);
+    tour = false; f = 1; show(); await encuadra(90, 420, 12000); snap(); og.drawImage(cv, 0, 0);
     for (let i = 0; i < A0 * FPS; i++) { g.globalAlpha = 1; g.drawImage(old, 0, 0); art.cover(1); await add(); }
     // 2. El recorrido, con los datos del punto por el que va
     tour = true; f = 0; hdg = null; tick = 1 / FPS;
     for (let i = 0, L = Math.round(B0 * FPS); i < L; i++) { f = Math.min(.99999, i / (L - 1)); tick = 1 / FPS; show(); r3.frame(true); await calm(); snap(); const u = Math.min(1, i / 15); if (u < 1) art.cover(1 - u); art.live(u, f * (N - 1)); await add(); }
     // 3. Toda la ruta otra vez, con el resumen y las fuentes del mapa
-    og.drawImage(cv, 0, 0); tour = false; f = 1; hdg = null; show(); m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); r3.whole(0); await calm(8000); snap(); const last = canvas(o.width, o.height), lg = last.getContext('2d'); lg.drawImage(cv, 0, 0);
+    og.drawImage(cv, 0, 0); tour = false; f = 1; hdg = null; show(); await encuadra(90, 390, 8000); snap(); const last = canvas(o.width, o.height), lg = last.getContext('2d'); lg.drawImage(cv, 0, 0);
     for (let i = 0; i < C0 * FPS; i++) { const u = Math.min(1, i / 15); g.globalAlpha = 1; g.drawImage(last, 0, 0); art.end(1); if (u < 1) { g.globalAlpha = 1 - u; g.drawImage(old, 0, 0); } await add(); }
     await enc.flush(); if (err) throw err; mux.finalize(); return new Blob([mux.target.buffer], { type: 'video/mp4' });
   } finally { if (enc.state !== 'closed') enc.close(); for (const l of ['foto', 'mapa']) if (!m.gone && m.getLayer(l)) m.setPaintProperty(l, 'raster-fade-duration', 200); }
@@ -2097,6 +2108,7 @@ document.querySelector('#kindv [data-k=estatica]').hidden = true;
 $('kbtn').onclick = () => indoor(T) ? note('Una sesión en interior no se puede cambiar a otra actividad, porque no tiene recorrido.') : $('kindv').hidden = !$('kindv').hidden;
 $('zin').onclick = () => zoomBy(1); $('zout').onclick = () => zoomBy(-1);
 $('full').onclick = () => big(!document.body.classList.contains('big'));
+addEventListener('keydown', e => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) document.body.setAttribute('data-kb', ''); }, true); addEventListener('pointerdown', () => document.body.removeAttribute('data-kb'), true); // el recuadro de foco, solo con teclado
 $('gopen').outerHTML = GOPEN.replace('<button', '<button id="gopen"'); $('gopen').onclick = () => openG();
 $('prof').onpointerdown = e => { $('prof').setPointerCapture(e.pointerId); scrub(e); };
 $('prof').onpointermove = e => { if (e.buttons) scrub(e); };
