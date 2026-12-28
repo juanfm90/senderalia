@@ -2,50 +2,20 @@ Performing Streamed Install
 Success
       packageName=com.google.android.tts
         packageName=com.google.android.tts
+Pin set to '1234'
 Status: ok
-  inicio: 
-toca [Grabar] -> 540 1274
-  grabando: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Tu primera actividad empieza aquí|Elige cómo te mueves y toca Grabar.|Objetivo semanal: 0 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|
-  bloqueada: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Norte arriba|Relieve|Grabando senderismo|GPS ±5 m|0,86|km|tiempo|2:02|min/km|2:22|m de subida|17|Pausar|
-    NotificationRecord(0x0b331215: pkg=io.github.juanfm90.senderalia user=UserHandle{0} id=1 tag=null importance=3 key=0|io.github.juanfm90.senderalia|1|null|10192: Notification(channel=en_vivo shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0xffff8e72 category=workout actions=1 vis=PUBLIC))
-                android.title=String (0,86 km)
-                android.subText=String (Senderismo)
-                android.text=String (2:21 min/km)
-    NotificationRecord(0x0d3fba91: pkg=android user=UserHandle{-1} id=2147483647 tag=ranker_group importance=2 key=-1|android|2147483647|ranker_group|1000|ranker_group: Notification(channel=DEVELOPER shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x702 color=0x00000000 groupKey=ranker_group vis=PRIVATE))
-    NotificationRecord(0x0afcd5f7: pkg=android user=UserHandle{-1} id=55 tag=null importance=2 key=-1|android|55|null|1000: Notification(channel=DEVELOPER shortcut=null contentView=null vibrate=null sound=null tick defaults=0x0 flags=0x802 color=0x00000000 vis=PUBLIC))
-                android.title=String (Serial console enabled)
-                android.text=String (Performance is impacted. To disable, check bootloader.)
-    NotificationRecord(0x0ae28c64: pkg=android user=UserHandle{-1} id=19 tag=null importance=2 key=-1|android|19|null|1000: Notification(channel=PHYSICAL_KEYBOARD shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x810 color=0x00000000 vis=PRIVATE))
-                android.title=String (Configure AT Translated Set 2 keyboard)
-                android.text=String (Tap to select language and layout)
-      AppSettings: com.google.android.providers.media.module (10175) importance=DEFAULT userSet=false fixedImportance=true
-12-28 17:12:04.374  1022  1049 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitation
-12-28 17:12:10.107  1022  1037 D BtGatt.GattService: stopScan() - queue size =2
-12-28 17:12:10.109  1022  1312 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=1, status=0, action=0, availableSpace=0
-12-28 17:12:10.110  1022  1312 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=1, status=0, action=0, availableSpace=0
-12-28 17:12:10.111  1022  1312 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=1, status=0, action=0, availableSpace=0
-12-28 17:12:10.112  1022  1312 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=1, status=0, action=0, availableSpace=0
-12-28 17:12:10.112  1022  1312 D BtGatt.GattService: onScanFilterParamsConfigured() - clientIf=1, status=0, action=0, availableSpace=0
-12-28 17:12:10.114  1022  1037 D BtGatt.GattService: unregisterScanner() - scannerId=1
-12-28 17:12:10.121  1022  1037 D BtGatt.GattService: registerScanner() - UUID=1d694b49-ca9b-428b-b9f6-1efa7a53d072
-12-28 17:12:10.122  1022  1312 D BtGatt.GattService: onScannerRegistered() - UUID=1d694b49-ca9b-428b-b9f6-1efa7a53d072, scannerId=1, status=0
-12-28 17:12:10.123  1022  1037 D BtGatt.GattService: start scan with filters
-12-28 17:12:10.123  1022  1037 D BtGatt.GattService: enforcePrivilegedPermissionIfNeeded([BluetoothLeScanFilter [mDeviceName=null, mDeviceAddress=null, mUuid=null, mUuidMask=null, mServiceSolicitation
-  panel: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Norte arriba|Relieve|Grabando senderismo|GPS ±5 m|0,86|km|tiempo|2:02|min/km|2:22|m de subida|17|Pausar|
-toca [Pausar] -> 540 2171
-  pausada: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Norte arriba|Relieve|Grabando senderismo|GPS ±5 m|0,86|km|tiempo|2:02|min/km|2:22|m de subida|17|Pausar|
-3
-toca [Toca para seguir o terminar] -> 
-  abierta: Internet, AndroidWifi|Internet|Bluetooth, On|Bluetooth|Flashlight, Off|Flashlight|Do Not Disturb, Off|Do Not Disturb|Senderalia|•|Senderismo|•|03:04|0,91 km|3:22 min/km|Pausar|Silent|Android System|2|Serial console enabled|Performance is impacted. To disable, check bootloader.|Configure AT Translated Set 2 keyboard|Tap to select language and layout|Manage|5:13 |Mon, Dec 28|100%|
+toca [Grabar] -> 
+  bloqueada: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
+toca [Pausar] -> 
+  pausada: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
+servicio: 1
+  abierta: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
 toca [Seguir] -> 
-  sigue: Mon, Dec 28|Gmail|Photos|YouTube|Phone|Messages|Chrome|Gmail|
-Starting: Intent { cmp=io.github.juanfm90.senderalia/.MainActivity }
-Warning: Activity not started, its current task has been brought to the front
-  vuelta: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Norte arriba|Relieve|Grabando senderismo|GPS ±5 m|1,15|km|tiempo|3:56|min/km|3:26|m de subida|21|Pausar|
-toca [Pausar] -> 540 2171
+  sigue: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
+toca [Pausar] -> 
 toca [Terminar] -> 
-toca [Terminar] -> 
-  resumen: Senderalia|Map|Map marker|© OpenStreetMap| · |OpenFreeMap| |© OpenMapTiles| · |Tilezen|Norte arriba|Relieve|En pausa, senderismo|1,15|km|tiempo|4:05|min/km|3:34|m de subida|21|Seguir|Terminar mantén pulsado|
+  resumen: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
 toca [Cerrar] -> 
 toca [Progreso] -> 
 toca [Perfil] -> 
+  perfil: 05&#10;23|Mon, Dec 28|T-Mobile|100%|Charged|
