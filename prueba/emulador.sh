@@ -8,7 +8,10 @@ busca(){ vista
 import re,sys
 for m in re.finditer(r'<node [^>]*>',open('capturas/vista.xml',encoding='utf8',errors='ignore').read()):
     t=re.search(r' text="([^"]*)"',m[0]);d=re.search(r'content-desc="([^"]*)"',m[0]);b=re.search(r'bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"',m[0])
-    if any(x and x.startswith(sys.argv[1]) for x in ((t and t[1]),(d and d[1]))):x=list(map(int,b.groups()));print((x[0]+x[2])//2,(x[1]+x[3])//2);break
+    if b and any(x and x.startswith(sys.argv[1]) for x in ((t and t[1]),(d and d[1]))):
+        x=list(map(int,b.groups()))
+        if x[2]-x[0]<20 or x[3]-x[1]<20:continue
+        print((x[0]+x[2])//2,(x[1]+x[3])//2);break
 PY
 ); }
 toca(){ XY=; for q in 1 2 3; do busca "$1"; [ -n "$XY" ] && break; sleep 1; done; echo "toca [$1] -> $XY"; [ -n "$XY" ] && adb shell input tap $XY; }
@@ -20,8 +23,8 @@ adb shell cmd package query-services -a android.intent.action.TTS_SERVICE | grep
 adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 12; textos inicio
 for q in 1 2 3 4; do adb shell input swipe 540 1700 540 600 300; sleep 1; toca "Cotos"; [ -n "$XY" ] && break; adb shell am start -n $P/.MainActivity; sleep 8; done
 sleep 15; foto d0-graba; sleep 40; foto d1-resumen; adb shell input swipe 540 1900 540 300 300; sleep 2; foto d2-abajo; textos abajo
-toca Ampliar; sleep 2; foto d3-grafica; toca Girar; sleep 4; foto d4-girada; textos girada; toca Cerrar; sleep 3; foto d5-vuelta
-for k in 1 2 3 4; do adb shell input swipe 540 1900 540 300 200; sleep 1; done; foto d6-botones; toca "Vídeo"; sleep 20; foto d7-video
+adb shell input tap 874 1117; sleep 2; foto d3-grafica; toca Girar; sleep 4; foto d4-girada; textos girada; toca Cerrar; sleep 3; foto d5-vuelta
+for k in 1 2 3 4; do adb shell input swipe 540 1900 540 300 200; sleep 1; done; foto d6-botones; adb shell input tap 260 2070; sleep 20; foto d7-video
 for k in $(seq 40); do sleep 10; [ "$(adb shell ls /sdcard/Movies/Senderalia 2>/dev/null | grep -c 'mp4$')" -gt 0 ] && break; done; sleep 4; echo "tras $((k*10)) s"; foto d8-fin; textos fin
 adb shell ls -la /sdcard/Movies/Senderalia; adb shell content query --uri content://media/external/video/media --projection _display_name:duration:width:height:is_pending | head
 F=$(adb shell ls /sdcard/Movies/Senderalia | head -1 | tr -d '\r'); adb pull "/sdcard/Movies/Senderalia/$F" capturas/ruta.mp4
