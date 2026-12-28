@@ -7,203 +7,318 @@
 <meta name="application-name" content="Senderalia">
 <meta name="apple-mobile-web-app-title" content="Senderalia">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#17181a">
+<meta name="theme-color" content="#14102a">
 <link rel="stylesheet" href="lib/maplibre-gl.css">
 <style>
-@font-face{font-family:Overpass;font-weight:400;font-display:swap;src:url(lib/overpass-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:Overpass;font-weight:700;font-display:swap;src:url(lib/overpass-latin-700-normal.woff2) format("woff2")}
-/* Panel negro = parado. Panel rojo = grabando. Se distingue de un vistazo y a pleno sol. */
-:root{color-scheme:dark;--ink:#17181a;--red:#c8102e;--soft:#ffffff24;--map:#e4e2da;--hr:#7fe0ff}
+@font-face{font-family:Lexend;font-weight:400;font-display:swap;src:url(lib/lexend-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Lexend;font-weight:600;font-display:swap;src:url(lib/lexend-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Lexend;font-weight:800;font-display:swap;src:url(lib/lexend-latin-800-normal.woff2) format("woff2")}
+/* Panel coral = grabando. Panel oscuro = parado. Se distingue de un vistazo y a pleno sol.
+   Un solo código de color para esfuerzo, pendiente y pulso: crema es suave y violeta es duro. */
+:root{color-scheme:dark;--ink:#14102a;--card:#221b42;--soft:#33295e;--sub:#d3ccec;--go:#ff8e72;--map:#f4f0e4;--r0:#ffe3b3;--r1:#ffb08a;--r2:#f2668b;--r3:#8f5bff;--nav:calc(76px + env(safe-area-inset-bottom,0px));--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
-body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:var(--ink);color:#fff;font:16px/1.4 Overpass,system-ui,sans-serif}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;background:var(--ink);color:#fff;font:16px/1.4 Lexend,system-ui,sans-serif}
 button,input{font:inherit;color:inherit}
-button{min-height:48px;border:0;border-radius:10px;padding:4px 16px 0;background:var(--soft);font-weight:700;cursor:pointer;touch-action:manipulation}
+button{min-height:48px;border:0;border-radius:24px;padding:0 18px;background:var(--soft);font-weight:600;cursor:pointer;touch-action:manipulation}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
 [hidden]{display:none!important}
+h1{margin:0;font-size:32px;line-height:1.1;font-weight:800;letter-spacing:-.02em}
+h2{margin:0;font-size:21px;line-height:1.2;font-weight:800;letter-spacing:-.01em}
+b{font-weight:600}
+.go,.main{background:var(--go);color:var(--ink);font-weight:800}
+.ico,#zoom svg,button>svg{display:block;margin:auto}
+.row{display:flex;gap:10px}
+.row button{flex:1 1 0}
+.hint{margin:0;font-size:14px;line-height:1.45;color:var(--sub)}
+.card{padding:20px;border-radius:28px;background:var(--card)}
+.card>h2{margin-bottom:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);padding:4px;border-radius:28px;background:var(--card)}
+.card .seg{background:var(--ink)}
+.seg button{padding:0;background:none}
+.seg [aria-pressed=true],.kinds [aria-pressed=true]{background:#fff;color:var(--ink)}
 
+/* Mapa */
 #wrap{position:relative;flex:1;isolation:isolate;overflow:hidden}
-#map{position:absolute;inset:0;z-index:0;background:var(--map)}
-#map{font:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#map{position:absolute;inset:0;z-index:0;background:var(--map);font:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #mcred{position:absolute;right:0;bottom:0;z-index:500;padding:2px 6px 0;background:#ffffffd9;color:#333;font-size:11px;line-height:1.4}
+body:is([data-s=rec],[data-s=pause]) #mcred{bottom:26px}
 #mcred a{color:#0b5c8a}
 .dot{width:19px;height:19px;border-radius:50%;background:#fff;border:3px solid #17181a}
-.who{display:block;width:44px;height:44px;}
-#way{display:flex;align-items:center;gap:8px;padding-inline:12px 14px}
-#way svg{flex:none}
-#way span{padding-top:4px}
-#wrap #way{padding-top:0}
+.who{display:block;width:44px;height:44px}
+#way{display:flex;align-items:center;gap:8px;padding-inline:12px 16px}
 .over{position:absolute;z-index:1000;display:flex;gap:8px}
-.over button{background:var(--ink);min-height:44px;box-shadow:0 1px 5px #0005}
-#top{top:calc(12px + env(safe-area-inset-top,0px));right:12px}
-#topl{top:calc(12px + env(safe-area-inset-top,0px));left:12px}
+.over button{background:var(--ink);min-height:46px;padding-inline:16px;font-size:15px;white-space:nowrap}
+#top{top:calc(12px + var(--st));right:12px}
+#topl{top:calc(12px + var(--st));left:12px}
+body[data-s=view] #topl{flex-wrap:wrap;max-width:calc(100% - 116px)}
 #low{bottom:36px;right:12px}
-#note{pointer-events:none;position:absolute;z-index:1001;left:12px;right:12px;top:calc(68px + env(safe-area-inset-top,0px));padding:12px 14px 10px;border-radius:10px;background:#fff;color:var(--ink);box-shadow:0 2px 10px #0005}
-
-#panel{padding:14px max(16px,env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:var(--ink)}
-body[data-s=rec] #panel{background:var(--red)}
-body[data-s=view] dd{font-size:clamp(17px,5vw,23px)}
-#panel>*{max-width:640px;margin-inline:auto}
-#state{display:flex;justify-content:space-between;gap:12px;font-size:15px}
-#title{display:flex;gap:8px;margin-bottom:8px}
-#kbtn{flex:none;min-height:44px;width:52px;padding:0}
-.ico,#zoom svg{display:block;margin:auto}
-#kl{margin:0 0 6px;font-size:15px}
-.kinds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;margin-bottom:12px}
-.kinds button{padding:0}
-.kinds [aria-pressed=true]{background:#fff;color:var(--ink)}
+body:is([data-s=rec],[data-s=pause]) #low{bottom:54px}
 #zoom{top:50%;right:12px;flex-direction:column;transform:translateY(-50%)}
+body[data-s=view]:not(.big) #low{bottom:calc(88px + var(--nh,36px))}body[data-s=view]:not(.big) #zoom{top:calc(66px + var(--st));transform:none}
 #zoom button{width:48px;min-height:48px;padding:0}
-#name{display:block;flex:1;min-height:44px;padding:4px 12px 0;border:0;border-radius:10px;background:var(--soft);font-weight:700}
-#big{font-size:clamp(56px,17vw,84px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;margin-block:8px 4px}
-#big small{font-size:.32em;margin-left:.25em}
-dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-block:0 14px}
-dl div{display:flex;flex-direction:column-reverse}
-dt{font-size:13px}
-dd{margin:0;font-size:clamp(18px,5.4vw,24px);line-height:1.2;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#note{pointer-events:none;position:fixed;z-index:3000;left:16px;right:16px;top:calc(70px + var(--st));max-width:560px;margin-inline:auto;padding:14px 18px;border-radius:22px;background:#fff;color:var(--ink);font-weight:600;box-shadow:0 4px 18px #0006}
 #three{position:absolute;inset:0;z-index:900;background:linear-gradient(#1c3561,#42557a 32%)}
-#three #globe{position:absolute;inset:0;font:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#globe{position:absolute;inset:0;font:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #three .maplibregl-marker{will-change:auto}
-.tag{position:absolute;left:0;top:0;padding:5px 9px 2px;border-radius:8px;background:var(--ink);font-size:14px;line-height:1.25;white-space:nowrap;pointer-events:none}
-#cred{position:absolute;right:0;bottom:0;padding:3px 6px 1px;background:#17181ab3;color:#fff;font-size:12px;line-height:1.35}
+.tag{position:absolute;left:0;top:0;padding:4px 10px;border-radius:12px;background:var(--ink);font-size:14px;line-height:1.25;white-space:nowrap;pointer-events:none}
+#cred{position:absolute;right:0;bottom:0;padding:3px 6px 2px;background:#14102ab3;color:#fff;font-size:11px;line-height:1.35}
 #cred a{color:#fff}
-#two{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-block:4px 8px}
-#two div{font-size:clamp(36px,11vw,56px);line-height:1;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-#play{display:none;min-width:104px}
-@media(orientation:portrait){body[data-s=view]:not(.big,[data-in]) #panel{max-height:60vh;max-height:60svh;overflow-y:auto}}
-body.big #title,body.big #kindv,body.big #sum dl,body.big #key,body.big [data-for=view]{display:none}
-body.big #panel{padding-block:10px calc(10px + env(safe-area-inset-bottom,0px))}
-body.big #two{grid-template-columns:1fr 1fr auto;align-items:center;margin-block:0 8px}
-body.big #two div{font-size:30px}
+
+/* Panel */
+#panel{position:relative;padding:14px max(20px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(20px,env(safe-area-inset-left,0px));background:var(--ink)}
+#panel>*{max-width:640px;margin-inline:auto}
+body:is([data-s=rec],[data-s=pause]) #panel{z-index:1;margin-top:-26px;border-radius:28px 28px 0 0;background:var(--card)}
+body[data-s=rec] #panel{background:var(--go);color:var(--ink)}
+#state{display:flex;justify-content:space-between;gap:12px;font-size:17px;font-weight:600}
+#state span{text-align:right}
+#big{font-size:clamp(84px,29vw,132px);line-height:1.02;font-weight:800;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:2px auto 0;white-space:nowrap}
+#big small{font-size:.27em;letter-spacing:0;margin-left:.3em}
+#kmb{height:12px;border-radius:6px;background:#ffffff40;margin:16px auto 16px;overflow:hidden}
+body[data-s=rec] #kmb{background:#14102a38}
+#kmb i{display:block;width:0;height:100%;border-radius:6px;background:currentColor}
+dl{display:grid;grid-auto-flow:column;grid-auto-columns:auto;justify-content:space-between;gap:12px;margin:0 auto}
+dl div{display:flex;flex-direction:column-reverse}
+dt{font-size:14px;line-height:1.3}
+dd{margin:0;font-size:clamp(24px,8vw,36px);line-height:1.1;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap}
+#live dl{margin-bottom:18px}
+body[data-w] #live dd{font-size:clamp(20px,6.4vw,30px)}
+#pause,#resume,#stop{min-height:clamp(64px,10.4vh,92px);border-radius:46px;font-size:clamp(24px,7.4vw,32px);font-weight:800}
+#pause{background:var(--ink);color:#fff}
+#stop{position:relative;overflow:hidden;line-height:1.15;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#stop small{display:block;font-size:14px;font-weight:400}
+#stop span{position:relative}
+#stop::before{content:"";position:absolute;inset:0;background:#b8325f;transform:scaleX(0);transform-origin:0 50%}
+#stop.hold::before{transform:none;transition:transform .9s linear}
+.kinds{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.kinds button{padding:0;min-height:52px;border-radius:26px;background:var(--card)}
+#kindv{margin-bottom:22px}
+
+/* Resumen */
+#hero{position:absolute;inset:auto 0 0;z-index:950;padding:110px max(20px,env(safe-area-inset-right,0px)) 24px max(20px,env(safe-area-inset-left,0px));background:linear-gradient(#14102a00,#14102ae0 62%,var(--ink));pointer-events:none}
+#hero>div{display:flex;align-items:flex-end;gap:14px;max-width:640px;margin-inline:auto}
+#hero :is(button,textarea){pointer-events:auto}
+#title{flex:1}
+#tline{display:flex;align-items:center;gap:10px}
+#kbtn{flex:none;width:46px;min-height:46px;padding:0;border-radius:23px}
+#name{display:block;width:100%;height:36px;margin:0 0 8px;padding:0;border:0;border-radius:8px;resize:none;overflow:hidden;background:none;color:#fff;font:800 clamp(24px,7.4vw,31px)/1.12 Lexend,system-ui,sans-serif;letter-spacing:-.02em}
+#hdate{margin:0;font-size:15px;line-height:1.3;color:var(--sub)}
+#again{flex:none;width:80px;height:80px;padding:0 0 0 6px;border-radius:50%;background:var(--go);color:var(--ink)}
+@media(orientation:portrait){
+  body[data-s=view]:not(.big){display:block;overflow:hidden auto}
+  body[data-s=view]:not(.big) #wrap{height:62vh;height:62svh;min-height:380px}
+  body[data-s=view][data-in]:not(.big) #wrap{height:400px;min-height:0}body[data-in] #hero{padding-top:0;background:none}
+}
+body.big :is(#hero,#kindv,#tot,#goal,#pulse,#burn,#kms,#zon,#key,#ptitle,#ind,.pt),body.big [data-for=view]{display:none}
+#sum{display:grid;gap:26px}
+#tot{width:100%;grid-template-columns:repeat(3,auto);grid-auto-flow:row;gap:18px 14px}
+body[data-in] #tot{grid-template-columns:1fr 1fr}
+#tot dd{font-size:clamp(22px,7.2vw,30px)}
+#tot dt,#two p{color:var(--sub)}
+#goal{display:flex;align-items:center;gap:16px;padding:14px 18px;border-radius:28px;background:var(--card)}
+#goal svg,.gl svg{flex:none;display:block}
+#goal b{display:block;font-size:18px;line-height:1.25}
+#goal span span{font-size:15px;color:var(--sub)}
+.line{display:flex;align-items:center;gap:12px}
+.line>svg{flex:none}
+.line>span{flex:1;font-variant-numeric:tabular-nums}
+.line small{display:block;font-size:14px;line-height:1.35;color:var(--sub)}
+.line button{flex:none}
+#pulse{margin-bottom:-12px}
+#pulse>svg{color:var(--r2)}
+#burn>svg{color:var(--r1)}
+#two{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;align-items:center;gap:10px;margin-top:14px;font-variant-numeric:tabular-nums}
+#two>div>span{font-size:clamp(18px,5.4vw,22px);font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+#two small{font-weight:600}
+#two p{margin:0;font-size:14px;line-height:1.3}
+#play{display:none;width:72px;height:72px;padding:0;border-radius:50%;background:var(--go);color:var(--ink)}
+body.big #panel{z-index:1;margin-top:-26px;border-radius:28px 28px 0 0;padding-block:16px calc(18px + env(safe-area-inset-bottom,0px))}
+body.big :is(#cred,#mcred){bottom:26px}body.big #low{bottom:56px}
+body.big #two{grid-template-columns:1fr 1fr auto;margin-top:0}
+body.big #two>div>span{font-size:34px}
 body.big #play{display:block}
 body.big #box{margin:0 auto}
-#two small{font-size:.42em;margin-left:.2em}
-#two p{margin:0;font-size:14px;line-height:1.3;font-weight:400}
-#box{background:#26282b;border-radius:10px;padding:8px 8px 6px;margin-bottom:10px}
-#prof{display:block;width:100%;height:92px;touch-action:none;cursor:ew-resize}
-#key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:13px;margin-top:4px}
-#room{position:absolute;inset:0;z-index:800;display:flex;flex-direction:column;justify-content:safe center;gap:14px;overflow-y:auto;padding:68px 16px 16px;background:#26282b}
+#prof{display:block;width:100%;touch-action:pan-y;cursor:ew-resize;overflow:visible}
+body.big #prof{touch-action:none}
+#key{display:flex;flex-wrap:wrap;gap:4px 12px;margin-top:10px;font-size:13px;color:var(--sub)}
+#key i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:5px;vertical-align:-1px}
+#kms>div{display:grid;grid-template-columns:34px minmax(0,1fr) 62px 56px;align-items:center;gap:10px;margin-top:9px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#kms>div:first-of-type{font-size:14px;color:var(--sub)}
+#kms i{display:block;height:22px;border-radius:11px;background:var(--card)}
+#kms i u{display:block;height:22px;border-radius:11px}
+#kms div>:nth-child(n+3){text-align:right}
+#kms div>:nth-child(3){color:var(--sub)}
+#zon>div{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;align-items:center;margin-top:16px}
+#zon svg{display:block;width:100%;height:auto}
+#zon p{display:flex;align-items:center;gap:8px;margin:0 0 9px;font-size:14px;font-variant-numeric:tabular-nums}
+#zon p i{flex:none;width:12px;height:12px;border-radius:4px}
+#zon p span{flex:1}
+#zon .hint{display:block}
+@media(max-width:359px){.over button{padding-inline:12px;font-size:14px}
+#zon>div{grid-template-columns:110px minmax(0,1fr);gap:12px}}
+[data-for=view]{margin-top:28px!important}
+
+/* Interior */
+#room{position:absolute;inset:0;z-index:800;display:flex;flex-direction:column;justify-content:safe center;gap:12px;overflow-y:auto;padding:calc(20px + var(--st)) 20px 44px;background:var(--ink)}
+body[data-s=view] #room{justify-content:flex-start;padding:calc(66px + var(--st)) 0 0;overflow:hidden}
 #room>*{flex:none;width:100%;max-width:560px;margin-inline:auto}
-#room p{margin-block:0}
-#room .row button{padding-inline:4px}
+body[data-s=view] #room>*{max-width:none}
+#room p,#hses p{margin-block:0}
 #rch{display:block;height:auto}
-#room .mid{text-align:center}
-#room [aria-pressed=true]{background:#fff;color:var(--ink)}
+.mid{text-align:center}
+#hses{display:grid;gap:14px;margin-top:14px}
+#hses button[data-act]{width:100%}
 #steps{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
 #steps div{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px;text-align:center;font-variant-numeric:tabular-nums}
 #steps span{grid-column:1/-1;font-size:14px;text-align:left}
-#steps button{min-height:44px;padding:0}
-#steps svg{display:block;margin:auto}
-#steps b{padding-top:3px;font-size:17px;white-space:nowrap}
-@media(max-width:359px){#steps{column-gap:10px}#steps div{grid-template-columns:38px 1fr 38px;gap:2px}#steps b{font-size:15px}#zf label{grid-template-columns:12px 1fr 62px 48px;gap:8px;font-size:14px}#zf input{padding-inline:8px}}
-#phase{font-size:22px;font-weight:700;line-height:1.25}
-#left{font-size:clamp(72px,26vw,112px);font-weight:700;line-height:1;padding-top:.1em;font-variant-numeric:tabular-nums}
-#bar{display:flex;gap:2px;height:20px;position:relative}
-#bar i{display:block;border-radius:3px;min-width:2px;background:var(--c);opacity:.42}
+#steps button{min-height:44px;padding:0;border-radius:22px}
+#steps b{font-size:17px;white-space:nowrap}
+#phase{font-size:24px;font-weight:800;line-height:1.25}
+#left{font-size:clamp(72px,26vw,108px);font-weight:800;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+#next{color:var(--sub)}
+#bar{display:flex;gap:2px;height:18px;position:relative}
+#bar i{display:block;border-radius:4px;min-width:2px;background:var(--c);opacity:.42}
 #bar i.on{opacity:1}
-#cur{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;border-radius:2px;background:#fff}
-.zt{display:grid;gap:6px;font-size:15px;font-variant-numeric:tabular-nums}
-.zt div{display:grid;grid-template-columns:12px 1fr auto auto;align-items:center;gap:10px;position:relative;padding:5px 10px 3px;border-radius:6px;background:#ffffff0d;overflow:hidden}
-.zt i{width:12px;height:12px;margin-top:-2px;border-radius:3px;background:var(--c)}
-.zt u{position:absolute;left:0;bottom:0;height:3px;background:var(--c)}
-.zt b{min-width:44px;text-align:right}
-.zt .want{background:#ffffff2e}
-#zones .f{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-bottom:12px}
-#zones label{display:block;font-size:15px}
-#zones input{display:block;width:100%;min-height:48px;margin-top:4px;padding:6px 12px 2px;border:0;border-radius:10px;background:var(--soft);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
-#zones h2{margin:28px auto 8px;font-size:20px}
-#zones h3{margin:20px auto 8px;font-size:16px}
-#zf{display:grid;gap:8px}
-#zf label{display:grid;grid-template-columns:12px 1fr 84px 76px;align-items:center;gap:10px}
-#zf input{margin:0}
-#zf i{width:12px;height:12px;border-radius:3px;background:var(--c)}
-#zones .row{margin-top:20px}
-#zones .hint{font-size:15px;line-height:1.45}
-body[data-in] :is(#map,#mcred,#three,#topl,#low,#zoom,#layer,#two,#prof,#key,#sum>dl,#again,#png,#gpx),body[data-clock] :is(#live dl,#big small,#gps,#layer,#low),body[data-clock][data-s=idle] :is(#big,#simt,#simt+.row){display:none!important}
+#cur{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;border-radius:2px;background:#fff}
+.zt{display:grid;gap:3px;font-size:15px;font-variant-numeric:tabular-nums}
+.zt div{display:grid;grid-template-columns:12px 1fr auto;align-items:center;gap:10px;padding:6px 14px;border-radius:14px}
+.zt i{width:12px;height:12px;border-radius:4px;background:var(--c)}
+.zt .want{background:var(--soft)}
+#ind label{display:flex;align-items:center;gap:12px}
+#ind span{flex:1}
+#ind small{display:block;font-size:14px;color:var(--sub)}
+#idist{flex:none;width:104px;height:54px;padding:0 12px;border:0;border-radius:16px;background:var(--soft);font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+#idist::placeholder{color:#a79dcb;font-weight:400}
+body[data-in] :is(#map,#mcred,#three,#topl,#low,#zoom,#layer,#box,#kms,#again,#png,#gpx),body[data-in] #tot .out,body:not([data-in]) #tot .in,body[data-clock] :is(#live dl,#kmb,#big small,#gps){display:none!important}
 body[data-clock] #live{padding-bottom:14px}
-#ipair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-block:6px 12px}
-#ipair p{margin:4px 0 0;font-size:14px;line-height:1.3}
-#itime{display:block;height:56px;font-size:clamp(32px,10vw,48px);line-height:60px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
-#ipair div{position:relative}
-#idist{display:block;width:100%;height:56px;padding:6px 48px 0 12px;border:0;border-radius:10px;background:var(--soft);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
-#idist::placeholder{color:#b9bbc0;font-weight:400}
-#ipair small{position:absolute;right:12px;top:18px;font-size:18px;font-weight:700}
-#pulse{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--hr);font-variant-numeric:tabular-nums}
-#pulse svg{flex:none}
-#pulse b{font-size:17px;padding-top:3px}
-#pulse span{flex:1;padding-top:3px;color:#fff}
-#pulse small{display:block;font-size:13px;line-height:1.3}
-#pulse button{flex:none;min-height:44px;color:#fff}
-body.big :is(#badd,#burn){display:none}
-#burn{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px}
-#burn[hidden]{display:none}
-#burn svg{flex:none;color:#ffae45}
-#burn span{flex:1;padding-top:3px;font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
-#burn small{display:block;font-size:13px;font-weight:400;line-height:1.3}
-#burn button{flex:none;min-height:44px}
-#sex [aria-pressed=true]{background:#fff;color:var(--ink)}
-#sex button{min-height:48px;padding-inline:4px}
-#sexl{margin:0 auto 4px;font-size:15px}
-#key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
-.row{display:flex;gap:8px}
-.row button{flex:1 1 0}
-.main{background:var(--red);min-height:60px;font-size:20px}
-body[data-s=rec] .main{background:#fff;color:var(--red)}
-[data-for=view] button{padding-inline:6px}
-#simt{margin:12px 0 6px;font-size:15px}
-[data-sim]{font-size:15px;line-height:1.2;padding-inline:8px}
+body[data-in][data-s=view] #burn{margin-top:0}
 
-#list,#acct,#zones{position:fixed;inset:0;z-index:2000;overflow-y:auto;background:var(--ink);padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px}
-#list>*,#acct>*,#zones>*{max-width:640px;margin-inline:auto}
-#list header,#acct header,#zones header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
-h1{font-size:28px;line-height:1.1;margin:0}
-#acct{z-index:2100}
-#acct label{display:block;margin-top:14px;font-weight:700}
-#acct input[type=email],#acct input[type=password],#acct input[type=text]{display:block;width:100%;min-height:48px;margin-top:4px;padding:4px 12px 0;border:0;border-radius:10px;background:var(--soft);font-size:16px}
-#acct button{width:100%;margin-top:10px}
-#acct header button{width:auto;margin:0}
-#acct h2{font-size:20px;margin:32px auto 4px}
-#acct p{margin-block:8px}
-#acct small{font-size:14px}
-#lmsg:not(:empty){padding:12px 14px 10px;border-radius:10px;background:#fff;color:var(--ink)}
-.go{background:var(--red)}
-#cloud{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;padding:10px 14px;border-radius:10px;background:var(--red)}
-#cloud[data-in]{background:#26282b}
-#cloud button{flex:none}
-body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
-#clean{width:100%;margin-top:20px}
-#items button{display:grid;grid-template-columns:32px 1fr;column-gap:12px;align-items:center;width:100%;margin-bottom:8px;padding:12px 14px 10px;text-align:left}
-#items .ico{grid-row:span 2}
-#tabs{margin-bottom:16px}
-#tabs [aria-pressed=true]{background:#fff;color:var(--ink)}
-#list[data-cal] :is(#clean,#cmsg,#maps){display:none}
-#mon{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
-#mon h2{margin:0;padding-top:3px;font-size:20px;text-align:center}
+/* Pantallas */
+.scr{position:fixed;inset:0;z-index:2000;overflow:hidden auto;background:var(--ink);padding:calc(24px + var(--st)) max(20px,env(safe-area-inset-right,0px)) calc(var(--nav) + 24px) max(20px,env(safe-area-inset-left,0px))}
+.scr>*{max-width:600px;margin-inline:auto}
+.scr>header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+#nav{position:fixed;inset:auto 0 0;z-index:2050;height:var(--nav);padding:0 max(16px,calc(50% - 260px)) env(safe-area-inset-bottom,0px);display:grid;grid-template-columns:repeat(3,1fr);background:var(--ink);border-top:1px solid var(--soft)}
+#nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;background:none;color:var(--sub);font-size:14px;border-radius:12px}
+#nav svg{margin:0}
+#nav [aria-current]{color:var(--go)}
+body:not([data-s=idle]) #nav,body[data-map] :is(#nav,#home),body:not([data-map]) #tomapb{display:none!important}
+#home{z-index:1500;padding-top:0}
+#home>*{position:relative}
+#hhero{position:absolute!important;left:0;right:0;top:0;height:330px;max-width:none!important;background:url(lib/portada.webp) 50% 44%/cover}
+#hhero::after{content:"";position:absolute;inset:0;background:linear-gradient(#14102acc,#14102a00 34%,#14102a1a 42%,var(--ink) 78%)}
+#hbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:calc(16px + var(--st));min-height:64px}
+#hbar b{font-size:19px;font-weight:800}
+#tomap{display:flex;align-items:center;gap:8px;min-height:44px;padding-inline:14px;background:#14102ab8;font-size:15px}
+#tomap i{flex:none;width:10px;height:10px;border-radius:50%;background:#a79dcb}
+#tomap[data-ok] i{background:#8fe3a8}
+#home h1{margin-top:clamp(56px,15vh,128px);font-size:30px;line-height:1.14}
+#hsub{margin:8px auto 0;color:var(--sub);min-height:22px}
+#ring{position:relative;width:min(66vw,260px);aspect-ratio:1;margin-block:18px 14px}
+#ring>svg{position:absolute;inset:0;width:100%;height:100%}
+#start{position:absolute;inset:13%;min-height:0;padding:0;border-radius:50%;background:var(--go);color:var(--ink);font-size:clamp(26px,8vw,32px);font-weight:800}
+#kl{margin:0 auto 10px;text-align:center;font-size:18px;font-weight:600}
+#hst{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-size:15px;color:var(--sub)}
+#hst b{color:#fff;font-weight:800}
+#simt{margin:36px auto 10px;font-size:15px;color:var(--sub)}
+[data-sim]{font-size:15px;line-height:1.25;min-height:56px;padding-inline:10px;background:var(--card)}
+#hcred{margin:22px auto 0;font-size:12px;color:var(--sub)}
+#hcred a{color:inherit}
+
+/* Progreso */
+#fil{display:flex;justify-content:space-between;gap:6px;margin-top:14px}
+#fil button{flex:0 1 48px;height:48px;padding:0;background:var(--card)}
+#fil button:first-child{flex:1 0 78px;max-width:90px}
+#fil [aria-pressed=true]{background:#fff;color:var(--ink)}
+#ptot{margin:26px auto 0;font-size:clamp(46px,15.4vw,62px);line-height:1;font-weight:800;letter-spacing:-.05em;white-space:nowrap}
+#psub{margin:8px auto 0;min-height:45px;color:var(--sub)}
+#peaks{display:block;width:calc(100% + 40px);max-width:600px;height:auto;margin-inline:-20px}
+@media(min-width:640px){#peaks{width:100%;margin-inline:auto}}
+#peaks g[data-id]{cursor:pointer}
+#pcap{margin:4px auto 20px}
+#msum{grid-template-columns:repeat(3,auto);grid-auto-flow:row;gap:16px 12px}
+#msum:has(div:nth-child(4)){grid-template-columns:1fr 1fr}
+#msum dd{font-size:clamp(20px,6.8vw,28px)}
+#msum dt{color:var(--sub)}
+#mon{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:34px}
+#mon h2{flex:1}
 #mon h2::first-letter,#dname::first-letter{text-transform:uppercase}
-#mon button{flex:none;width:48px;padding:0}
-#mon button:disabled{opacity:.3;cursor:default}
-#mon svg{display:block;margin:auto}
-#wd,#days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
-#wd{margin-bottom:4px;font-size:13px;text-align:center}
-#days>*{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;min-height:56px;padding:5px 0 0;border-radius:10px;font-weight:400;font-size:15px;line-height:1.2;font-variant-numeric:tabular-nums}
-#days div{color:#b9bbc0}
-#days .fut{color:#7d8087}
-#days button{background:var(--red);font-weight:700}
-#days .now{box-shadow:inset 0 0 0 2px #fff;color:#fff}
-#days [aria-pressed=true]{background:#fff;color:var(--ink)}
-#days i{display:flex;font-style:normal}
-#days em{position:absolute;top:-7px;right:-9px;min-width:18px;height:18px;padding:1px 4px 0;border-radius:9px;background:#fff;color:var(--ink);font-size:12px;font-style:normal;line-height:17px;text-align:center;box-shadow:0 0 0 2px var(--ink)}
-#msum{margin:16px auto 0}
-#msum:has(div:nth-child(5)){grid-template-columns:repeat(3,minmax(0,1fr));row-gap:12px}
-#dname{margin:24px auto 10px;font-size:18px}
-#maps h2{font-size:20px;margin:32px 0 8px}
-#mapl div{display:flex;align-items:center;gap:8px;margin-bottom:8px;padding:10px 14px;border-radius:10px;background:var(--soft)}
+#mon button{flex:none;width:46px;min-height:46px;padding:0;background:var(--card)}
+#mon button:disabled{opacity:.4;cursor:default}
+#wd,#days{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));text-align:center}
+#wd{margin-top:12px;font-size:14px;color:var(--sub)}
+#days>*{display:grid;place-items:center;min-height:48px;padding:0;background:none;font-size:15px;font-weight:400;color:var(--sub);font-variant-numeric:tabular-nums}
+#days .fut{color:#8f86b4}
+#days span{position:relative;display:grid;place-items:center;border-radius:50%;color:var(--ink);font-weight:800}
+#days .now{color:#fff}
+#days div.now span{width:34px;height:34px;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+#days button.now span{box-shadow:0 0 0 2px var(--ink),0 0 0 4px #fff}
+#days [aria-pressed=true] span{background:#fff!important}
+#days em{position:absolute;top:-5px;right:-7px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#fff;color:var(--ink);font-size:12px;font-style:normal;line-height:18px}
+.gl{display:flex;align-items:center;gap:12px;margin-top:14px;padding:10px 10px 10px 16px;border-radius:28px;background:var(--card);font-size:15px;line-height:1.35}
+.gl span{flex:1}
+#dname{margin-top:34px;margin-bottom:14px}
+#items>button{display:grid;grid-template-columns:56px minmax(0,1fr) auto;column-gap:14px;align-items:center;width:100%;min-height:64px;margin-bottom:12px;padding:0;background:none;text-align:left;border-radius:18px;font-weight:400}
+#items .ico{grid-row:span 2;width:56px;height:56px;padding:14px;border-radius:18px;background:var(--card)}
+#items b{align-self:end;font-size:17px;line-height:1.25}
+#items span{grid-column:2;align-self:start;font-size:14px;line-height:1.35;color:var(--sub)}
+#items em{grid-column:3;grid-row:1/3;font-style:normal;font-size:17px;font-weight:800;white-space:nowrap}
+#more{width:100%}
+
+/* Perfil y cuenta */
+#zones{display:block}
+#zones>.card,#zones>.row{margin-bottom:14px}
+#zones label{display:block;font-size:14px;color:var(--sub)}
+.stp{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:center}
+.stp button{flex:none;width:56px;height:56px;padding:0;border-radius:28px}
+.stp b{display:block;font-size:44px;line-height:1;font-weight:800}
+.stp span{font-size:15px;color:var(--sub)}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+.f input,#zf input,#acct input:not([type=file]){display:block;width:100%;height:54px;margin-top:6px;padding:0 14px;border:0;border-radius:16px;background:var(--soft);font-size:20px;font-weight:800;color:#fff;font-variant-numeric:tabular-nums}
+#zones .hint{margin-top:12px}
+#zf{display:grid;gap:8px;margin-top:14px}
+#zf label{display:grid;grid-template-columns:12px 1fr 78px 58px;align-items:center;gap:10px;font-size:15px;color:#fff}
+#zf input{margin:0;height:48px;font-size:18px}
+#zf i{width:12px;height:12px;border-radius:4px;background:var(--c)}
+#zmsg:not(:empty){margin:0 0 14px;padding:14px 18px;border-radius:20px;background:#fff;color:var(--ink);font-size:15px}
+.tog{display:grid;grid-template-columns:minmax(0,1fr) 58px;gap:14px;align-items:center;width:100%;padding:8px 0;background:none;text-align:left;border-radius:12px;font-weight:400}
+.tog b{display:block}
+.tog small{font-size:14px;color:var(--sub)}
+.tog i{position:relative;height:34px;border-radius:17px;background:var(--soft)}
+.tog i::after{content:"";position:absolute;top:4px;left:4px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .15s}
+.tog[aria-checked=true] i{background:var(--go)}
+.tog[aria-checked=true] i::after{transform:translateX(24px)}
+#cloud{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+#cloud span{flex:1}
+#cloud button{flex:none;background:var(--go);color:var(--ink);font-weight:800}
+#cloud[data-in] button{background:var(--soft);color:#fff;font-weight:600}
+.stack{display:grid;gap:10px}
+.stack p{margin:0}
+#mapl{margin-bottom:14px}
+#mapl div{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 #mapl p{flex:1;margin:0;overflow-wrap:anywhere}
-#mapl span{display:block;font-size:15px}
-#items span{display:block;font-weight:400;font-size:15px}
-@media (orientation:landscape) and (max-height:500px){
-  body{flex-direction:row}#panel{width:46%;overflow-y:auto}#big{font-size:48px}body.big #panel{width:36%}body.big #two{grid-template-columns:1fr}
+#mapl span{display:block;font-size:14px;color:var(--sub)}
+#acct{z-index:2100;padding-bottom:40px}
+#acct label{display:block;margin-top:14px;font-weight:600}
+#acct input:not([type=file]){font-size:16px;font-weight:400}
+#acct :is(form,#inside)>button{width:100%;margin-top:10px}
+#acct h2{margin:32px auto 4px}
+#acct p{margin-block:8px}
+#acct small{font-size:14px;color:var(--sub)}
+#lmsg:not(:empty),#pmsg:not(:empty){padding:14px 18px;border-radius:20px;background:#fff;color:var(--ink)}
+#gs{position:fixed;inset:0;z-index:2200;display:flex;align-items:flex-end;background:#080514b8}
+#gs>div{width:100%;padding:28px 24px calc(28px + env(safe-area-inset-bottom,0px));border-radius:32px 32px 0 0;background:var(--card)}
+#gs p{margin:6px 0 22px;color:var(--sub)}
+#gs .go{width:100%;min-height:60px;margin-top:26px;border-radius:30px;font-size:20px}
+@media(orientation:landscape) and (max-height:500px){
+  body{flex-direction:row}#panel{width:46%;overflow-y:auto}#big{font-size:64px}body.big #panel{width:36%}body.big #two{grid-template-columns:1fr}
+  body:is([data-s=rec],[data-s=pause],.big) #panel{margin-top:0;border-radius:0}
 }
+@media(prefers-reduced-motion:reduce){.tog i::after{transition:none}}
+@media(max-width:359px){#zf label{grid-template-columns:12px 1fr 58px 46px;gap:6px;font-size:14px}#zf input{padding:0 8px}}
+/* En el resumen, los créditos van debajo del título, encima del degradado */
+body[data-s=view]:not(.big):not([data-in]) #hero{padding-bottom:44px}body[data-s=view]:not(.big) #low{bottom:calc(108px + var(--nh,36px))}
+body[data-s=view]:not(.big) :is(#cred,#mcred){z-index:960;left:0;right:0;bottom:0;padding:4px 20px;background:none;color:var(--dim,#d3ccec);font-size:10px;line-height:1.3;text-align:left}body[data-s=view]:not(.big) #mcred a{color:inherit}
+body[data-in] #close{background:var(--soft)}
 </style>
 </head>
 <body data-s="idle">
@@ -215,105 +330,151 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
     <div id="globe"></div><span class="tag" id="t1" hidden></span>
     <div id="cred"></div>
   </div>
-  <div class="over" id="topl"><button id="way" hidden><svg id="needle" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1l4 10H7z" fill="#ee2b3b"/><path d="M11 21l4-10H7z" fill="#fff"/></svg><span id="wayt"></span></button><button id="mode" hidden>Ver en 3D</button><button id="skin" hidden>Mapa</button></div>
+  <div id="hero" data-for="view" hidden><div>
+    <div id="title"><textarea id="name" rows="1" aria-label="Nombre de la actividad" maxlength="80"></textarea><div id="tline"><button id="kbtn"></button><p id="hdate"></p></div></div>
+    <button id="again" aria-label="Repetir la ruta"><svg width="34" height="34" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 3.500v17L20.500 12z"/></svg></button>
+  </div></div>
+  <div class="over" id="topl"><button id="way" hidden><svg id="needle" width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><path d="M11 1l4 10H7z" fill="#f2668b"/><path d="M11 21l4-10H7z" fill="#fff"/></svg><span id="wayt"></span></button><button id="mode" hidden>Ver en 3D</button><button id="skin" hidden>Mapa</button></div>
   <div class="over" id="top">
     <button id="layer">Relieve</button>
-    <button id="open">Mis recorridos</button>
     <button id="close" hidden>Cerrar</button>
   </div>
   <div class="over" id="low"><button id="offl" hidden>Guardar mapa</button><button id="center" hidden>Centrar</button><button id="full" hidden>Ampliar</button></div>
   <div class="over" id="zoom" hidden><button id="zin" aria-label="Acercar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" aria-label="Alejar"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button></div>
-  <div id="note" role="status" hidden></div>
 </div>
 
 <section id="panel">
-  <div id="state"><b id="st">Listo para grabar</b><span id="gps"></span></div>
-  <div id="title" hidden><button id="kbtn"></button><input id="name" aria-label="Nombre del recorrido" maxlength="80"></div>
-  <div id="kindv" class="kinds" role="group" aria-label="Actividad" hidden></div>
+  <div id="state"><b id="st"></b><span id="gps"></span></div>
   <div id="live">
-  <div id="big"><span id="km">0,00</span><small>km</small></div>
-  <dl>
-    <div><dt>Tiempo</dt><dd id="time">0:00</dd></div>
-    <div><dt id="pacel">min/km</dt><dd id="pace">–</dd></div>
-    <div><dt id="spl">km/h</dt><dd id="speed">–</dd></div>
-    <div><dt>Subida, m</dt><dd id="up">0</dd></div>
-  </dl>
-  </div>
-  <div id="sum" hidden>
-    <div id="ind" hidden><div id="ipair"><div><span id="itime"></span><p>Tiempo</p></div><div><input id="idist" type="text" inputmode="decimal" autocomplete="off" placeholder="0,0" aria-describedby="idl" aria-label="Distancia en kilómetros"><small>km</small><p id="idl">Lo que marca la bici</p></div></div></div>
-    <div id="two">
-      <div><span id="valt">–</span><small>m</small><p>Altitud</p></div>
-      <div><span id="vkm">0,00</span><small>km</small><p>Distancia</p></div>
-      <button id="play">Pausar</button>
-    </div>
-    <div id="box">
-      <svg id="prof" role="slider" tabindex="0" aria-label="Perfil de altitud: desliza para recorrer la ruta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></svg>
-      <div id="key"></div>
-      <div id="pulse" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-9-5.6-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.4-9 12-9 12z"/></svg><b id="bpm"></b><span id="bavg"></span><button id="badd"></button></div>
-      <div id="burn" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.8 2c.6 3.6-1 5.300-2.600 7.200C8.500 11.100 6 13 6 16a6 6 0 0 0 12 0c0-2.300-1-4.200-2.300-5.800-.3 1.300-.9 2.200-1.900 2.800.6-3.900.4-8.200-1-11z"/></svg><span><b id="kc"></b><small id="kh"></small></span><button id="kb"></button></div>
-    </div>
+    <div id="big"><span id="km">0,00</span><small>km</small></div>
+    <div id="kmb"><i></i></div>
     <dl>
-      <div><dt>Subida</dt><dd id="vup">–</dd></div>
-      <div><dt>Pendiente</dt><dd id="vslope">–</dd></div>
-      <div><dt>Tiempo</dt><dd id="vtime">0:00</dd></div>
-      <div><dt id="vpacel">min/km</dt><dd id="vpace">–</dd></div>
+      <div><dt>tiempo</dt><dd id="time">0:00</dd></div>
+      <div><dt id="pacel">min/km</dt><dd id="pace">–</dd></div>
+      <div id="spd"><dt id="spl">km/h</dt><dd id="speed">–</dd></div>
+      <div><dt>m de subida</dt><dd id="up">0</dd></div>
     </dl>
   </div>
-  <div data-for="idle">
-    <p id="kl">Actividad: <b id="kname"></b></p>
-    <div id="kinds" class="kinds" role="group" aria-label="Actividad"></div>
-    <div class="row"><button class="main" id="start">Grabar</button></div>
-    <p id="simt">O prueba una simulación:</p>
-    <div class="row"><button data-sim="hueva">Guadalajara – Peña Hueva</button><button data-sim="penalara">Cotos – Peñalara</button></div>
+  <div id="kindv" class="kinds" role="group" aria-label="Actividad" hidden></div>
+  <div id="sum" hidden>
+    <dl id="tot">
+      <div class="out"><dt>km</dt><dd id="tkm">0</dd></div>
+      <div><dt>tiempo</dt><dd id="ttime">0:00</dd></div>
+      <div class="out"><dt>m de subida</dt><dd id="tup">–</dd></div>
+      <div><dt id="tpacel">min/km</dt><dd id="tpace">–</dd></div>
+      <div><dt>kcal aprox.</dt><dd id="tkc">–</dd></div>
+      <div><dt>ppm de media</dt><dd id="thr">–</dd></div>
+    </dl>
+    <div id="ind" hidden><label><span>Distancia que marca la bici<small id="idl"></small></span><input id="idist" type="text" inputmode="decimal" autocomplete="off" placeholder="0,0" aria-label="Distancia en kilómetros">km</label></div>
+    <div id="goal" hidden></div>
+    <div id="pulse" class="line" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-9-5.600-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.400-9 12-9 12z"/></svg><span id="bavg"></span><button id="badd"></button></div>
+    <div id="burn" class="line" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.800 2c.6 3.600-1 5.300-2.600 7.200C8.500 11.100 6 13 6 16a6 6 0 0 0 12 0c0-2.300-1-4.200-2.300-5.800-.3 1.300-.9 2.200-1.900 2.800.6-3.900.4-8.200-1-11z"/></svg><span><b id="kc"></b><small id="kh"></small></span><button id="kb"></button></div>
+    <div id="box">
+      <h2 id="ptitle">Perfil de la ruta</h2>
+      <div id="two">
+        <div><span id="vkm">0,00</span><p>km</p></div>
+        <div><span id="valt">–</span><p>altitud, m</p></div>
+        <div class="pt"><span id="vslope">–</span><p>pendiente</p></div>
+        <div class="pt" id="bpmb"><span id="bpm"></span><p>ppm</p></div>
+        <button id="play"></button>
+      </div>
+      <svg id="prof" role="slider" tabindex="0" aria-label="Perfil de altitud: desliza para recorrer la ruta" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></svg>
+      <div id="key"></div>
+    </div>
+    <div id="kms"></div>
+    <div id="zon" hidden></div>
   </div>
-  <div class="row" data-for="rec" hidden><button class="main" id="pause">Pausar</button></div>
+  <div data-for="idle" id="tomapb">
+    <p class="hint" id="mhelp">Aquí ves dónde estás. Mueve el mapa a la zona que quieras y guárdala para usarla sin conexión.</p>
+    <div class="row" style="margin-top:14px"><button class="main" id="mback">Volver</button></div>
+  </div>
+  <div class="row" data-for="rec" hidden><button id="pause">Pausar</button></div>
   <div class="row" data-for="pause" hidden>
-    <button class="main" id="resume">Seguir</button><button id="stop">Terminar</button>
+    <button class="main" id="resume">Seguir</button><button id="stop"><span>Terminar<small>mantén pulsado</small></span></button>
   </div>
   <div class="row" data-for="view" hidden>
-    <button id="again">Repetir</button><button id="png">Imagen</button><button id="gpx">GPX</button><button id="del">Borrar</button>
+    <button id="png">Imagen</button><button id="gpx">GPX</button><button id="del">Borrar</button>
   </div>
 </section>
 
-<section id="list" hidden>
-  <header><h1>Mis recorridos</h1><button id="back">Volver</button></header>
-  <div id="cloud"><span id="cst" role="status">Guardados solo en este móvil.</span><button id="acc">Entrar</button></div>
-  <div id="tabs" class="row" role="group" aria-label="Ver como"><button id="tl">Lista</button><button id="tc">Calendario</button></div>
-  <div id="cal" hidden>
-    <div id="mon"><button id="mp" aria-label="Mes anterior"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2 id="mname" aria-live="polite"></h2><button id="mn" aria-label="Mes siguiente"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<section id="home" class="scr" data-for="idle">
+  <div id="hhero"></div>
+  <div id="hbar"><b>Senderalia</b><button id="tomap" aria-label="Ver el mapa"><i></i><span id="hgps">Mapa</span></button></div>
+  <h1 id="htitle"></h1>
+  <p id="hsub"></p>
+  <div id="ring"><button id="start">Grabar</button></div>
+  <p id="kl"><span id="kname"></span></p>
+  <div id="kinds" class="kinds" role="group" aria-label="Actividad"></div>
+  <div id="hst"></div>
+  <div id="hses" hidden></div>
+  <p id="simt">Prueba con una ruta de ejemplo</p>
+  <div class="row"><button data-sim="hueva">Guadalajara – Peña Hueva</button><button data-sim="penalara">Cotos – Peñalara</button></div>
+  <p id="hcred">Foto de portada, subida a Peñalara: <a href="https://pnoa.ign.es">PNOA</a> CC BY 4.0 scne.es</p>
+</section>
+
+<section id="list" class="scr" hidden>
+  <header><h1>Progreso</h1></header>
+  <div id="rng" class="seg" role="group" aria-label="Periodo"><button data-r="semana">Semana</button><button data-r="mes">Mes</button><button data-r="ano">Año</button></div>
+  <div id="fil" role="group" aria-label="Filtrar por actividad"></div>
+  <p id="ptot"></p>
+  <p id="psub"></p>
+  <svg id="peaks" viewBox="0 0 390 268" role="img"></svg>
+  <p id="pcap" class="hint"></p>
+  <dl id="msum"></dl>
+  <div id="cal">
+    <div id="mon"><h2 id="mname" aria-live="polite"></h2><button id="mp" aria-label="Mes anterior"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="mn" aria-label="Mes siguiente"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
     <div id="wd" aria-hidden="true"></div>
     <div id="days"></div>
-    <dl id="msum"></dl>
-    <h2 id="dname"></h2>
   </div>
+  <div class="gl"><svg id="gring" width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"></svg><span>Tu objetivo:<br><b class="gn"></b> por semana</span><button id="gedit">Cambiar</button></div>
+  <h2 id="dname"></h2>
   <div id="items"></div>
-  <button id="clean">Vaciar este móvil</button>
-  <p id="cmsg" role="alert"></p>
-  <div id="maps" hidden><h2>Mapas sin conexión</h2><div id="mapl"></div></div>
+  <button id="more" hidden></button>
 </section>
 
-<section id="zones" hidden>
-  <header><h1>Tus datos</h1><button id="zback">Volver</button></header>
-  <p class="hint">Se quedan en este móvil. Puedes rellenar solo lo que quieras.</p>
-  <h2>Calorías</h2>
-  <div class="f"><label>Peso, en kg<input id="zkg" type="text" inputmode="decimal" maxlength="5" autocomplete="off"></label><label>Edad<input id="zage" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
-  <p id="sexl">Sexo</p>
-  <div id="sex" class="row" role="group" aria-labelledby="sexl"><button data-sex="h">Hombre</button><button data-sex="m">Mujer</button></div>
-  <p class="hint">Con el peso basta para una estimación. La edad y el sexo solo hacen falta para calcularlas con el pulso: la fórmula tiene una versión para cada uno.</p>
-  <h2>Zonas de pulso</h2>
-  <p class="hint">Sirven para ver cuánto tiempo pasas en cada intensidad. Si ya las tienes en Garmin Connect, copia aquí los mismos números.</p>
-  <div class="f"><label>Pulso máximo<input id="zmax" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
-  <p class="hint">Si no lo sabes, al escribir tu edad se calcula como 220 menos la edad. Es solo una estimación: puede fallar en 10 pulsaciones o más.</p>
-  <h3>Pulsaciones de cada zona</h3>
-  <div id="zf"></div>
-  <p id="zmsg" class="hint" role="alert"></p>
-  <div class="row"><button id="zdel">Borrar mis datos</button><button id="zsave" class="main">Guardar</button></div>
+<section id="zones" class="scr" hidden>
+  <header><h1>Perfil</h1><button id="zback" hidden>Volver</button></header>
+  <p id="pmsg" role="alert"></p>
+  <div class="card" id="cgoal"><h2>Tu objetivo</h2><div class="stp"><button data-g="-1" aria-label="Menos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><div><b class="gn"></b><span>actividades por semana</span></div><button data-g="1" aria-label="Más"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>
+  <p id="zmsg" role="alert"></p>
+  <div class="card" id="cme"><h2>Tus datos</h2>
+    <div class="f"><label>Peso, en kg<input id="zkg" type="text" inputmode="decimal" maxlength="5" autocomplete="off"></label><label>Edad<input id="zage" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
+    <div id="sex" class="seg" role="group" aria-label="Sexo"><button data-sex="h">Hombre</button><button data-sex="m">Mujer</button></div>
+    <p class="hint">Solo se usan para estimar las calorías. No salen de este móvil. Con el peso basta; la edad y el sexo hacen falta para calcularlas con el pulso.</p>
+  </div>
+  <div class="card" id="czon"><h2>Zonas de pulso</h2>
+    <div class="f"><label>Pulso máximo<input id="zmax" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
+    <div id="zf"></div>
+    <p class="hint">Copia los números de Garmin Connect si ya las tienes. Si no, al escribir tu edad se calculan con 220 menos la edad, que es solo una estimación: puede fallar en 10 pulsaciones o más.</p>
+    <button id="zdel" style="width:100%;margin-top:14px">Borrar mis datos y zonas</button>
+  </div>
+  <div class="card"><h2>Mientras grabas</h2>
+    <button class="tog" role="switch" id="tvoz"><span><b>Aviso por voz</b><small>Distancia y ritmo en cada kilómetro. En bici, cada 5</small></span><i></i></button>
+    <button class="tog" role="switch" id="tpan"><span><b>Pantalla encendida</b><small>En bici estática, para ver la sesión</small></span><i></i></button>
+    <button class="tog" role="switch" id="tgir"><span><b>El mapa gira contigo</b><small>Si no, el norte siempre arriba</small></span><i></i></button>
+  </div>
+  <div class="card" id="cclk" hidden><h2>Reloj</h2><div class="line"><span><b>Pulso del reloj</b><small id="clkst"></small></span><button id="clkgo">Permisos</button></div></div>
+  <div class="card" id="maps" hidden><h2>Mapas sin conexión</h2><div id="mapl"></div><button id="mapadd" style="width:100%">Guardar otra zona</button></div>
+  <div class="card" id="batt" hidden><h2>Grabar con el móvil bloqueado</h2><div class="stack"><p id="battst"></p><button id="battgo">Abrir los ajustes de la app</button></div></div>
+  <div class="card"><h2>Cuenta y copia</h2>
+    <div id="cloud"><span id="cst" role="status">Guardados solo en este móvil.</span><button id="acc">Entrar</button></div>
+    <div class="stack"><button id="backup">Descargar una copia</button><button id="restore">Recuperar una copia</button><button id="clean">Vaciar este móvil</button><p id="cmsg" role="alert"></p></div>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+  </div>
 </section>
-<section id="acct" hidden>
+
+<nav id="nav" aria-label="Principal">
+  <button id="back"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>Inicio</button>
+  <button id="open"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>Progreso</button>
+  <button id="me"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M5 20c0-4 3-6 7-6s7 2 7 6"/></svg>Perfil</button>
+</nav>
+<div id="gs" hidden><div role="dialog" aria-label="Tu objetivo semanal"><h2>Tu objetivo semanal</h2><p>Cuenta cualquier actividad, también la bici estática. El coche no.</p><div class="stp"><button data-g="-1" aria-label="Menos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><div><b class="gn"></b><span>actividades por semana</span></div><button data-g="1" aria-label="Más"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><button id="gok" class="go">Listo</button></div></div>
+<div id="note" role="status" hidden></div>
+<section id="acct" class="scr" hidden>
   <header><h1>Tu cuenta</h1><button id="aback">Volver</button></header>
   <p id="lmsg" role="alert"></p>
   <form id="login">
-    <p>Con una cuenta, tus recorridos se guardan también en la nube y los ves en cualquier dispositivo. Es opcional: la app funciona igual sin ella.</p>
+    <p>Con una cuenta, tus actividades se guardan también en la nube y las ves en cualquier dispositivo. Es opcional: la app funciona igual sin ella.</p>
     <label for="mail">Correo</label><input id="mail" type="email" autocomplete="username" required>
     <label for="pass">Contraseña</label><input id="pass" type="password" autocomplete="current-password" minlength="6" required>
     <button type="button" id="peek">Mostrar contraseña</button>
@@ -328,19 +489,9 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
     <button id="syncnow" class="go">Sincronizar ahora</button>
     <button id="logout">Cerrar sesión</button>
   </div>
-  <div id="batt" hidden>
-    <h2>Grabar con el móvil bloqueado</h2>
-    <p id="battst"></p>
-    <button id="battgo">Abrir los ajustes de la app</button>
-  </div>
-  <h2>Copia de seguridad</h2>
-  <p>Un archivo con todos tus recorridos, para guardarlo donde quieras.</p>
-  <button id="backup">Descargar una copia</button>
-  <button id="restore">Recuperar una copia</button>
-  <input id="file" type="file" accept=".json,application/json" hidden>
   <form id="wipe" hidden>
     <h2>Borrar la cuenta</h2>
-    <p>Borra tu cuenta y los recorridos de la nube. No se puede deshacer. En este móvil quedan los que ya hayas abierto o grabado aquí.</p>
+    <p>Borra tu cuenta y las actividades de la nube. No se puede deshacer. En este móvil quedan las que ya hayas abierto o grabado aquí.</p>
     <label for="wpass">Tu contraseña</label><input id="wpass" type="password" autocomplete="current-password" required>
     <button type="submit" id="wipego">Borrar mi cuenta</button>
   </form>
@@ -367,8 +518,8 @@ const TIPOS = {
   coche: { name: 'Coche', max: 80, zoom: 14, wheels: true, gpx: 'driving', d: 'M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5' },
   estatica: { name: 'Bici estática', indoor: true, max: 50, zoom: 16, wheels: true, gpx: 'cycling', d: 'M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M12 18v-3l-3 -3l5 -4l2 3h3 M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M2 21h20 M6 21v-6 M3.5 15h5' }
 };
-const LIVE = '#ff5a1f', DARK = '#17181a'; // la línea al repetir y su borde
-const COLORS = ['#ffd100', '#ff8a00', '#ee2b3b', '#a3155f'], LIMITS = [8, 16, 25]; // colores según la pendiente (%)
+const LIVE = '#ff7d6b', DARK = '#17181a'; // la línea al repetir y su borde
+const COLORS = ['#ffe3b3', '#ffb08a', '#f2668b', '#8f5bff'], LIMITS = [8, 16, 25]; // colores según la pendiente (%)
 const DEM_URL = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
 const TOPO_URL = (z, x, y) => `https://${'abc'[(x + y) % 3]}.tile.opentopomap.org/${z}/${x}/${y}.png`;
 // Foto aérea de España del Instituto Geográfico Nacional (numera las filas al revés)
@@ -440,7 +591,7 @@ async function drop(id) {
   m.borrado = true; touch(m); mem.delete(id); // se recuerda hasta avisar a la nube
   await tx('readwrite', (a, b) => { a.put(metaOf(m)); b.delete(id); }).catch(() => {}); later();
 }
-const persist = () => { if (T && !T.sim && (state === 'rec' || state === 'pause')) { stretch(); save(CUR, { ...T, ms: elapsed(), at: Date.now(), on: state === 'rec' }); } };
+const persist = () => { if (T && !T.sim && (state === 'rec' || state === 'pause')) { stretch(); save(CUR, { ...T, ms: elapsed(), at: Date.now(), on: state === 'rec' }); if (state === 'rec') tellNative(); } };
 
 // ---------- Tipo de actividad ----------
 let tipo = load('trazada.tipo'); if (!TIPOS[tipo] || TIPOS[tipo].gone) tipo = 'senderismo'; // el elegido para la próxima grabación
@@ -449,7 +600,7 @@ const indoor = t => !!TIPOS[kindOf(t)].indoor;
 const icon = (k, n = 24) => `<svg class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TIPOS[k].d}"/></svg>`;
 for (const box of ['kinds', 'kindv']) for (const k in TIPOS) if (!TIPOS[k].gone) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = icon(k, 26); b.setAttribute('aria-label', TIPOS[k].name); b.title = TIPOS[k].name; $(box).append(b);
-  b.onclick = () => { if (state === 'view') { T.tipo = k; keep(T, true); $('kindv').hidden = true; show(); burn(); } else { tipo = k; save('trazada.tipo', k); render(); stage(); } kinds(); };
+  b.onclick = () => { if (state === 'view') { T.tipo = k; keep(T, true); $('kindv').hidden = true; totals(); kmTable(); goalCard(); show(); burn(); } else { tipo = k; save('trazada.tipo', k); render(); stage(); } kinds(); };
 }
 function kinds() {
   const v = state === 'view', k = v ? kindOf(T) : tipo;
@@ -478,6 +629,7 @@ function paceOf(ms, m) {
 }
 
 const kmh = (ms, m) => ms && m >= 50 ? num(m / ms * 3600, 1) : '–';
+const gps = t => { $('gps').textContent = t; const inn = !T && TIPOS[tipo].indoor; $('hgps').textContent = inn ? 'Mapa' : t.startsWith('GPS ±') ? 'GPS listo' : t.startsWith('Sin permiso') ? 'Sin ubicación' : t ? 'Buscando GPS' : 'Mapa'; $('tomap').toggleAttribute('data-ok', !inn && t.startsWith('GPS ±') && !t.includes('floja')); };
 let noteTimer;
 function note(text, secs = 7) {
   clearTimeout(noteTimer);
@@ -554,7 +706,7 @@ async function saveZone(z) {
     note(`Mapa guardado: ${mega(z.bytes)}. Se usará solo cuando no haya conexión o para gastar menos datos.`);
   } catch (e) {
     const was = ctl.signal.aborted; ctl.abort(); z.done = false;
-    note(was ? 'Descarga parada. Puedes seguirla desde Mis recorridos.' : e.message === 'grande' ? 'La zona ocupa demasiado. Borra esta descarga y elige una más pequeña.' : e.name === 'QuotaExceededError' ? 'No queda espacio en el móvil.' : 'Se ha cortado la descarga. Lo que ya tienes se conserva: puedes seguirla desde Mis recorridos.', 12);
+    note(was ? 'Descarga parada. Puedes seguirla desde Perfil.' : e.message === 'grande' ? 'La zona ocupa demasiado. Borra esta descarga y elige una más pequeña.' : e.name === 'QuotaExceededError' ? 'No queda espacio en el móvil.' : 'Se ha cortado la descarga. Lo que ya tienes se conserva: puedes seguirla desde Perfil.', 12);
   }
   down = null; offl(); mapItems();
 }
@@ -586,19 +738,19 @@ $('offl').onclick = async () => {
   const forget = () => { clearTimeout(askedT); asked = null; offl(); };
   if (asked) { const z = asked; forget(); return saveZone(z); }
   const z = state === 'view' && zones.find(a => a.id === 'r' + T.id);
-  if (z) return z.done ? note(`Esta ruta ya tiene su mapa guardado: ${mega(z.bytes)}. Puedes borrarlo en Mis recorridos.`) : saveZone(z);
+  if (z) return z.done ? note(`Esta ruta ya tiene su mapa guardado: ${mega(z.bytes)}. Puedes borrarlo en Perfil.`) : saveZone(z);
   const w = wanted(); if (!w) return note('La zona es demasiado grande. Acerca el mapa y prueba otra vez.');
-  const n = w.keys.filter(k => k.startsWith('ofm')).length; if (n > MAX_TILES) return note(state === 'view' ? 'La ruta es demasiado larga para guardar su mapa de una vez. Guarda por zonas desde la pantalla de inicio.' : 'La zona es demasiado grande. Acerca el mapa y prueba otra vez.');
+  const n = w.keys.filter(k => k.startsWith('ofm')).length; if (n > MAX_TILES) return note(state === 'view' ? 'La ruta es demasiado larga para guardar su mapa de una vez. Guarda por zonas desde Perfil.' : 'La zona es demasiado grande. Acerca el mapa y prueba otra vez.');
   asked = { ...w, bytes: 0, done: false, at: Date.now() }; askedT = setTimeout(forget, 15000); offl();
   const left = w.keys.filter(k => !saved.has(k)), mb = left.reduce((s, k) => s + (k.startsWith('dem') ? .11 : .06), 0);
   note(`${w.km ? `Se guardará una zona de ${w.km.map(v => num(v, 0)).join(' × ')} km alrededor de lo que ves` : 'Se guardará el mapa de esta ruta y sus alrededores'}. Son unos ${num(Math.max(1, mb), 0)} MB, más si hay ciudades. Toca «Sí, guardar» para empezar.`, 15);
 };
 function mapItems() {
-  $('maps').hidden = !NAT; $('mapl').textContent = zones.length ? '' : 'No hay ninguno. Toca «Guardar mapa» en la pantalla de inicio o al abrir un recorrido.';
+  $('maps').hidden = !NAT; $('mapl').textContent = zones.length ? '' : 'No hay ninguno. Guarda una zona, o la de una ruta al abrirla.';
   zones.slice().sort((a, b) => b.at - a.at).forEach(z => {
     const d = document.createElement('div'), t = document.createElement('p'), n = document.createElement('b'), s = document.createElement('span'), x = document.createElement('button');
     n.textContent = z.name; s.textContent = `${mega(z.bytes)} · ${z.done ? new Date(z.at).toLocaleDateString('es-ES') : down?.id === z.id ? 'Guardando…' : 'Incompleto'}`; t.append(n, s); d.append(t);
-    if (!z.done && !down) { const g = document.createElement('button'); g.textContent = 'Seguir'; g.onclick = () => { $('list').hidden = true; saveZone(z); }; d.append(g); }
+    if (!z.done && !down) { const g = document.createElement('button'); g.textContent = 'Seguir'; g.onclick = () => { saveZone(z); mapItems(); }; d.append(g); }
     x.textContent = 'Borrar'; x.onclick = () => { if (x.textContent === 'Borrar') { x.textContent = '¿Seguro?'; setTimeout(() => x.textContent = 'Borrar', 4000); } else dropZone(z.id); }; d.append(x); $('mapl').append(d);
   });
 }
@@ -746,14 +898,14 @@ function wear(k) {
   for (const l of map.getStyle().layers) if (!['hueco', 'borde', 'linea', 'radio'].includes(l.id)) map.setLayoutProperty(l.id, 'visibility', (l.id === 'topo' ? k === 1 : l.id === 'foto' ? k === 2 : k === 0 || k === 2 && NAMES.includes(l.id)) ? 'visible' : 'none');
 }
 
-// La línea: al grabar, roja con borde blanco; en el resumen, con los colores de la pendiente
+// La línea: al grabar, rosa con borde blanco; en el resumen, con los colores de la pendiente
 function drawTrack() {
   if (T && indoor(T)) return put2('ruta', []);
   const s = T ? T.segs.map(g => g.map(p => [p[1], p[0]])) : [], ok = s.filter(g => g.length > 1), f = [];
   s.slice(1).forEach((g, i) => f.push(feat('LineString', [s[i][s[i].length - 1], g[0]], { k: 'hueco' })));
   ok.forEach(g => f.push(feat('LineString', g, { k: 'borde', c: A ? DARK : '#fff' })));
   if (A) runs(A).forEach(([a, b]) => f.push(feat('LineString', A.P.slice(a, b + 1).map(p => [p.lo, p.la]), { k: 'linea', c: COLORS[A.C[a]] })));
-  else ok.forEach(g => f.push(feat('LineString', g, { k: 'linea', c: '#c8102e' })));
+  else ok.forEach(g => f.push(feat('LineString', g, { k: 'linea', c: '#e0366f' })));
   put2('ruta', f);
 }
 // ---------- Dónde estás y hacia dónde vas ----------
@@ -805,22 +957,22 @@ function clearPos() { dot?.remove(); who?.remove(); dot = who = pos = hdg = anch
 let look = null;
 function locate(asked) {
   if (state !== 'idle' || look !== null || document.hidden || !window.isSecureContext || !navigator.geolocation) return;
-  if (!pos) $('gps').textContent = 'Buscando tu ubicación…';
+  if (!pos) gps('Buscando tu ubicación…');
   look = navigator.geolocation.watchPosition(({ coords: c }) => {
     if (state !== 'idle') return;
-    drawPos(c.latitude, c.longitude, c.accuracy, c.heading, c.speed); $('gps').textContent = `GPS ±${Math.round(c.accuracy)} m`;
+    drawPos(c.latitude, c.longitude, c.accuracy, c.heading, c.speed); gps(`GPS ±${Math.round(c.accuracy)} m`);
     save('trazada.lugar', [+c.latitude.toFixed(3), +c.longitude.toFixed(3)]); $('center').textContent = 'Centrar'; $('center').hidden = follow;
   }, e => {
     if (state !== 'idle' || pos) return;
     if (e.code === 1) { unlook(); if (asked) note('No hay permiso de ubicación. Actívalo para esta página en los ajustes del navegador.', 10); }
-    $('gps').textContent = e.code === 1 ? 'Sin permiso de ubicación' : 'Buscando tu ubicación…'; $('center').textContent = 'Mi ubicación'; $('center').hidden = false;
+    gps(e.code === 1 ? 'Sin permiso de ubicación' : 'Buscando tu ubicación…'); $('center').textContent = 'Mi ubicación'; $('center').hidden = false;
   }, { enableHighAccuracy: true, maximumAge: 60000, timeout: 20000 });
 }
 function unlook() { if (look !== null) navigator.geolocation.clearWatch(look); look = null; }
 function fit() {
   if (!map || !T || !T.segs.length || indoor(T)) return;
   const b = new maplibregl.LngLatBounds(); T.segs.forEach(g => g.forEach(p => b.extend([p[1], p[0]])));
-  map.jumpTo({ bearing: 0, padding: flat }); map.fitBounds(b, { padding: 44, maxZoom: 16, animate: false });
+  map.jumpTo({ bearing: 0, padding: flat }); map.fitBounds(b, { padding: document.body.classList.contains('big') ? { top: 80, bottom: 60, left: 44, right: 64 } : { top: 80, bottom: 150, left: 44, right: 64 }, maxZoom: 16, animate: false });
 }
 
 // ---------- Cada lectura del GPS ----------
@@ -828,7 +980,7 @@ function fit() {
 function fix(lat, lon, ele, acc, spd, h, when, quiet) {
   const t = when ?? now();
   if (!quiet) drawPos(lat, lon, acc, h, spd);
-  $('gps').textContent = `GPS ±${Math.round(acc)} m${acc > MAX_ACC ? ', señal floja' : ''}`;
+  gps(`GPS ±${Math.round(acc)} m${acc > MAX_ACC ? ', señal floja' : ''}`);
   if (state !== 'rec' || acc > MAX_ACC) return;
   const p = [+lat.toFixed(6), +lon.toFixed(6), ele == null ? null : +ele.toFixed(1), t];
   const seg = T.segs[T.segs.length - 1], last = seg && seg[seg.length - 1];
@@ -861,6 +1013,7 @@ function pull() {
     x.rows.forEach((p, i) => fix(p[1], p[2], p[3], p[4], p[5], p[6], p[0], x.more || i < x.rows.length - 1));
   } while (x.more);
   if (n > 1) { drawTrack(); render(); }
+  const p = NAT.pausedAt?.() || 0; if (p > since) { T.ms += p - since; since = Date.now(); pause(); note('Pausada desde la notificación.', 5); }
 }
 window.nativeError = code => {
   if (state === 'rec') pause();
@@ -869,13 +1022,13 @@ window.nativeError = code => {
 };
 // Botón Atrás de Android: cierra lo que esté abierto
 window.nativeBack = () => {
-  const b = !$('zones').hidden ? 'zback' : !$('acct').hidden ? 'aback' : !$('list').hidden ? 'back' : state === 'view' ? 'close' : ''; if (b) $(b).click();
+  const b = !$('gs').hidden ? 'gok' : !$('acct').hidden ? 'aback' : document.body.hasAttribute('data-map') ? 'mback' : !$('zones').hidden ? state === 'idle' ? 'back' : 'zback' : !$('list').hidden ? 'back' : state === 'view' ? 'close' : ''; if (b) $(b).click();
   return !!b;
 };
 function gpsOn() {
   if (indoor(T)) return;
   if (sim) return simOn();
-  if (NAT) return NAT.start(!T.segs.length && !T.nat);
+  if (NAT) { tellNative(); return NAT.start(!T.segs.length && !T.nat); }
   watch = navigator.geolocation.watchPosition(
     ({ coords: c }) => fix(c.latitude, c.longitude, c.altitude, c.accuracy, c.speed, c.heading),
     e => {
@@ -883,7 +1036,7 @@ function gpsOn() {
         if (state === 'rec') pause();
         if (T && !T.segs.length) reset();
         note('No hay permiso de ubicación. Actívalo para esta página en los ajustes del navegador. En la vista previa del chat el GPS no funciona: usa una simulación.', 0);
-      } else $('gps').textContent = 'Buscando GPS…';
+      } else gps('Buscando GPS…');
     },
     { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
 }
@@ -896,7 +1049,7 @@ function gpsOff() {
 }
 async function awake(on) {
   try {
-    if (NAT?.keepScreen) NAT.keepScreen(!!on && !!T && indoor(T)); // al pedalear, la pantalla se queda encendida
+    if (NAT?.keepScreen) NAT.keepScreen(!!on && !!T && indoor(T) && prefs.pan); // al pedalear, la pantalla se queda encendida
     if (NAT && on && !sim) return; // la app graba aunque se apague la pantalla
     if (!on) { await lock?.release(); lock = null; }
     else if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen');
@@ -920,15 +1073,14 @@ function simOn() {
 function go(s) {
   state = s; document.body.dataset.s = s;
   document.querySelectorAll('[data-for]').forEach(e => e.hidden = e.dataset.for !== s);
-  $('st').textContent = { idle: 'Senderalia', rec: 'Grabando', pause: 'En pausa', view: '' }[s] + (T?.sim && s !== 'view' && s !== 'idle' ? ' (simulado)' : '');
-  const v = s === 'view', inn = !!T && s !== 'idle' && indoor(T); document.body.toggleAttribute('data-in', inn); $('ind').hidden = !inn;
-  $('state').hidden = $('live').hidden = $('layer').hidden = v; $('title').hidden = $('sum').hidden = $('close').hidden = $('full').hidden = !v;
-  if (!v) { big(false); show3D(false); $('mode').hidden = $('skin').hidden = true; }
-  $('zoom').hidden = !v; $('kbtn').hidden = !v; $('kindv').hidden = true; kinds();
-  $('open').hidden = s !== 'idle';
-  $('del').textContent = 'Borrar';
+  $('st').textContent = { idle: 'Mapa', rec: 'Grabando ', pause: 'En pausa, ', view: '' }[s] + (s === 'rec' || s === 'pause' ? T.sim ? 'ejemplo' : TIPOS[kindOf(T)].name.toLowerCase() : '');
+  const v = s === 'view', inn = !!T && s !== 'idle' && indoor(T); document.body.toggleAttribute('data-in', inn); $('ind').hidden = !inn; document.body.removeAttribute('data-map');
+  $('state').hidden = $('layer').hidden = v; $('live').hidden = v || s === 'idle'; $('sum').hidden = $('close').hidden = $('full').hidden = !v;
+  if (!v) { big(false); show3D(false); $('mode').hidden = $('skin').hidden = true; } else { scrollTo(0, 0); goalCard(); grow(); }
+  $('zoom').hidden = !v; $('kindv').hidden = true; kinds(); unhold();
+  $('del').textContent = 'Borrar'; if (s !== 'idle') tab('');
   tour = false; ways(); $('center').textContent = 'Centrar';
-  if (s === 'idle') { follow = true; $('center').hidden = true; } else unlook();
+  if (s === 'idle') { follow = true; $('center').hidden = true; tab('inicio'); home(); } else unlook();
   layout(); render(); stage(); if (s === 'idle') locate();
 }
 function render() {
@@ -937,10 +1089,11 @@ function render() {
   const inn = T ? indoor(T) : !!TIPOS[tipo].indoor; document.body.toggleAttribute('data-clock', inn);
   $('km').textContent = inn ? clock(ms) : num(m / 1000, 2); if (T && inn) coach();
   $('time').textContent = clock(ms);
-  const w = T && TIPOS[kindOf(T)].wheels || !T && TIPOS[tipo].wheels; // en bici y coche, velocidad media en vez de ritmo
-  $('pacel').textContent = w ? 'Media, km/h' : 'min/km'; $('pace').textContent = w ? kmh(ms, m) : paceOf(ms, m);
+  const w = T && TIPOS[kindOf(T)].wheels || !T && TIPOS[tipo].wheels; document.body.toggleAttribute('data-w', w); $('spd').hidden = !w; $('kmb').firstChild.style.width = m / 10 % 100 + '%'; // en bici y coche, velocidad media en vez de ritmo
+  if (T && !sim && state === 'rec') voice(m, ms);
+  $('pacel').textContent = w ? 'media, km/h' : 'min/km'; $('pace').textContent = w ? kmh(ms, m) : paceOf(ms, m);
   const v = avg ? (w ? 0 : ms ? m / ms * 1000 : null) : speed;
-  $('spl').textContent = avg && !w ? 'km/h media' : 'km/h';
+  
   $('speed').textContent = v == null || !T ? '–' : num(v * 3.6, 1);
   $('up').textContent = Math.round(T ? T.up : 0);
 }
@@ -953,15 +1106,15 @@ function record(simulated) {
   if (simulated) clearPos(); drawTrack(); follow = true; const near = TIPOS[kindOf(T)].zoom;
   note(simulated ? 'La simulación dura unos 25 segundos. Al terminar verás el relieve en 3D.' : '');
   if (inn) note(T.plan ? 'La pantalla se queda encendida para guiarte. Si la bloqueas, el tiempo sigue, pero no pita.' : `Puedes bloquear el móvil: el tiempo sigue contando${NAT ? '' : ' mientras no cierres la página'}.`);
-  else if (!simulated && NAT) note(`Puedes bloquear el móvil o cambiar de app: la grabación sigue.${NAT.unrestricted() ? '' : ' Si se corta, quita la restricción de batería desde Mis recorridos > Cuenta.'}`, 10);
+  else if (!simulated && NAT) note(`Puedes bloquear el móvil o cambiar de app: la grabación sigue.${NAT.unrestricted() ? '' : ' Si se corta, quita la restricción de batería desde Perfil.'}`, 10);
   else if (!simulated) note(navigator.wakeLock ? 'Mantén esta página abierta y a la vista: si bloqueas el móvil o cambias de app, deja de grabar.' : 'Tu navegador no puede mantener la pantalla encendida. Desactiva el bloqueo automático mientras grabas.', 10);
-  resume(); aim(0, near);
+  told = 0; resume(); aim(0, near);
 }
 function resume() {
   if (indoor(T)) sound();
   since = now(); newSeg = true; speed = null; follow = true; $('center').hidden = true;
   if (indoor(T)) T.segs.push([mark0(), mark0()]);
-  $('gps').textContent = indoor(T) ? '' : 'Buscando GPS…';
+  gps(indoor(T) ? '' : 'Buscando GPS…');
   go('rec'); gpsOn(); awake(true); persist();
 }
 // En interior, cada tramo entre pausas guarda solo sus horas, con la posición a cero
@@ -969,29 +1122,37 @@ const mark0 = () => [0, 0, null, Date.now()];
 const stretch = () => { if (T && state === 'rec' && indoor(T) && T.segs.length) T.segs[T.segs.length - 1][1] = mark0(); };
 function pause() {
   pull(); stretch();
-  T.ms = elapsed(); gpsOff(); awake(false); $('gps').textContent = '';
+  T.ms = elapsed(); gpsOff(); awake(false); gps('');
   go('pause'); persist();
 }
+// Aviso por voz: en la app lo da el servicio, también con el móvil bloqueado; en la web, la propia página
+let told = 0;
+function voice(m, ms) {
+  const k = kindOf(T), st = k === 'coche' || k === 'moto' ? 0 : TIPOS[k].wheels ? 5 : 1, n = st ? Math.floor(m / 1000 / st) * st : 0; if (n <= told) return; const first = told < 0; told = n;
+  if (NAT || !prefs.voz || first || !window.speechSynthesis || indoor(T)) return;
+  const p = Math.round(ms / m), u = new SpeechSynthesisUtterance(`${n} kilómetro${n > 1 ? 's' : ''}. ${TIPOS[k].wheels ? `Media, ${num(m / ms * 3600, 1)} kilómetros por hora` : `Ritmo, ${Math.floor(p / 60)} minutos ${p % 60}`}.`); u.lang = 'es-ES'; speechSynthesis.speak(u);
+}
+// Le cuenta al servicio de Android cómo va la actividad, para la pantalla bloqueada y la voz
+const tellNative = () => { if (NAT?.base && T && !T.sim && !indoor(T)) { const k = kindOf(T), w = !!TIPOS[k].wheels; NAT.base(Math.round(elapsed()), T.dist, TIPOS[k].name, w, !prefs.voz || k === 'coche' || k === 'moto' ? 0 : w ? 5 : 1, TIPOS[k].max); } };
 function reset() {
-  T = null; sim = null; speed = null; save(CUR, null); clearPos(); drawTrack(); $('gps').textContent = ''; follow = true; go('idle');
+  T = null; sim = null; speed = null; save(CUR, null); clearPos(); drawTrack(); gps(''); follow = true; go('idle');
 }
 function stop() {
   const inn = indoor(T);
-  if (indoor(T) ? T.ms < 10000 : T.dist < 10) { reset(); return note(inn ? 'Descartado: no llegaba a 10 segundos.' : 'Recorrido descartado: no había movimiento suficiente.'); }
+  if (indoor(T) ? T.ms < 10000 : T.dist < 10) { reset(); return note(inn ? 'Descartado: no llegaba a 10 segundos.' : 'Descartada: no había movimiento suficiente.'); }
   T.segs = T.segs.filter(s => s.length > 1);
   T.name = T.sim ? SD.name : TIPOS[kindOf(T)].name + ' del ' + new Date(T.start).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
   const m = { ...metaOf(T), mod: Date.now() }, t = T; if (me && !T.sim) m.owner = me.uid;
   all.push(m); sim = null; view(T);
   put(m, t).then(ok => {
     if (ok) { if (state === 'view') save(CUR, null); navigator.storage?.persist?.().catch(() => {}); later(); }
-    else note('El navegador no ha podido guardar el recorrido. Descarga el GPX ahora para no perderlo.', 0);
+    else note('El navegador no ha podido guardar la actividad. Descarga el GPX ahora para no perderla.', 0);
   });
 }
 // ---------- Resumen de un recorrido ----------
 let A = null, f = 1, play0 = 0, playing = false, pw = 0, job = 0;
-const ph = 92;
 const at = (arr, x) => { const i = Math.min(Math.floor(x), arr.length - 2); return arr[i] + (arr[i + 1] - arr[i]) * (x - i); };
-const LABELS = ['0–8', '8–16', '16–25', 'más de 25'];
+const LABELS = ['0–8', '8–16', '16–25', '25 o más'];
 $('key').innerHTML = '<span>Pendiente, %</span>' + LABELS.map((l, i) => `<span><i style="background:${COLORS[i]}"></i>${l}</span>`).join('');
 
 // Reparte el recorrido en como mucho 3000 puntos a distancias iguales y calcula la pendiente de cada uno.
@@ -1037,36 +1198,55 @@ function runs(a) {
 
 // ---------- Zonas de pulso ----------
 // Los mismos porcentajes del pulso máximo que usa Garmin de serie. Se guardan solo en este móvil: { max, z: [inicio de cada zona] }
-const ZONES = [['Calentamiento', '#a9b2bd', .5], ['Suave', '#56b0ff', .6], ['Aeróbica', '#52cf8e', .7], ['Umbral', '#ffae45', .8], ['Máxima', '#ff6b66', .9]];
+const ZONES = [['Calentamiento', '#a79dcb', .5], ['Suave', '#ffe3b3', .6], ['Aeróbica', '#ffb08a', .7], ['Umbral', '#f2668b', .8], ['Máxima', '#8f5bff', .9]];
 const goodZ = f => !!f && [f.max, ...f.z || []].length === 6 && [...f.z, f.max].every((v, i, a) => Number.isInteger(v) && v >= 30 && v <= 250 && (!i || v > a[i - 1]));
 let fc = load('trazada.fc'); if (!goodZ(fc)) fc = null;
 const zoneOf = v => { let k = -1; fc.z.forEach((z, i) => { if (v >= z) k = i; }); return k; }; // −1: por debajo de la zona 1
-const range = i => `${fc.z[i]}–${i < 4 ? fc.z[i + 1] - 1 : fc.max}`;
+const zspan = i => `${fc.z[i]}–${i < 4 ? fc.z[i + 1] - 1 : fc.max}`;
 const readZ = () => ({ max: Math.round(+$('zmax').value), z: [...document.querySelectorAll('#zf input')].map(e => Math.round(+e.value)) });
 function tos() { const f = readZ(); document.querySelectorAll('#zf span').forEach((e, i) => { const t = i < 4 ? f.z[i + 1] - 1 : f.max; e.textContent = t > 0 ? `a ${t}` : ''; }); }
 const spread = () => { const m = +$('zmax').value; if (m >= 100 && m <= 250) { document.querySelectorAll('#zf input').forEach((e, i) => e.value = Math.round(m * ZONES[i][2])); tos(); } };
-$('zf').innerHTML = ZONES.map(([n, c], i) => `<label style="--c:${c}"><i></i><b>${i + 1}. ${n}</b><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Zona ${i + 1}, ${n}: desde"><span></span></label>`).join('');
+$('zf').innerHTML = ZONES.map(([n, c], i) => `<label style="--c:${c}"><i></i><b>${n}</b><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Zona ${i + 1}, ${n}: desde"><span></span></label>`).join('');
 $('zf').oninput = tos; $('zmax').oninput = spread;
 // Con zonas ya guardadas, la edad no las cambia: pueden ser las de tu reloj
 $('zage').oninput = () => { const a = +$('zage').value; if (!fc && a >= 10 && a <= 100) { $('zmax').value = 220 - a; spread(); } };
 // Para las calorías: { kg, age, sex }, solo en este móvil
 let yo = load('trazada.yo') || {}, sexo = null;
 const sexes = v => { sexo = v; document.querySelectorAll('#sex button').forEach(b => b.setAttribute('aria-pressed', b.dataset.sex === v)); };
-$('sex').onclick = e => { const v = e.target.closest('button')?.dataset.sex; if (v) sexes(v === sexo ? null : v); };
-function setZones() {
-  $('zkg').value = yo.kg ? num(yo.kg, yo.kg % 1 ? 1 : 0) : ''; $('zage').value = yo.age || ''; sexes(yo.sex || null); $('zmsg').textContent = ''; $('zmax').value = fc?.max || ''; document.querySelectorAll('#zf input').forEach((e, i) => e.value = fc?.z[i] || ''); tos(); $('zdel').hidden = !fc && !yo.kg && !yo.age && !yo.sex; $('zones').hidden = false; $('zones').scrollTop = 0;
-}
-$('zback').onclick = () => { $('zones').hidden = true; };
-const newZ = (f, y) => { fc = f; yo = y; save('trazada.fc', f); save('trazada.yo', Object.values(y).some(Boolean) ? y : null); $('zones').hidden = true; stage(); if (state === 'view') burn(); burnAll(true); };
-$('zsave').onclick = () => {
-  const bad = t => { $('zmsg').textContent = t; $('zmsg').scrollIntoView({ block: 'nearest' }); }, val = id => $(id).value.trim().replace(',', '.');
-  const kg = val('zkg') === '' ? null : Math.round(+val('zkg') * 10) / 10, age = val('zage') === '' ? null : +val('zage'), f = readZ(), none = !f.max && f.z.every(v => !v);
-  if (kg !== null && !(kg >= 30 && kg <= 250)) return bad('Revisa el peso: escribe los kilos, por ejemplo 72,5.');
-  if (age !== null && !(Number.isInteger(age) && age >= 10 && age <= 100)) return bad('Revisa la edad.');
-  if (!none && !goodZ(f)) return bad('Revisa las zonas: cada una tiene que empezar más arriba que la anterior y la última, por debajo del máximo. O déjalas todas vacías.');
-  newZ(none ? null : f, { kg, age, sex: sexo });
+$('sex').onclick = e => { const v = e.target.closest('button')?.dataset.sex; if (v) { sexes(v === sexo ? null : v); saveMe(); } };
+const fillMe = () => {
+  $('zkg').value = yo.kg ? num(yo.kg, yo.kg % 1 ? 1 : 0) : ''; $('zage').value = yo.age || ''; sexes(yo.sex || null); $('zmsg').textContent = ''; $('zmax').value = fc?.max || ''; document.querySelectorAll('#zf input').forEach((e, i) => e.value = fc?.z[i] || ''); tos();
+  $('zdel').hidden = !fc && !yo.kg && !yo.age && !yo.sex; toggles();
 };
-$('zdel').onclick = () => newZ(null, {});
+// Abre Perfil. En el resumen, por donde están tus datos
+function setZones() {
+  fillMe(); items(); calm(); mapItems(); goals(); $('batt').hidden = !NAT; if (NAT) $('battst').textContent = NAT.unrestricted() ? 'La batería está sin restricciones. No hace falta que cambies nada.' : 'Algunos móviles cierran las apps para ahorrar. En los ajustes, entra en Batería y elige «Sin restricciones».';
+  const st = NAT?.pulseState?.() || 'no'; $('cclk').hidden = st === 'no'; $('clkst').textContent = st === 'ok' ? 'Conectado con Health Connect. Llega al sincronizar el reloj.' : 'Falta el permiso de Health Connect.'; $('clkgo').textContent = st === 'ok' ? 'Permisos' : 'Conectar';
+  tab('perfil'); if (state !== 'idle') $('cme').scrollIntoView();
+}
+$('clkgo').onclick = () => NAT.pulseState() === 'ok' || noAsk ? NAT.pulseSettings() : NAT.askPulse();
+// Lo que escribes se guarda solo, en cuanto es válido
+let meT = 0; const soon = () => { clearTimeout(meT); meT = setTimeout(saveMe, 700); };
+function saveMe() {
+  if ($('zones').hidden) return; clearTimeout(meT); const val = id => $(id).value.trim().replace(',', '.'), bad = [];
+  const kg = val('zkg') === '' ? null : Math.round(+val('zkg') * 10) / 10, age = val('zage') === '' ? null : +val('zage'), f = readZ(), none = !f.max && f.z.every(v => !v), y = { ...yo, sex: sexo }; let z = fc;
+  if (kg === null || kg >= 30 && kg <= 250) y.kg = kg; else bad.push('Revisa el peso: escribe los kilos, por ejemplo 72,5.');
+  if (age === null || Number.isInteger(age) && age >= 10 && age <= 100) y.age = age; else bad.push('Revisa la edad.');
+  if (none) z = null; else if (goodZ(f)) z = f; else bad.push('Revisa las zonas: cada una empieza más arriba que la anterior y la última, por debajo del máximo.');
+  $('zmsg').textContent = bad.join(' '); $('zdel').hidden = !z && !y.kg && !y.age && !y.sex;
+  if (JSON.stringify([z, y.kg, y.age, y.sex]) !== JSON.stringify([fc, yo.kg ?? null, yo.age ?? null, yo.sex ?? null])) keepMe(z, y);
+}
+function keepMe(f, y) {
+  fc = f; yo = y; save('trazada.fc', f); save('trazada.yo', Object.values(y).some(Boolean) ? y : null); stage(); if (state === 'view') { burn(); zonCard(); if (!A) room(); else { profile(); show(); } } burnAll(true);
+}
+$('cme').addEventListener('input', soon); $('czon').addEventListener('input', soon);
+let sureMe = 0; $('zdel').onclick = () => { if (Date.now() - sureMe > 4000) { sureMe = Date.now(); $('zdel').textContent = '¿Seguro? Borrar'; setTimeout(() => $('zdel').textContent = 'Borrar mis datos y zonas', 4000); return; } sureMe = 0; $('zdel').textContent = 'Borrar mis datos y zonas'; keepMe(null, {}); fillMe(); };
+// Ajustes de la grabación
+const prefs = { voz: load('trazada.voz') !== false, pan: load('trazada.pantalla') !== false };
+const toggles = () => { for (const [id, v] of [['tvoz', prefs.voz], ['tpan', prefs.pan], ['tgir', !northUp]]) $(id).setAttribute('aria-checked', v); };
+$('tvoz').onclick = () => { prefs.voz = !prefs.voz; save('trazada.voz', prefs.voz ? null : false); toggles(); };
+$('tpan').onclick = () => { prefs.pan = !prefs.pan; save('trazada.pantalla', prefs.pan ? null : false); toggles(); };
+$('tgir').onclick = () => { northUp = !northUp; save('trazada.rumbo', northUp ? 'norte' : null); toggles(); };
 
 // ---------- Sesión de bici estática ----------
 // La pantalla que en las rutas ocupa el mapa: antes, eliges la sesión; durante, te guía; después, el pulso
@@ -1083,16 +1263,16 @@ function phases(p) {
   if (p.cool) a.push(['Vuelta a la calma', p.cool * 60, 0]); return a;
 }
 const lasts = f => f.reduce((s, x) => s + x[1], 0), pm = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
-const zcol = z => z == null ? '#7fe0ff' : ZONES[z][1];
+const zcol = z => z == null ? '#ff8e72' : ZONES[z][1];
 const barOf = f => `<div id="bar" aria-hidden="true">${f.map(x => `<i style="--c:${zcol(x[2])};flex:${x[1]} 1 0"></i>`).join('')}</div>`;
-const table = (want, t) => { const all = t && t.reduce((a, b) => a + b, 0) || 1; return `<div class="zt">${ZONES.map(([n, c], i) => `<div style="--c:${c}"${want === i ? ' class="want"' : ''}><i></i><span>${i + 1}. ${n}</span><span>${range(i)} ppm</span>${t ? `<b>${clock(t[i + 1] * 1000)}</b><u style="width:${(t[i + 1] / all * 100).toFixed(1)}%"></u>` : ''}</div>`).reverse().join('')}</div>`; };
+const table = want => `<div class="zt">${ZONES.map(([n, c], i) => `<div style="--c:${c}"${want === i ? ' class="want"' : ''}><i></i><span>${n}</span><span>${zspan(i)} ppm</span></div>`).reverse().join('')}</div>`;
 const zbtn = () => `<button data-act="zones">${fc ? 'Cambiar mis zonas de pulso' : 'Configurar mis zonas de pulso'}</button>`;
 let lastSec = null;
 function stage() {
-  const inn = T ? indoor(T) : state === 'idle' && !!TIPOS[tipo].indoor, el = $('room'); el.hidden = !inn; if (!inn || state === 'view') return inn && room();
+  const idle = state === 'idle', inn = T ? indoor(T) : idle && !!TIPOS[tipo].indoor, el = $(idle ? 'hses' : 'room'); $('room').hidden = !inn || idle; $('hses').hidden = !inn || !idle; $('hst').hidden = inn; if (idle) gps($('gps').textContent); if (!inn || state === 'view') return inn && room();
   if (state === 'idle') {
     const f = phases(ses), k = { libre: [], tiempo: ['goal'], series: ['warm', 'cool', 'reps', 'hard', 'easy'] }[ses.kind], old = visible().find(indoor);
-    el.innerHTML = `<div class="row" role="group" aria-label="Tipo de sesión">${Object.entries(PLANS).map(([v, n]) => `<button data-plan="${v}" aria-pressed="${v === ses.kind}">${n}</button>`).join('')}</div>`
+    el.innerHTML = `<div class="seg" role="group" aria-label="Tipo de sesión">${Object.entries(PLANS).map(([v, n]) => `<button data-plan="${v}" aria-pressed="${v === ses.kind}">${n}</button>`).join('')}</div>`
       + (k.length ? `<div id="steps">${k.map(n => { const [l, , , , u] = STEPS[n], v = n === 'reps' ? ses[n] : u === 60 ? `${ses[n]} min` : mm(ses[n]); return `<div><span>${l}</span><button data-step="${n}" data-d="-1" aria-label="Menos ${l.toLowerCase()}">${pm('M5 12h14')}</button><b>${v}</b><button data-step="${n}" data-d="1" aria-label="Más ${l.toLowerCase()}">${pm('M12 5v14M5 12h14')}</button></div>`; }).join('')}</div>` : '<p>Pedalea sin plan. Verás el tiempo y tus zonas de pulso como referencia.</p>')
       + (ses.kind === 'series' ? `${barOf(f)}<p>En total, ${mm(lasts(f))}. Pita en cada cambio.</p>` : '')
       + (old ? `<p>Última sesión: ${clock(old.ms)}${old.dist ? `, ${num(old.dist / 1000, 1)} km a ${kmh(old.ms, old.dist)} km/h` : ''}.</p>` : '') + zbtn();
@@ -1123,50 +1303,75 @@ function beep(hz, t) {
   if (audio?.state !== 'running') return; const o = audio.createOscillator(), g = audio.createGain(), a = audio.currentTime;
   o.frequency.value = hz; g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(.5, a + .02); g.gain.exponentialRampToValueAtTime(.0001, a + t); o.connect(g).connect(audio.destination); o.start(a); o.stop(a + t + .05);
 }
-$('room').onclick = e => {
+$('room').onclick = $('hses').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.act === 'zones') return setZones();
   if (d.plan) ses.kind = d.plan;
   if (d.step) { const [, lo, hi, st] = STEPS[d.step], v = ses[d.step], by = st === 10 && (v > 120 || v === 120 && d.d > 0) ? 30 : st; ses[d.step] = Math.max(lo, Math.min(hi, v + by * d.d)); }
-  save('trazada.plan', ses); stage(); $('room').querySelector(d.plan ? `[data-plan=${d.plan}]` : `[data-step=${d.step}][data-d="${d.d}"]`)?.focus({ preventScroll: true });
+  save('trazada.plan', ses); stage(); $('hses').querySelector(d.plan ? `[data-plan=${d.plan}]` : `[data-step=${d.step}][data-d="${d.d}"]`)?.focus({ preventScroll: true });
 };
 // Segundos en cada zona: [por debajo, 1, 2, 3, 4, 5]
 function inZones(hr) { const t = [0, 0, 0, 0, 0, 0]; for (let i = 1; i < hr.length; i++) { const d = hr[i][0] - hr[i - 1][0]; if (d <= HR_GAP) t[zoneOf((hr[i][1] + hr[i - 1][1]) / 2) + 1] += d; } return t; }
 
 // Resumen de una sesión en interior: sin mapa ni perfil, con el pulso en grande
 function viewIn(t) {
-  T = t; f = 1; playing = tour = false; A = null; job++; R3?.dispose(); R3 = null;
-  clearPos(); drawTrack(); $('name').value = t.name; $('list').hidden = true; $('itime').textContent = clock(t.ms);
+  T = t; hrAvg = null; f = 1; playing = tour = false; A = null; job++; R3?.dispose(); R3 = null;
+  clearPos(); drawTrack(); $('name').value = t.name; $('list').hidden = true;
   $('idist').value = t.dist ? num(t.dist / 1000, 2).replace(/,?0+$/, '').replace('.', '') : ''; pace(); go('view'); heart(); findPulse();
 }
-const pace = () => { const v = T.dist / T.ms * 3600; $('idl').textContent = !T.dist ? 'Lo que marca la bici' : v > 100 ? 'Revísala: sale demasiado rápido' : `Media, ${num(v, 1)} km/h`; };
+const pace = () => { const v = T.dist / T.ms * 3600; $('idl').textContent = !T.dist ? 'Escríbela y verás tu media' : v > 100 ? 'Revísala: sale demasiado rápido' : `Media, ${num(v, 1)} km/h`; totals(); };
 $('idist').oninput = () => {
   const v = $('idist').value.trim().replace(',', '.'), k = v === '' ? 0 : Number(v), ok = Number.isFinite(k) && k >= 0 && k < 1000; $('idist').setAttribute('aria-invalid', !ok);
   if (!ok) return void ($('idl').textContent = 'Escribe solo el número'); T.dist = Math.round(k * 1000); pace(); keep(T, true);
 };
 // Pulso a lo largo de la sesión
 function room() {
-  const hr = T.hr || [], el = $('room'); if (hr.length < 2) { el.innerHTML = `${icon('estatica', 96)}<p class="mid">${$('pulse').hidden ? 'Sesión en interior, sin mapa.' : 'Aquí verás tu pulso cuando lo añadas.'}</p>${$('pulse').hidden ? '' : zbtn()}`; return; }
+  const hr = T.hr || [], el = $('room'); if (hr.length < 2) { el.innerHTML = `<div style="padding-top:34px">${icon('estatica', 96)}</div><p class="mid">${$('pulse').hidden ? 'Sesión en interior, sin mapa.' : 'Aquí verás tu pulso cuando lo añadas.'}</p>`; return; }
   // Eje vertical en pulsaciones redondas; el horizontal, con la hora del reloj y la sesión entera
-  const W = 340, H = 236, [t0, t1] = span(), end = Math.max((t1 - T.start) / 1000, 1), top = Math.max(...hr.map(h => h[1])), low = Math.min(...hr.map(h => h[1])), step = top - low > 90 ? 40 : 20;
-  const lo = Math.floor(low / step) * step, hi = Math.max(Math.ceil(top / step) * step, lo + 2 * step), x = t => 34 + t / end * (W - 42), y = v => H - 40 - (v - lo) / (hi - lo) * (H - 66);
+  const W = 390, H = 212, [t0, t1] = span(), end = Math.max((t1 - T.start) / 1000, 1), top = Math.max(...hr.map(h => h[1])), low = Math.min(...hr.map(h => h[1])), step = top - low > 90 ? 40 : 20;
+  const lo = Math.floor(low / step) * step, hi = Math.max(Math.ceil(top / step) * step, lo + 2 * step), x = t => t / end * W, y = v => H - 30 - (v - lo) / (hi - lo) * (H - 56);
   const hour = t => new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
   let d = ''; hr.forEach((h, i) => d += `${i && h[0] - hr[i - 1][0] <= HR_GAP ? 'L' : 'M'}${x(h[0]).toFixed(1)} ${y(h[1]).toFixed(1)}`);
-  let g = ''; for (let v = lo; v <= hi; v += step) g += `<line x1="34" x2="${W - 8}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff2e"/><text x="28" y="${y(v) + 4}" text-anchor="end">${v}</text>`;
+  let g = ''; for (let v = lo; v <= hi; v += step) g += `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff24"/><text x="20" y="${y(v) - 5}" fill="#d3ccec">${v}</text>`;
   // Huecos largos sin lecturas
   const edges = [0, ...hr.map(h => h[0]), end]; edges.forEach((b, i) => { const a = edges[i - 1]; if (i && b - a > HR_GAP) { const w = x(b) - x(a); g += `<rect x="${x(a)}" y="${y(hi)}" width="${w}" height="${y(lo) - y(hi)}" fill="#ffffff12"/>${w > 70 ? `<text x="${x(a) + w / 2}" y="${(y(lo) + y(hi)) / 2 + 4}" text-anchor="middle" fill="#d5d7db">Sin lecturas</text>` : ''}`; } });
-  const ends = [[0, t0, 'start'], [end / 2, (t0 + t1) / 2, 'middle'], [end, t1, 'end']].filter((e, i) => i !== 1 || end >= 240).map(([k, t, a]) => `<text x="${x(k)}" y="${H - 22}" text-anchor="${a}">${hour(t)}</text>`).join('');
+  const ends = [[0, t0, 'start'], [end / 2, (t0 + t1) / 2, 'middle'], [end, t1, 'end']].filter((e, i) => i !== 1 || end >= 240).map(([k, t, a]) => `<text x="${Math.max(20, Math.min(W - 20, x(k)))}" y="${H - 8}" text-anchor="${a}" fill="#d3ccec">${hour(t)}</text>`).join('');
   // Con zonas, la línea cambia de color al pasar de una a otra
-  const Y = v => Math.max(0, Math.min(1, (y(lo) - y(v)) / (y(lo) - y(hi)))).toFixed(4), stops = fc ? ['#d5d7db', ...ZONES.map(z => z[1])].map((c, i) => `<stop offset="${i ? Y(fc.z[i - 1]) : 0}" stop-color="${c}"/><stop offset="${i < 5 ? Y(fc.z[i]) : 1}" stop-color="${c}"/>`).join('') : '';
-  const t = fc && inZones(hr);
-  el.innerHTML = `<svg id="rch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pulso de ${hour(t0)} a ${hour(t1)}, entre ${low} y ${top} pulsaciones por minuto" font-size="12" fill="#fff"><text x="34" y="12">Pulsaciones por minuto</text>${stops ? `<defs><linearGradient id="zg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(lo)}" y2="${y(hi)}">${stops}</linearGradient></defs>` : ''}${g}<path d="${d}" fill="none" stroke="${stops ? 'url(#zg)' : '#7fe0ff'}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${ends}<text x="${(26 + W) / 2}" y="${H - 5}" text-anchor="middle" fill="#d5d7db">Hora</text></svg>${fc ? table(null, t) + (t[0] > 30 ? `<p>Por debajo de la zona 1: ${clock(t[0] * 1000)}</p>` : '') : zbtn()}`;
+  const Y = v => Math.max(0, Math.min(1, (y(lo) - y(v)) / (y(lo) - y(hi)))).toFixed(4), stops = fc ? ['#a79dcb', ...ZONES.map(z => z[1])].map((c, i) => `<stop offset="${i ? Y(fc.z[i - 1]) : 0}" stop-color="${c}"/><stop offset="${i < 5 ? Y(fc.z[i]) : 1}" stop-color="${c}"/>`).join('') : '';
+  const area = d.replace(/M([\d.]+) /g, (m, a, i) => `${i ? `V${y(lo)}Z` : ''}M${a} ${y(lo)}L${a} `) + `V${y(lo)}Z`;
+  el.innerHTML = `<svg id="rch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pulso de ${hour(t0)} a ${hour(t1)}, entre ${low} y ${top} pulsaciones por minuto" font-size="13" fill="#fff">${stops ? `<defs><linearGradient id="zg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(lo)}" y2="${y(hi)}">${stops}</linearGradient></defs>` : ''}<path d="${area}" fill="${stops ? 'url(#zg)' : '#f2668b'}" fill-opacity=".34"/>${g}<path d="${d}" fill="none" stroke="${stops ? 'url(#zg)' : '#f2668b'}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${ends}</svg>`;
 }
 function view(t) {
   if (indoor(t)) return viewIn(t);
-  T = t; f = 1; playing = tour = false; A = analyse(t); if (t.sim) useSim(t.sim);
+  T = t; hrAvg = null; f = 1; playing = tour = false; A = analyse(t); if (t.sim) useSim(t.sim);
   clearPos(); drawTrack(); $('name').value = t.name; $('list').hidden = true; $('center').hidden = true;
   heart(); go('view'); paint(); requestAnimationFrame(fit); relief(); findPulse();
 }
+// ---------- Datos del resumen ----------
+const when = t => { const s = full(t, { weekday: 'long', day: 'numeric', month: 'long', ...new Date(t).getFullYear() !== new Date().getFullYear() && { year: 'numeric' } }); return `${s[0].toUpperCase()}${s.slice(1)}, ${new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`; };
+let hrAvg = null; // pulso medio de la actividad abierta
+function totals() {
+  const w = TIPOS[kindOf(T)].wheels; $('hdate').textContent = when(T.start) + (T.sim ? ' (ejemplo)' : '');
+  $('tkm').textContent = num(T.dist / 1000, 2); $('ttime').textContent = clock(T.ms); $('tup').textContent = A?.ok ? num(T.up, 0) : '–';
+  $('tpacel').textContent = w ? 'km/h de media' : 'min/km'; $('tpace').textContent = w ? kmh(T.ms, T.dist) : paceOf(T.ms, T.dist); $('thr').textContent = hrAvg || '–';
+}
+// Tiempo y subida de cada kilómetro; en rutas largas, cada 5 o cada 10
+function kmTable() {
+  const el = $('kms'), L = A.len / 1000, w = TIPOS[kindOf(T)].wheels, st = L <= (w ? 15 : 30) ? 1 : L <= 80 ? 5 : 10, R = [], n = A.D.length; if (n < 2 || L < .2) return void (el.innerHTML = '');
+  let i = 0; const val = (arr, d) => { while (i < n - 2 && A.D[i + 1] < d) i++; const k = (d - A.D[i]) / (A.D[i + 1] - A.D[i] || 1); return arr[i] + (arr[i + 1] - arr[i]) * Math.max(0, Math.min(1, k)); };
+  let s0 = 0, u0 = 0; for (let k = 0; k * st < L; k++) { const a = k * st, b = Math.min(L, a + st); if (b - a < .1) break; const s = val(A.S, b * 1000), u = val(A.U, b * 1000), s1 = b === L ? A.S[n - 1] : s, u1 = b === L ? A.U[n - 1] : u; R.push({ l: b - a < st - .01 ? num(b - a, 1) : num(b, 0), p: (s1 - s0) / (b - a), u: u1 - u0, g: (u1 - u0) / (b - a) / 10 }); s0 = s1; u0 = u1; }
+  const sp = r => w ? 36e5 / r.p : r.p, top = Math.max(...R.map(sp)), m = p => { const s = Math.round(p / 1000); return s > 5999 ? '–' : `${Math.floor(s / 60)}:${two(s % 60)}`; };
+  el.innerHTML = `<h2>${st === 1 ? 'Kilómetro a kilómetro' : `Cada ${st} kilómetros`}</h2><div><span>km</span><span></span><span>subida</span><span>${w ? 'km/h' : 'min/km'}</span></div>` + R.map(r => `<div><b>${r.l}</b><i><u style="width:${Math.max(7, sp(r) / top * 100).toFixed(1)}%;background:linear-gradient(90deg,#ffe3b3,${ramp(A.ok ? r.g * 1.6 : 0)})"></u></i><span>${A.ok ? `+${num(r.u, 0)} m` : '–'}</span><b>${w ? num(36e5 / r.p, 1) : m(r.p)}</b></div>`).join('');
+}
+// Reparto del tiempo por zonas de pulso
+function zonCard() {
+  const el = $('zon'), hr = T.hr; el.hidden = !(hr?.length > 1); if (el.hidden) return;
+  if (!fc) { el.innerHTML = '<h2>Tiempo en cada zona</h2><p class="hint" style="margin:8px 0 14px">Con tus zonas de pulso verás cuánto tiempo pasas en cada intensidad.</p><button data-act="zones" style="width:100%">Configurar mis zonas de pulso</button>'; return; }
+  const t = inZones(hr), sum = t.reduce((a, b) => a + b, 0) || 1, rows = [...ZONES.map(([n, c], i) => [n, c, t[i + 1]]).reverse(), ...t[0] > 30 ? [['Por debajo', '#5b5088', t[0]]] : []];
+  let a = 0, d = ''; rows.slice().reverse().forEach(([, c, s]) => { const g = s / sum * 360; if (g < .5) return; const p = x => [90 + 74 * Math.sin(rad(x)), 90 - 74 * Math.cos(rad(x))].map(v => v.toFixed(1)).join(' '), e = Math.min(1, g / 4); d += g > 359 ? `<circle cx="90" cy="90" r="74" fill="none" stroke="${c}" stroke-width="26"/>` : `<path d="M${p(a + e)}A74 74 0 ${+(g > 180)} 1 ${p(a + g - e)}" fill="none" stroke="${c}" stroke-width="26"/>`; a += g; });
+  el.innerHTML = `<h2>Tiempo en cada zona</h2><div><svg viewBox="0 0 180 180" role="img" aria-label="Reparto del tiempo por zonas de pulso">${d}<text x="90" y="96" text-anchor="middle" fill="#fff" font-size="36" font-weight="800">${Math.max(...hr.map(h => h[1]))}</text><text x="90" y="116" text-anchor="middle" fill="#d3ccec" font-size="15">máximo</text></svg><div>${rows.map(([n, c, s]) => `<p><i style="background:${c}"></i><span>${n}</span><b>${clock(s * 1000)}</b></p>`).join('')}</div></div>`;
+}
+$('zon').onclick = e => { if (e.target.closest('[data-act]')) setZones(); };
 // ---------- Pulso del reloj ----------
 // Llega de Health Connect, solo en la app. T.hr: [segundos desde el inicio, pulsaciones]. Se queda en el móvil: no se sube a la nube
 const HR_GAP = 150; // sin lecturas más de esto (segundos), no se inventa el pulso
@@ -1179,8 +1384,8 @@ function covered(t = T) {
 }
 const whole = (t = T) => { const c = covered(t), miss = (1 - c) * t.ms; return !!t.hr?.length && (c > .9 || miss < 60000); }; // completo, o falta menos de un minuto
 function heart() {
-  const hr = T.hr, el = $('pulse'), can = NAT?.pulseState && !T.sim ? NAT.pulseState() : 'no'; if (A) A.H = null; $('bpm').textContent = $('bavg').textContent = '';
-  el.hidden = !hr?.length && can === 'no'; el.toggleAttribute('data-off', !hr?.length); $('badd').hidden = !!hr?.length && (can !== 'ok' || whole()); $('bpm').hidden = !hr?.length || !A;
+  const hr = T.hr, el = $('pulse'), can = NAT?.pulseState && !T.sim ? NAT.pulseState() : 'no'; if (A) A.H = null; $('bpm').textContent = $('bavg').textContent = ''; hrAvg = null;
+  el.hidden = !hr?.length && can === 'no'; el.toggleAttribute('data-off', !hr?.length); $('badd').hidden = !!hr?.length && (can !== 'ok' || whole()); $('bpmb').hidden = !hr?.length || !A;
   if (hr?.length) {
     let j = 0; // dos punteros: los puntos y las lecturas van en orden
     if (A) A.H = A.P.map(p => {
@@ -1191,12 +1396,12 @@ function heart() {
     // Media ponderada por el tiempo, sin contar las pausas
     const on = hr.filter(h => inside().some(([a, b]) => h[0] >= a && h[0] <= b)), use = on.length ? on : hr;
     let w = 0, sum = 0; for (let i = 1; i < use.length; i++) { const d = use[i][0] - use[i - 1][0]; if (d <= HR_GAP) { w += d; sum += d * (use[i][1] + use[i - 1][1]) / 2; } }
-    $('bavg').textContent = `Medio ${Math.round(w ? sum / w : use[0][1])} · Máximo ${Math.max(...use.map(h => h[1]))}`;
+    hrAvg = Math.round(w ? sum / w : use[0][1]); $('bavg').textContent = `Pulso medio ${hrAvg}, máximo ${Math.max(...use.map(h => h[1]))}`;
     if (!whole()) { const n = document.createElement('small'); n.textContent = `Hay pulso de ${Math.max(1, Math.round(covered() * T.ms / 60000))} de los ${Math.round(T.ms / 60000)} minutos`; $('bavg').append(n); $('badd').textContent = 'Actualizar'; }
     if (A) A.hlo = Math.min(...use.map(h => h[1])), A.hhi = Math.max(...use.map(h => h[1]), A.hlo + 20);
   } else if (can !== 'no') { $('bavg').textContent = can === 'ok' ? 'Sin datos de pulso' : 'Pulso del reloj'; $('badd').textContent = can === 'ok' ? 'Buscar' : 'Añadir'; }
   if (!A) room();
-  burn();
+  burn(); totals(); zonCard(); if (state === 'view' && A && pw) { profile(); show(); }
 }
 // ---------- Calorías ----------
 // Estimación total: incluye lo que gastarías en reposo, como el total de una actividad en Garmin. Todo en kcal por hora
@@ -1244,7 +1449,7 @@ const setKcal = (m, e) => { const n = e ? Math.round(e.n) : undefined; if (m.kca
 // Las del recorrido abierto
 function burn() {
   if (!T) return; const k = kindOf(T), e = energy(T), m = all.find(x => x.id === T.id); $('burn').hidden = k === 'coche' || k === 'moto'; if (m && !m.borrado) setKcal(m, e);
-  $('kc').textContent = e ? `Unas ${kcal(e.n)} kcal` : 'Calorías'; $('kb').textContent = e ? 'Mis datos' : 'Añadir peso'; $('kb').setAttribute('aria-label', e ? 'Cambiar mis datos' : 'Añadir mi peso para calcular las calorías');
+  $('tkc').textContent = e ? kcal(e.n) : '–'; $('kc').textContent = e ? `Unas ${kcal(e.n)} kcal` : 'Calorías'; $('kb').textContent = e ? 'Mis datos' : 'Añadir peso'; $('kb').setAttribute('aria-label', e ? 'Cambiar mis datos' : 'Añadir mi peso para calcular las calorías');
   $('kh').textContent = !e ? 'Se calculan con tu peso' : e.how + (e.other ? `. Con ${e.other[1]}, ${kcal(e.other[0])}` : '');
 }
 $('kb').onclick = setZones;
@@ -1258,13 +1463,8 @@ async function burnAll(redo) {
   }
   if (some && !$('list').hidden) items();
 }
-function hrPath() {
-  if (!A.H) return ''; let d = '', pen = false;
-  A.H.forEach((h, i) => { if (h == null || i && A.P[i].g !== A.P[i - 1].g) pen = false; if (h == null) return; d += `${pen ? 'L' : 'M'}${X(i).toFixed(1)} ${(80 - (h - A.hlo) / (A.hhi - A.hlo) * 52).toFixed(1)}`; pen = true; });
-  return d;
-}
 const span = () => [T.segs[0][0][3], T.segs[T.segs.length - 1].slice(-1)[0][3]];
-// Pide el pulso de las horas de este recorrido. asked: lo has pedido tú con el botón
+// Pide el pulso de las horas de esta actividad. asked: lo has pedido tú con el botón
 let pulseAsked = false;
 function findPulse(asked) {
   if (T.sim || !NAT?.pulseState || NAT.pulseState() !== 'ok') return;
@@ -1281,37 +1481,54 @@ window.pulseData = (id, rows) => {
   if (rows?.length > had) { T.hr = rows.map(x => [Math.round((x[0] - T.start) / 1000), x[1]]); keep(T, false); }
   heart(); profile(); show();
   if (pulseAsked && had && T.hr.length === had) note('No hay lecturas nuevas. Sincroniza el reloj con Garmin Connect, espera un par de minutos y prueba otra vez.', 10);
-  if (pulseAsked && !T.hr?.length) note(rows ? 'No hay pulso guardado en las horas de este recorrido. Sincroniza el reloj con Garmin Connect y prueba otra vez.' : 'Health Connect no ha respondido. Prueba otra vez.', 10);
+  if (pulseAsked && !T.hr?.length) note(rows ? 'No hay pulso guardado en las horas de esta actividad. Sincroniza el reloj con Garmin Connect y prueba otra vez.' : 'Health Connect no ha respondido. Prueba otra vez.', 10);
 };
 let noAsk = false; // si ya has dicho que no, Android no vuelve a preguntar: se abren los ajustes
 $('badd').onclick = () => { if (NAT.pulseState() === 'ok') findPulse(true); else if (noAsk) { noAsk = false; NAT.pulseSettings(); } else NAT.askPulse(); };
 // Vuelve a dibujar todo lo que depende de las altitudes
 function paint() {
   drawTrack();
-  profile(); show();
+  totals(); kmTable(); profile(); show();
 }
-const X = i => 7 + A.D[i] / A.len * (pw - 14), Yp = e => 84 - (e - A.lo) / A.span * 60;
+const X = i => 7 + A.D[i] / A.len * (pw - 14); let yT = 30, yB = 170, hT = 0, hB = 0; // franja de la altitud y del pulso en la gráfica
+const Yp = e => yB - (e - A.lo) / A.span * (yB - yT), Yh = h => hB - (h - A.hlo) / (A.hhi - A.hlo) * (hB - hT);
+const stepOf = (v, n) => [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].find(k => v / k <= n) || 2000;
 function profile() {
   pw = $('prof').clientWidth; if (!pw || !A) return;
-  $('prof').setAttribute('viewBox', `0 0 ${pw} ${ph}`);
-  const bars = runs(A).map(([a, b]) => `<polygon points="${X(a).toFixed(1)},${ph} ${A.E.slice(a, b + 1).map((e, i) => `${X(a + i).toFixed(1)},${Yp(e).toFixed(1)}`).join(' ')} ${(X(b) + .3).toFixed(1)},${ph}" fill="${COLORS[A.C[a]]}"/>`).join('');
-  $('prof').innerHTML = `<defs><clipPath id="cp"><rect id="cr" width="0" height="${ph}"/></clipPath></defs><g opacity=".22">${bars}</g><g clip-path="url(#cp)">${bars}</g><path id="hl" d="${hrPath()}" fill="none" stroke="#17181a" stroke-opacity=".55" stroke-width="4.5" stroke-linejoin="round"/><path d="${hrPath()}" fill="none" stroke="#7fe0ff" stroke-width="2" stroke-linejoin="round"/><line id="pl" y1="16" y2="${ph}" stroke="#fff" stroke-width="2"/><circle id="pc" r="6" fill="#fff" stroke="#17181a" stroke-width="2"/><text id="pt" y="11" font-size="13" font-weight="700" fill="#fff" text-anchor="middle"></text>`;
+  const B = document.body.classList.contains('big'), hr = !B && !!A.H, n = A.P.length, sub = '#d3ccec', H = B ? 92 : hr ? 318 : 214; yT = B ? 24 : 34; yB = B ? 78 : 168; hT = 226; hB = 284;
+  $('prof').setAttribute('viewBox', `0 0 ${pw} ${H}`); $('prof').style.height = H + 'px';
+  const st = Array.from({ length: 81 }, (_, i) => { const x = i / 80 * A.len; let j = 0, k = n - 1; while (k - j > 1) { const m = j + k >> 1; A.D[m] <= x ? j = m : k = m; } return `<stop offset="${(i / 80).toFixed(4)}" stop-color="${ramp(A.ok ? Math.abs(A.G[j]) : 0)}"/>`; }).join('');
+  const base = B ? 92 : 184, line = A.E.map((e, i) => `${X(i).toFixed(1)} ${Yp(e).toFixed(1)}`).join('L'), area = `M7 ${base}L${line}L${pw - 7} ${base}Z`;
+  let g = '', q = '';
+  if (!B) {
+    const a = stepOf(A.span, 3), lab = (y, t) => `<path d="M0 ${y.toFixed(1)}H${pw}" stroke="#fff" stroke-opacity=".14"/><text x="0" y="${(y - 5).toFixed(1)}" stroke="#14102a" stroke-width="4" paint-order="stroke">${t}</text>`;
+    if (A.ok) for (let v = Math.ceil((A.lo + A.span * .12) / a) * a; v <= A.lo + A.span; v += a) g += lab(Yp(v), num(v, 0) + ' m');
+    if (hr) for (let k = stepOf(A.hhi - A.hlo, 3), v = Math.ceil((A.hlo + 4) / k) * k; v <= A.hhi; v += k) g += lab(Yh(v), v);
+    const km = stepOf(A.len / 1000, 8); for (let k = km; k * 1000 < A.len * .985; k += km) q += `<text x="${(7 + k * 1000 / A.len * (pw - 14)).toFixed(1)}" y="${H - 6}" text-anchor="middle">${num(k, 0)}</text>`;
+  }
+  let d = '', ar = '', x0 = 0, x1 = 0; // el pulso, con sus huecos
+  if (hr) { A.H.forEach((h, i) => { const stop = h == null || i && A.P[i].g !== A.P[i - 1].g; if (stop && x1) { ar += `V${hB + 14}H${x0}Z`; x1 = 0; } if (h == null) return; const x = X(i).toFixed(1), y = Yh(h).toFixed(1); if (!x1) { x0 = x; d += `M${x} ${y}`; ar += `M${x} ${hB + 14}V${y}`; } else { d += `L${x} ${y}`; ar += `L${x} ${y}`; } x1 = x; }); if (x1) ar += `V${hB + 14}H${x0}Z`; }
+  const zg = hr && fc ? `<linearGradient id="hrg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${Yh(fc.z[0])}" y2="${Yh(fc.max)}">${ZONES.map((z, i) => `<stop offset="${(((i < 4 ? (fc.z[i] + fc.z[i + 1]) / 2 : fc.z[4]) - fc.z[0]) / (fc.max - fc.z[0])).toFixed(3)}" stop-color="${z[1]}"/>`).join('')}</linearGradient>` : '', hc = zg ? 'url(#hrg)' : '#f2668b';
+  $('prof').innerHTML = `<defs><linearGradient id="slg">${st}</linearGradient><linearGradient id="fdg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="${B ? 1 : .95}"/><stop offset="1" stop-color="#fff" stop-opacity="${B ? 1 : .35}"/></linearGradient><mask id="fdm"><rect width="${pw}" height="${base}" fill="url(#fdg)"/></mask>${zg}<clipPath id="cp"><rect id="cr" width="0" height="${H}"/></clipPath></defs><g mask="url(#fdm)"><path d="${area}" fill="url(#slg)" opacity=".28"/><path d="${area}" fill="url(#slg)" clip-path="url(#cp)"/></g>${B ? '' : `<path d="M${line}" fill="none" stroke="url(#slg)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`}${hr ? `<path d="${ar}" fill="${hc}" fill-opacity=".36"/><path d="${d}" fill="none" stroke="${hc}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>` : ''}<g font-size="13" fill="${sub}">${g}${q}</g><line id="pl" y1="${B ? 0 : 8}" y2="${hr ? hB + 14 : base}" stroke="#fff" stroke-width="2"/><circle id="pc" r="8" fill="#fff" stroke="#14102a" stroke-width="3"/><circle id="ph" r="8" fill="#fff" stroke="#14102a" stroke-width="3" visibility="hidden"/>`;
+  $('ptitle').textContent = A.ok ? shape() : 'Sin altitud'; $('key').hidden = !A.ok;
+}
+// Una frase con lo que cuenta el perfil
+function shape() {
+  const n = A.U.length - 1, up = A.U[n], part = (a, b) => { let i = 0, j = 0; while (i < n && A.D[i] < a * A.len) i++; while (j < n && A.D[j] < b * A.len) j++; return (A.U[j] - A.U[i]) / up; };
+  return up < 60 ? 'Una ruta casi llana' : part(.75, 1) > .55 ? 'Casi toda la subida, al final' : part(0, .25) > .55 ? 'Casi toda la subida, al principio' : 'Altitud' + (A.H ? ' y pulso' : '');
 }
 // Muestra los datos del punto f (0 = salida, 1 = final)
 function show() {
   if (!A || A.P.length < 2) return;
-  const n = A.P.length, x = f * (n - 1), d = at(A.D, x), e = at(A.E, x), end = f === 1, ms = end ? T.ms : at(A.S, x), m = end ? T.dist : d;
-  $('valt').textContent = A.ok ? num(e, 0) : '–'; $('vkm').textContent = num(m / 1000, 2);
-  $('vup').textContent = A.ok ? num(at(A.U, x), 0) + ' m' : '–'; $('vslope').textContent = A.ok ? `${String(Math.round(at(A.G, x))).replace('-', '−')} %` : '–';
-  $('vtime').textContent = clock(ms); const w = TIPOS[kindOf(T)].wheels; $('vpacel').textContent = w ? 'km/h media' : 'min/km'; $('vpace').textContent = w ? kmh(ms, m) : paceOf(ms, m);
+  const n = A.P.length, x = f * (n - 1), d = at(A.D, x), e = at(A.E, x), m = f === 1 ? T.dist : d;
+  $('valt').textContent = A.ok ? num(e, 0) : '–'; $('vkm').textContent = num(m / 1000, 2); $('vslope').textContent = A.ok ? `${String(Math.round(at(A.G, x))).replace('-', '−')} %` : '–';
+  const h = A.H?.[Math.round(x)]; $('bpm').textContent = h ? Math.round(h) : '–';
   if (pw) {
     const px = 7 + d / A.len * (pw - 14);
-    $('cr').setAttribute('width', playing ? px : pw); $('pl').setAttribute('x1', px); $('pl').setAttribute('x2', px);
-    $('pc').setAttribute('cx', px); $('pc').setAttribute('cy', Yp(e));
-    $('pt').textContent = A.ok ? num(e, 0) + ' m' : 'Sin altitud'; $('pt').setAttribute('x', Math.max(30, Math.min(pw - 30, px)));
+    $('cr').setAttribute('width', tour ? px : pw); $('pl').setAttribute('x1', px); $('pl').setAttribute('x2', px); $('pc').setAttribute('cx', px); $('pc').setAttribute('cy', Yp(e));
+    $('ph').setAttribute('visibility', h && !document.body.classList.contains('big') ? 'visible' : 'hidden'); if (h) { $('ph').setAttribute('cx', px); $('ph').setAttribute('cy', Yh(h)); }
     $('prof').setAttribute('aria-valuenow', Math.round(f * 100)); $('prof').setAttribute('aria-valuetext', `${num(m / 1000, 2)} km, ${num(e, 0)} m`);
   }
-  if (A.H) { const h = A.H[Math.round(x)]; $('bpm').textContent = h ? `${Math.round(h)} ppm` : '– ppm'; }
   const i = Math.min(Math.floor(x), n - 2), k = x - i, a = A.P[i], b = A.P[i + 1]; spot = [a.la + (b.la - a.la) * k, a.lo + (b.lo - a.lo) * k];
   if (tour) { const h = headingAt(x); hdg = hdg == null ? h : hdg + near180(h - hdg) * ease(8); }
   if (map) {
@@ -1324,7 +1541,8 @@ function show() {
   }
   if (R3) R3.move(x);
   if (tour && map && $('three').hidden) { const z = map.getZoom(); if (wantZ != null && Math.abs(wantZ - z) < .01) wantZ = null; aim(0, wantZ == null ? 0 : z + (wantZ - z) * Math.max(.08, ease(8))); }
-  $('play').textContent = playing ? 'Pausar' : f === 1 ? 'Repetir' : 'Seguir';
+  const icon2 = playing ? 'M5 3h5v18H5zM14 3h5v18h-5z' : 'M6 3.500v17L20.500 12z', t = playing ? 'Pausar' : f === 1 ? 'Repetir' : 'Seguir';
+  if ($('play').title !== t) { $('play').title = t; $('play').setAttribute('aria-label', t); $('play').innerHTML = `<svg width="32" height="32" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="${icon2}"/></svg>`; }
 }
 // Rumbo en el punto x de la ruta: mira un tramo por detrás y por delante para que no dé bandazos
 function headingAt(x) {
@@ -1406,7 +1624,7 @@ async function relief() {
     note(`No he podido mostrar el relieve en 3D. ${e.message}. ${t.e ? 'El desnivel usa las altitudes del terreno.' : 'De momento, el desnivel sale del GPS y es menos preciso.'}`, 0);
   }
 }
-function big(b) { document.body.classList.toggle('big', b); offl(); $('full').textContent = b ? 'Reducir' : 'Ampliar'; if (state === 'view' && !tour) requestAnimationFrame(fit); }
+function big(b) { document.body.classList.toggle('big', b); if (b) scrollTo(0, 0); offl(); if (state === 'view' && A) requestAnimationFrame(() => { if (A) { profile(); show(); } }); $('full').textContent = b ? 'Reducir' : 'Ampliar'; if (state === 'view' && !tour) requestAnimationFrame(fit); }
 function replay() {
   if (f === 1 || !tour) { if (f === 1) f = 0; hdg = null; R3?.auto(); follow = true; $('center').hidden = true; }
   playing = tour = true; ways(); play0 = performance.now() - f * A.play * 1000; big(true);
@@ -1566,8 +1784,8 @@ async function scene(a, H, photo) {
   function loose() { if (free) return; free = true; cam = null; m.setCenterClampedToGround(true); mine(); }
   function whole(ms) { // toda la ruta a la vista
     cam = null; m.setCenterClampedToGround(true);
-    const c = m.cameraForBounds(box, { bearing: az, padding: { top: 90, bottom: 50, left: 44, right: 44 }, maxZoom: 16 }); if (!c) return;
-    const o = { center: c.center, zoom: c.zoom - .15, bearing: az, pitch: 58, padding: { top: 0, bottom: 0, left: 0, right: 0 } }; ms ? m.easeTo({ ...o, duration: ms }) : m.jumpTo(o);
+    const c = m.cameraForBounds(box, { bearing: az, padding: document.body.classList.contains('big') ? { top: 90, bottom: 60, left: 44, right: 60 } : { top: 80, bottom: 130, left: 40, right: 60 }, maxZoom: 16 }); if (!c) return;
+    const o = { center: c.center, zoom: c.zoom, bearing: az, pitch: 58, padding: { top: 0, bottom: 0, left: 0, right: 0 } }; ms ? m.easeTo({ ...o, duration: ms }) : m.jumpTo(o);
   }
   whole(0);
   const o3 = {
@@ -1605,7 +1823,7 @@ function saveAs(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
   document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
 }
-const download = (blob, ext) => saveAs(blob, (T.name.normalize('NFD').replace(/[^\w -]/g, '').trim().replace(/\s+/g, '-') || 'recorrido') + ext);
+const download = (blob, ext) => saveAs(blob, (T.name.normalize('NFD').replace(/[^\w -]/g, '').trim().replace(/\s+/g, '-') || 'actividad') + ext);
 function gpx() {
   const esc = s => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
   const segs = T.segs.map(s => '<trkseg>\n' + s.map(p => `<trkpt lat="${p[0]}" lon="${p[1]}">${p[2] == null ? '' : `<ele>${p[2]}</ele>`}<time>${new Date(p[3]).toISOString()}</time></trkpt>`).join('\n') + '\n</trkseg>').join('\n');
@@ -1613,8 +1831,8 @@ function gpx() {
 }
 function picture() {
   const c = canvas(1080, 1350), g = c.getContext('2d'), P = A.P, seg = runs(A);
-  const F = (px, w) => g.font = `${w} ${px}px Overpass, system-ui, sans-serif`;
-  g.fillStyle = '#17181a'; g.fillRect(0, 0, 1080, 1350);
+  const F = (px, w) => g.font = `${w} ${px}px Lexend, system-ui, sans-serif`;
+  g.fillStyle = '#14102a'; g.fillRect(0, 0, 1080, 1350);
   const m = P.map(p => merc(p.la, p.lo, 0)), ext = k => m.reduce((r, v) => [Math.min(r[0], v[k]), Math.max(r[1], v[k])], [Infinity, -Infinity]);
   const [x0, x1] = ext(0), [y0, y1] = ext(1), z = Math.min(900 / (x1 - x0 || 1e-9), 700 / (y1 - y0 || 1e-9));
   g.lineWidth = 13; g.lineJoin = g.lineCap = 'round';
@@ -1624,9 +1842,9 @@ function picture() {
     for (let i = a; i <= b; i++) g.lineTo(px(i), 1012 - (A.E[i] - A.lo) / A.span * 160); g.lineTo(px(b), 1030); g.fill();
   });
   g.save(); g.translate(76, 1070); g.scale(2.4, 2.4); g.strokeStyle = '#fff'; g.lineWidth = 2; g.lineCap = g.lineJoin = 'round'; g.stroke(new Path2D(TIPOS[kindOf(T)].d)); g.restore();
-  g.fillStyle = '#fff'; F(44, 400); g.fillText(T.name, 152, 1115, 848);
+  g.fillStyle = '#fff'; F(46, 800); g.fillText(T.name, 152, 1115, 848);
   [[num(T.dist / 1000, 2), 'km'], [clock(T.ms), 'tiempo'], [A.ok ? num(T.up, 0) + ' m' : '–', 'subida']].forEach(([v, l], i) => {
-    const x = 80 + i * 320; F(80, 700); g.fillText(v, x, 1220, 290); F(36, 400); g.fillText(l, x, 1272);
+    const x = 80 + i * 320; F(72, 800); g.fillText(v, x, 1220, 290); F(36, 400); g.fillText(l, x, 1272);
   });
   c.toBlob(b => download(b, '.png'));
 }
@@ -1634,10 +1852,17 @@ function picture() {
 // ---------- Botones ----------
 $('start').onclick = () => record(false);
 document.querySelectorAll('[data-sim]').forEach(b => b.onclick = () => record(b.dataset.sim));
-$('pause').onclick = pause; $('resume').onclick = resume; $('stop').onclick = stop;
+$('pause').onclick = pause; $('resume').onclick = resume;
+// Terminar pide mantenerlo pulsado, o tocarlo dos veces, para no cortar sin querer
+let holdT = 0, tapped = 0;
+function unhold() { clearTimeout(holdT); holdT = 0; $('stop').classList.remove('hold'); }
+$('stop').onpointerdown = e => { if (e.button) return; unhold(); $('stop').classList.add('hold'); holdT = setTimeout(() => { unhold(); tapped = 0; navigator.vibrate?.(40); stop(); }, 900); };
+for (const n of ['pointerup', 'pointerleave', 'pointercancel']) $('stop').addEventListener(n, unhold);
+$('stop').oncontextmenu = e => e.preventDefault();
+$('stop').onclick = () => { if (state !== 'pause') return; if (Date.now() - tapped < 4000) { tapped = 0; note(''); return stop(); } tapped = Date.now(); note('Mantén pulsado Terminar, o tócalo otra vez.', 4); };
 $('gpx').onclick = () => download(new Blob([gpx()], { type: 'application/gpx+xml' }), '.gpx');
 $('png').onclick = picture;
-$('close').onclick = () => { job++; playing = tour = false; R3?.dispose(); R3 = null; A = null; note(''); reset(); };
+$('close').onclick = () => { job++; playing = tour = false; R3?.dispose(); R3 = null; A = null; note(''); reset(); if (kept) $('open').click(); };
 $('mode').onclick = () => { if (R3) show3D($('three').hidden); else relief(); };
 $('again').onclick = () => { f = 1; replay(); };
 $('play').onclick = () => { if (playing) { playing = false; show(); } else replay(); };
@@ -1654,7 +1879,10 @@ $('del').onclick = () => {
   if ($('del').textContent === 'Borrar') { $('del').textContent = '¿Seguro?'; setTimeout(() => $('del').textContent = 'Borrar', 4000); return; }
   drop(T.id); $('close').click();
 };
-$('name').oninput = () => { T.name = $('name').value.trim() || 'Recorrido'; keep(T, true); };
+// El nombre ocupa las líneas que necesite
+const grow = () => { const n = $('name'); n.style.height = '0'; n.style.height = Math.min(n.scrollHeight, 110) + 'px'; $('wrap').style.setProperty('--nh', n.style.height); };
+$('name').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('name').blur(); } };
+$('name').oninput = () => { grow(); T.name = $('name').value.trim() || 'Actividad'; keep(T, true); };
 $('center').onclick = () => {
   if (state === 'view') { follow = true; $('center').hidden = true; if (!$('three').hidden) R3?.auto(); else if (tour) aim(300, Math.max(map.getZoom(), 14)); else fit(); return; }
   if (!pos) { unlook(); return locate(true); }
@@ -1665,59 +1893,157 @@ $('way').onclick = () => {
   follow = true; $('center').hidden = true; if (state === 'view') R3?.auto(); layout();
 };
 $('layer').onclick = () => { if (map?.isStyleLoaded() || map?.getLayer('topo')) wear((kind + 1) % 3); };
-$('back').onclick = () => $('list').hidden = true;
-$('open').onclick = async () => { await ready; if (!kept) month = day = null; kept = false; calm(); items(); mapItems(); $('list').hidden = false; burnAll(); sync()?.then?.(() => burnAll()); };
-function items() {
-  const ts = visible(), cal = calOn(); $('list').toggleAttribute('data-cal', cal); $('cal').hidden = !cal;
-  $('tl').setAttribute('aria-pressed', !cal); $('tc').setAttribute('aria-pressed', cal);
-  const show = cal ? calendar(ts) : ts;
-  $('items').textContent = show.length ? '' : cal ? 'Ninguna actividad.' : 'Todavía no hay ninguno. Graba el primero o prueba una simulación.';
-  show.forEach(m => {
-    const b = document.createElement('button'), s = document.createElement('span');
-    const n = document.createElement('b'); n.textContent = m.name; b.innerHTML = icon(kindOf(m), 28); b.firstChild.setAttribute('aria-hidden', 'false'); b.firstChild.setAttribute('role', 'img'); b.firstChild.setAttribute('aria-label', TIPOS[kindOf(m)].name); b.append(n);
-    s.textContent = `${new Date(m.start).toLocaleDateString('es-ES')} · ${indoor(m) && !m.dist ? '' : num(m.dist / 1000, 2) + ' km · '}${clock(m.ms)}${indoor(m) ? '' : ` · ${Math.round(m.up)} m de subida`}${m.kcal ? ` · ${kcal(m.kcal)} kcal` : ''}${me && !m.sim && m.sync !== m.mod ? ' · Sin subir' : ''}`;
-    b.append(s); b.onclick = () => { kept = cal; openTrack(m); }; $('items').append(b);
-  });
-  $('cst').textContent = me ? cloudMsg : 'Guardados solo en este móvil.';
-  $('cloud').toggleAttribute('data-in', !!me); $('acc').textContent = me ? 'Cuenta' : 'Entrar';
-  $('who').textContent = me?.email || ''; $('ist').textContent = cloudMsg;
-  $('clean').hidden = !ts.length; $('login').hidden = !!me; $('inside').hidden = $('wipe').hidden = !me;
-}
-// ---------- Calendario ----------
-// Cada actividad cuenta en el día en que empezó. Las simulaciones no cuentan
-let month = null, day = null, kept = false; // mes que se ve (su día 1) y día elegido, si lo hay. kept: vuelves de una actividad abierta desde aquí
-const calOn = () => load('trazada.vista') === 'calendario';
+// ---------- Objetivo semanal ----------
+// Cuentan todas las actividades menos los trayectos en coche o moto y los ejemplos. La semana empieza en lunes
+let goal = load('trazada.meta'); if (!Number.isInteger(goal) || goal < 1 || goal > 14) goal = 3;
+const active = m => !m.sim && !['coche', 'moto'].includes(kindOf(m));
 const dayOf = t => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
-const monthOf = (t, add = 0) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth() + add, 1).getTime(); };
-$('wd').innerHTML = ['L', 'M', 'X', 'J', 'V', 'S', 'D'].map(d => `<span>${d}</span>`).join('');
-// Dibuja el mes y devuelve las actividades que van en la lista: las del día elegido o las del mes
-function calendar(ts) {
-  const real = ts.filter(m => !m.sim), today = dayOf(Date.now()), thisMonth = monthOf(today), first = real.length ? monthOf(real[real.length - 1].start) : thisMonth; month ??= thisMonth;
-  const by = new Map(); real.forEach(m => { const d = dayOf(m.start); if (monthOf(d) === month) by.set(d, [...by.get(d) || [], m]); }); if (!by.has(day)) day = null;
-  const all = [...by.values()].flat(), M = new Date(month), full = (t, o) => new Date(t).toLocaleDateString('es-ES', o), sum = k => all.reduce((s, m) => s + m[k], 0);
-  $('mname').textContent = full(month, { month: 'long', year: 'numeric' }); $('mn').disabled = month >= thisMonth; $('mp').disabled = month <= first;
-  const focus = document.activeElement?.dataset?.d; $('days').textContent = '';
-  const n = new Date(M.getFullYear(), M.getMonth() + 1, 0).getDate(), skip = (M.getDay() + 6) % 7; // la semana empieza en lunes
-  for (let i = 1; i <= n; i++) {
-    const t = new Date(M.getFullYear(), M.getMonth(), i).getTime(), a = by.get(t), e = document.createElement(a ? 'button' : 'div'); e.textContent = i;
-    if (i === 1) e.style.gridColumnStart = skip + 1; if (t === today) e.classList.add('now'); if (t > today) e.classList.add('fut');
-    if (a) {
-      const k = [...new Set(a.slice().reverse().map(kindOf))], x = document.createElement('i'); x.innerHTML = k.slice(0, 2).map(v => icon(v, k.length > 1 ? 19 : 26)).join(''); e.append(x);
-      if (a.length > 1) { const c = document.createElement('em'); c.textContent = a.length; e.append(c); }
-      e.dataset.d = t; e.setAttribute('aria-pressed', t === day); e.setAttribute('aria-label', `${full(t, { weekday: 'long', day: 'numeric', month: 'long' })}: ${a.length === 1 ? '1 actividad' : a.length + ' actividades'}, ${k.map(v => TIPOS[v].name.toLowerCase()).join(', ')}`);
-      e.onclick = () => { day = day === t ? null : t; items(); };
-    }
-    $('days').append(e); if (focus && +focus === t) e.focus({ preventScroll: true });
-  }
-  $('msum').innerHTML = [[all.length === 1 ? 'Actividad' : 'Actividades', all.length], ['Distancia, km', num(sum('dist') / 1000, 1)], ['Subida, m', num(sum('up'), 0)], ['Tiempo, h', hours(sum('ms'))], ...yo.kg ? [['Calorías, kcal', kcal(all.reduce((s, m) => s + (m.kcal || 0), 0))]] : []].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
-  $('dname').textContent = day ? full(day, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Todo el mes';
-  return day ? by.get(day) : all;
+const plus = (t, n) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n).getTime(); };
+const weekOf = t => plus(t, -((new Date(t).getDay() + 6) % 7));
+const inWeek = t => { const a = weekOf(t), b = plus(a, 7); return visible().filter(m => active(m) && m.start >= a && m.start < b); };
+// Semanas seguidas cumpliendo. La actual suma si ya está cumplida, y si no, no corta la racha
+function streak() {
+  const by = new Map(); visible().filter(active).forEach(m => { const w = weekOf(m.start); by.set(w, (by.get(w) || 0) + 1); });
+  let w = weekOf(Date.now()), n = by.get(w) >= goal ? 1 : 0; while (by.get(w = plus(w, -7)) >= goal) n++; return n;
 }
-const hours = ms => { const m = Math.round(ms / 60000); return `${Math.floor(m / 60)}:${two(m % 60)}`; };
+// Anillo con un tramo por actividad
+function ringOf(size, w, done, id) {
+  const c = size / 2, r = c - w / 2 - 1, C = 2 * Math.PI * r, g = goal === 1 ? 0 : w + (size > 100 ? 8 : 3), q = Math.max(.5, C / goal - g), k = Math.min(done, goal);
+  const a = `cx="${c}" cy="${c}" r="${r}" fill="none" stroke-width="${w}" stroke-linecap="round" transform="rotate(-90 ${c} ${c})" stroke-dashoffset="${-g / 2}"`;
+  return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2668b"/><stop offset=".55" stop-color="#ffb08a"/><stop offset="1" stop-color="#ffe3b3"/></linearGradient></defs><circle ${a} stroke="#33295e" stroke-dasharray="${q} ${g}"/>${k ? `<circle ${a} stroke="url(#${id})" stroke-dasharray="${`${q} ${g} `.repeat(k - 1)}${q} 9999"/>` : ''}`;
+}
+const ringSvg = (size, w, done, id, attr = 'aria-hidden="true"') => `<svg viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" ${attr}>${ringOf(size, w, done, id)}</svg>`;
+const listed = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} y ${a[a.length - 1]}`;
+function home() {
+  const w = inWeek(Date.now()), done = w.length, rem = goal - done, any = visible().some(active), kinds = [...new Set(w.slice().reverse().map(m => TIPOS[kindOf(m)].name.toLowerCase()))];
+  $('htitle').textContent = !any ? 'Tu primera actividad empieza aquí' : rem <= 0 ? 'Objetivo de la semana cumplido' : rem === 1 ? 'Una actividad más y cumples tu objetivo' : done ? `Te faltan ${rem} actividades esta semana` : `Tu objetivo: ${goal} esta semana`;
+  $('hsub').textContent = !any ? 'Elige cómo te mueves y toca Grabar.' : done ? `Llevas ${done} de ${goal}: ${listed(kinds)}` : 'Aún no llevas ninguna. Tienes hasta el domingo.';
+  const s = $('ring').querySelector('svg'); s?.remove(); $('ring').insertAdjacentHTML('afterbegin', ringSvg(260, 20, done, 'rgh', `role="img" aria-label="Objetivo semanal: ${done} de ${goal}"`));
+  const n = streak(), a = monthOf(Date.now()), km = visible().filter(m => active(m) && !indoor(m) && m.start >= a).reduce((x, m) => x + m.dist, 0), M = new Date().toLocaleDateString('es-ES', { month: 'long' });
+  $('hst').style.visibility = any ? '' : 'hidden'; $('hst').innerHTML = `<span><b>${n}</b> ${n === 1 ? 'semana cumplida' : 'semanas seguidas'}</span><span><b>${num(km / 1000, 1)} km</b> en ${M}</span>`;
+}
+function goals() {
+  document.querySelectorAll('.gn').forEach(e => e.textContent = goal); $('gring').innerHTML = ringOf(36, 5.5, goal, 'rgg'); home();
+  if (!$('list').hidden) items(); if (state === 'view') goalCard();
+}
+document.querySelectorAll('[data-g]').forEach(b => b.onclick = () => { goal = Math.max(1, Math.min(14, goal + +b.dataset.g)); save('trazada.meta', goal); goals(); });
+$('gedit').onclick = () => $('gs').hidden = false; $('gok').onclick = () => $('gs').hidden = true; $('gs').onclick = e => { if (e.target === $('gs')) $('gs').hidden = true; };
+// En el resumen, cómo iba esa semana
+function goalCard() {
+  const el = $('goal'); el.hidden = !active(T); if (el.hidden) return;
+  const n = inWeek(T.start).length, cur = weekOf(T.start) === weekOf(Date.now()), k = cur ? streak() : 0, rem = goal - n;
+  el.innerHTML = `${ringSvg(58, 8, n, 'rgv')}<span><b></b><span></span></span>`;
+  el.querySelector('b').textContent = rem <= 0 ? `Objetivo cumplido, ${n} de ${goal}` : `${cur ? 'Llevas' : 'Hiciste'} ${n} de ${goal}`;
+  el.querySelector('span span').textContent = !cur ? 'En la semana de esta actividad' : rem <= 0 ? k > 1 ? `Ya son ${k} semanas seguidas` : 'En esta semana' : rem === 1 ? 'Falta una para esta semana' : `Faltan ${rem} para esta semana`;
+}
+
+// ---------- Progreso ----------
+// Lo que se suma entre actividades distintas es el tiempo. Cada una cuenta en el día en que empezó
+let month = null, day = null, kept = false, allShown = false; // mes que se ve (su día 1) y día elegido, si lo hay. kept: vuelves de una actividad abierta desde aquí
+let range = load('trazada.rango'); if (!['semana', 'mes', 'ano'].includes(range)) range = 'mes';
+let filt = 'todas'; const FK = ['senderismo', 'caminar', 'correr', 'bici', 'estatica'], fits = m => filt === 'todas' || kindOf(m) === filt;
+const monthOf = (t, add = 0) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth() + add, 1).getTime(); };
+const full = (t, o) => new Date(t).toLocaleDateString('es-ES', o), sumOf = (a, k) => a.reduce((s, m) => s + (m[k] || 0), 0);
+const hm = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${num(Math.floor(m / 60), 0)} h ${two(m % 60)}` : `${m} min`; };
+// Color del esfuerzo, de 0 (suave) a 32 (duro). El mismo para pendiente, pulso y tiempo
+const RAMP = [[0, '#ffe3b3'], [8, '#ffb08a'], [18, '#f2668b'], [32, '#8f5bff']];
+function ramp(v) {
+  for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, c] = RAMP[i - 1], [b, d] = RAMP[i], k = Math.max(0, (v - a) / (b - a)), p = hex(c), q = hex(d); return '#' + p.map((x, n) => Math.round((x + (q[n] - x) * k) * 255).toString(16).padStart(2, '0')).join(''); }
+  return RAMP[3][1];
+}
+$('fil').innerHTML = ['todas', ...FK].map(k => `<button data-f="${k}" aria-label="${k === 'todas' ? 'Todas' : TIPOS[k].name}">${k === 'todas' ? 'Todas' : icon(k, 24)}</button>`).join('');
+$('fil').onclick = e => { const k = e.target.closest('button')?.dataset.f; if (k) { filt = filt === k ? 'todas' : k; day = null; items(); } };
+$('rng').onclick = e => { const r = e.target.closest('button')?.dataset.r; if (r) { range = r; save('trazada.rango', r === 'mes' ? null : r); items(); } };
+function progress(ts) {
+  const now = Date.now(), here = month === monthOf(now), Y = new Date(month).getFullYear(), M = full(month, { month: 'long' }), P = full(monthOf(month, -1), { month: 'long' });
+  const [a, b] = range === 'semana' ? [weekOf(now), plus(weekOf(now), 7)] : range === 'mes' ? [month, monthOf(month, 1)] : [new Date(Y, 0, 1).getTime(), new Date(Y + 1, 0, 1).getTime()];
+  const span = (x, y) => ts.filter(m => m.start >= x && m.start < y), all = span(a, b), use = all.filter(fits), total = sumOf(use, 'ms');
+  // Con qué se compara: lo mismo, hasta el mismo día
+  let was = 0, what = '';
+  if (range === 'semana') { was = sumOf(span(plus(a, -7), plus(dayOf(now), -6)).filter(fits), 'ms'); what = 'la semana pasada a estas alturas'; }
+  if (range === 'mes') { const p = monthOf(month, -1); was = sumOf(span(p, here ? Math.min(plus(p, new Date(now).getDate()), month) : month).filter(fits), 'ms'); what = `en ${P}${here ? ' a estas alturas' : ''}`; }
+  const d = total - was, when = range === 'semana' ? 'Esta semana' : range === 'mes' ? `En ${M}` : `En ${Y}`;
+  $('ptot').textContent = hm(total);
+  $('psub').textContent = !use.length ? `${when} no hay ${filt === 'todas' ? 'actividades' : 'ninguna de esta actividad'} todavía.` : range === 'ano' ? `${when}. De media, ${hm(total / (Y === new Date(now).getFullYear() ? new Date(now).getMonth() + 1 : 12))} al mes.` : !was ? `${when}.` : Math.abs(d) < 180000 ? `${when}. Casi igual que ${what}.` : `${when}. Son ${hm(Math.abs(d))} ${d > 0 ? 'más' : 'menos'} que ${what}.`;
+  // Montañas: la altura es el tiempo
+  const L = range === 'semana' ? Array.from({ length: 7 }, (_, j) => { const x = plus(a, j), g = span(x, plus(x, 1)), h = g.filter(fits); return { ms: sumOf(h.length ? h : g, 'ms'), l: 'LMXJVSD'[j], k: (h[0] || g[0]) && kindOf(h[0] || g[0]), o: h.length || !g.length ? 1 : .16, id: (h[0] || g[0])?.id }; })
+    : range === 'mes' ? all.slice().reverse().map(m => ({ ms: m.ms, l: new Date(m.start).getDate(), k: kindOf(m), o: fits(m) ? 1 : .16, id: m.id }))
+    : Array.from({ length: 12 }, (_, j) => ({ ms: sumOf(span(new Date(Y, j, 1).getTime(), new Date(Y, j + 1, 1).getTime()).filter(fits), 'ms'), l: 'EFMAMJJASOND'[j], o: 1 }));
+  const n = L.length, top = Math.max(36e5, ...L.map(x => x.ms)), gap = n > 1 ? Math.min(range === 'mes' ? 62 : 99, 330 / (n - 1)) : 0, x0 = range === 'mes' ? 195 - gap * (n - 1) / 2 : 30, r = v => v.toFixed(1), small = gap && gap < 22;
+  let s = '', T1 = '', last = -99; const tag = new Set(); // tiempos encima: los más altos que no se pisen
+  L.map((v, j) => [v.ms, j]).filter(v => v[0] >= top * (range === 'ano' ? .999 : .4)).sort((p, q) => q[0] - p[0]).forEach(([, j]) => { if (![...tag].some(k => Math.abs(k - j) * gap < 58)) tag.add(j); });
+  L.forEach((v, j) => {
+    const x = x0 + j * gap, h = 22 + v.ms / top * 154, y = 214 - h, q = Math.min(range === 'semana' ? 60 : 54, 22 + v.ms / top * 32); if (v.ms) s += `<g opacity="${v.o}"${v.id ? ` data-id="${v.id}"` : ''}><path d="M${r(x - q)} 214C${r(x - q * .42)} 214 ${r(x - q * .24)} ${r(y)} ${r(x)} ${r(y)}S${r(x + q * .42)} 214 ${r(x + q)} 214Z" fill="url(#pkg)"/><path d="M${r(x)} ${r(y)}C${r(x + q * .24)} ${r(y)} ${r(x + q * .42)} 214 ${r(x + q)} 214H${r(x + q * .12)}C${r(x - q * .06)} ${r(214 - h * .35)} ${r(x + q * .1)} ${r(214 - h * .7)} ${r(x)} ${r(y)}Z" fill="#14102a" fill-opacity=".28"/></g>`;
+    if (tag.has(j)) T1 += `<text x="${r(Math.max(28, Math.min(362, x)))}" y="${r(y - 9)}" font-size="14" font-weight="600" text-anchor="middle" fill="#fff" opacity="${v.o}">${hm(v.ms)}</text>`;
+    if (v.k && !small) T1 += `<g transform="translate(${r(x - 11)} 221) scale(.917)" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="${v.o}"><path d="${TIPOS[v.k].d}"/></g>`;
+    if (x - last >= 17) { last = x; T1 += `<text x="${r(x)}" y="${range === 'ano' || small ? 238 : 260}" font-size="14" text-anchor="middle" fill="#d3ccec" opacity="${v.o}">${v.l}</text>`; }
+  });
+  $('peaks').setAttribute('aria-label', `${L.filter(v => v.ms).length} montañas. La altura es el tiempo`);
+  $('peaks').innerHTML = `<defs><linearGradient id="pkg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="36" y2="216"><stop offset="0" stop-color="#ffe3b3"/><stop offset=".35" stop-color="#ffb08a"/><stop offset=".68" stop-color="#f2668b"/><stop offset="1" stop-color="#8f5bff"/></linearGradient></defs><path d="M0 214V160C40 112 70 140 110 118 160 92 200 150 250 130 300 108 340 140 390 116V214Z" fill="#221b42"/><path d="M0 214H390" stroke="#33295e" stroke-width="2"/>${s}${T1}`;
+  $('pcap').innerHTML = `Cada montaña es ${range === 'semana' ? 'un día' : range === 'mes' ? 'una actividad' : 'un mes'}.<br>Cuanto más alta, más tiempo.`;
+  const out = filt === 'estatica' ? use : use.filter(m => !indoor(m));
+  $('msum').innerHTML = [[use.length === 1 ? 'actividad' : 'actividades', use.length], [filt === 'estatica' ? 'km según la bici' : filt === 'todas' ? 'km al aire libre' : 'km', num(sumOf(out, 'dist') / 1000, sumOf(out, 'dist') < 1e6 ? 1 : 0)], ['m de subida', num(sumOf(use, 'up'), 0)], ...yo.kg ? [['kcal aprox.', kcal(sumOf(use, 'kcal'))]] : []].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+}
+$('peaks').onclick = e => { const id = +e.target.closest('g[data-id]')?.dataset.id, m = id && all.find(x => x.id === id); if (m) { kept = true; openTrack(m); } };
+$('wd').innerHTML = ['L', 'M', 'X', 'J', 'V', 'S', 'D', ''].map(d => `<span>${d}</span>`).join('');
+// Dibuja el mes. Al final de cada semana, su anillo
+function calendar(ts) {
+  const today = dayOf(Date.now()), thisMonth = monthOf(today), first = ts.length ? monthOf(ts[ts.length - 1].start) : thisMonth;
+  const by = new Map(); ts.forEach(m => { const d = dayOf(m.start); by.set(d, [...by.get(d) || [], m]); }); if (!by.has(day)) day = null;
+  $('mname').textContent = full(month, { month: 'long', year: 'numeric' }); $('mn').disabled = month >= thisMonth; $('mp').disabled = month <= first;
+  const focus = document.activeElement?.dataset?.d, box = $('days'); box.textContent = '';
+  for (let w = weekOf(month), end = monthOf(month, 1); w < end; w = plus(w, 7)) {
+    let done = 0;
+    for (let i = 0; i < 7; i++) {
+      const t = plus(w, i), a = by.get(t); if (a) done += a.length; if (t < month || t >= end) { box.append(document.createElement('div')); continue; }
+      const e = document.createElement(a ? 'button' : 'div'), n = new Date(t).getDate(); if (t === today) e.classList.add('now'); if (t > today) e.classList.add('fut');
+      if (a || t === today) { const s = document.createElement('span'); s.textContent = n; e.append(s); if (a) { const min = sumOf(a, 'ms') / 60000, z = Math.round(28 + Math.min(200, min) / 200 * 14); s.style.cssText = `width:${z}px;height:${z}px;background:${ramp(Math.min(200, min) / 200 * 22)}`; if (a.length > 1) { const c = document.createElement('em'); c.textContent = a.length; s.append(c); } } } else e.textContent = n;
+      if (a) {
+        const k = [...new Set(a.slice().reverse().map(kindOf))]; if (!a.some(fits)) e.style.opacity = .16;
+        e.dataset.d = t; e.setAttribute('aria-pressed', t === day); e.setAttribute('aria-label', `${full(t, { weekday: 'long', day: 'numeric', month: 'long' })}: ${a.length === 1 ? '1 actividad' : a.length + ' actividades'}, ${k.map(v => TIPOS[v].name.toLowerCase()).join(', ')}`);
+        e.onclick = () => { day = day === t ? null : t; items(); };
+      }
+      box.append(e); if (a && focus && +focus === t) e.focus({ preventScroll: true });
+    }
+    const g = document.createElement('div'); g.innerHTML = ringSvg(32, 5, done, 'rgw' + w, `role="img" aria-label="Esa semana, ${done} de ${goal}"`); box.append(g);
+  }
+  return day ? by.get(day) : null;
+}
 const go2 = add => { month = monthOf(month, add); day = null; items(); };
 $('mp').onclick = () => go2(-1); $('mn').onclick = () => go2(1);
-$('tl').onclick = () => { save('trazada.vista', null); items(); };
-$('tc').onclick = () => { save('trazada.vista', 'calendario'); month = day = null; items(); };
+$('more').onclick = () => { allShown = true; items(); };
+function items() {
+  const ts = visible(), good = ts.filter(active); month ??= monthOf(Date.now());
+  document.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', b.dataset.f === filt)); document.querySelectorAll('[data-r]').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === range));
+  const one = calendar(good); progress(good);
+  const list = one || ts.filter(fits), max = one || allShown ? Infinity : 15;
+  $('dname').textContent = one ? full(day, { weekday: 'long', day: 'numeric', month: 'long' }) : 'Últimas actividades';
+  $('items').textContent = list.length ? '' : ts.length ? 'Ninguna de esta actividad.' : 'Todavía no hay ninguna. Graba la primera o prueba una ruta de ejemplo desde Inicio.';
+  list.slice(0, max).forEach(m => {
+    const b = document.createElement('button'), s = document.createElement('span'), e = document.createElement('em'), inn = indoor(m);
+    const n = document.createElement('b'); n.textContent = m.name; b.innerHTML = icon(kindOf(m), 28); b.firstChild.setAttribute('aria-hidden', 'false'); b.firstChild.setAttribute('role', 'img'); b.firstChild.setAttribute('aria-label', TIPOS[kindOf(m)].name); b.append(n);
+    s.textContent = [full(m.start, { day: 'numeric', month: 'short', ...new Date(m.start).getFullYear() !== new Date().getFullYear() && { year: 'numeric' } }), inn && !m.dist ? '' : clock(m.ms), inn ? '' : `${num(m.up, 0)} m de subida`, m.kcal ? `${kcal(m.kcal)} kcal` : '', me && !m.sim && m.sync !== m.mod ? 'Sin subir' : ''].filter(Boolean).join(', ');
+    e.textContent = inn && !m.dist ? clock(m.ms) : `${num(m.dist / 1000, 2)} km`;
+    b.append(s, e); b.onclick = () => { kept = true; openTrack(m); }; $('items').append(b);
+  });
+  $('more').hidden = list.length <= max; $('more').textContent = `Ver las ${list.length}`;
+  $('cst').textContent = me ? cloudMsg : 'Tus actividades están solo en este móvil. Con una cuenta, también en la nube.';
+  $('cloud').toggleAttribute('data-in', !!me); $('acc').textContent = me ? 'Cuenta' : 'Entrar';
+  $('who').textContent = me?.email || ''; $('ist').textContent = cloudMsg;
+  $('clean').hidden = !ts.length; $('login').hidden = !!me; $('inside').hidden = $('wipe').hidden = !me; home();
+}
+// ---------- Pestañas ----------
+function tab(t) {
+  $('list').hidden = t !== 'prog'; $('zones').hidden = t !== 'perfil'; $('zback').hidden = state === 'idle';
+  for (const [id, k] of [['back', 'inicio'], ['open', 'prog'], ['me', 'perfil']]) t === k ? $(id).setAttribute('aria-current', 'page') : $(id).removeAttribute('aria-current');
+}
+$('back').onclick = () => { tab('inicio'); home(); };
+$('open').onclick = async () => { await ready; if (!kept) { month = day = null; allShown = false; $('list').scrollTop = 0; } kept = false; items(); tab('prog'); burnAll(); sync()?.then?.(() => burnAll()); };
+$('me').onclick = () => { setZones(); $('zones').scrollTop = 0; };
+$('zback').onclick = () => { saveMe(); tab(''); };
+// El mapa en Inicio: para ver dónde estás y guardar zonas
+const mapMode = on => { document.body.toggleAttribute('data-map', on); tab('inicio'); $('mhelp').hidden = !NAT; if (on) layout(); offl(); };
+$('tomap').onclick = $('mapadd').onclick = () => { saveMe(); mapMode(true); }; $('mback').onclick = () => mapMode(false);
 // Borra lo guardado en este móvil. Lo que está en la nube sigue en la lista y se descarga al abrirlo
 let sure = null;
 $('clean').onclick = async () => {
@@ -1729,20 +2055,21 @@ $('clean').onclick = async () => {
       const ts = visible(), up = ts.filter(m => me && !m.sim && m.sync !== undefined), sims = ts.filter(m => m.sim), lost = ts.filter(m => !m.sim && !up.includes(m));
       if (!ts.length) return out('No hay nada que borrar.');
       sure = { up, gone: [...sims, ...lost] }; b.textContent = 'Sí, vaciar'; b.classList.add('go');
-      out([sims.length && `Se ${sims.length === 1 ? 'borrará' : 'borrarán'} ${n(sims.length, 'simulación', 'simulaciones')}.`, lost.length && `Se ${lost.length === 1 ? 'perderá' : 'perderán'} ${n(lost.length, 'recorrido que solo está', 'recorridos que solo están')} en este móvil.`, up.length && `${n(up.length, 'recorrido seguirá', 'recorridos seguirán')} en tu cuenta.`, '¿Seguro?'].filter(Boolean).join(' '));
+      out([sims.length && `Se ${sims.length === 1 ? 'borrará' : 'borrarán'} ${n(sims.length, 'simulación', 'simulaciones')}.`, lost.length && `Se ${lost.length === 1 ? 'perderá' : 'perderán'} ${n(lost.length, 'actividad que solo está', 'actividades que solo están')} en este móvil.`, up.length && `${n(up.length, 'actividad seguirá', 'actividades seguirán')} en tu cuenta.`, '¿Seguro?'].filter(Boolean).join(' '));
       setTimeout(calm, 12000); return;
     }
     const { up, gone } = sure; calm();
     for (const m of gone) await forget(m.id);
     for (const m of up) { mem.delete(m.id); await tx('readwrite', (a, d) => d.delete(m.id)).catch(() => {}); }
-    items(); out(up.length ? 'Hecho. Los de tu cuenta se descargan cuando los abras.' : 'Hecho. Este móvil está vacío.');
+    items(); out(up.length ? 'Hecho. Las de tu cuenta se descargan cuando las abras.' : 'Hecho. Este móvil está vacío.');
   } finally { b.disabled = false; }
 };
 function calm() { sure = null; $('clean').textContent = 'Vaciar este móvil'; $('clean').classList.remove('go'); $('cmsg').textContent = ''; }
 async function openTrack(m) {
-  $('cst').textContent = 'Abriendo…';
-  const d = await points(m.id).catch(() => null); if ($('list').hidden) return;
-  if (!d) { items(); $('cst').textContent = 'Ese recorrido está en la nube y no he podido descargarlo. Prueba con conexión.'; return; }
+  note('Abriendo…', 0);
+  const d = await points(m.id).catch(() => null); if ($('list').hidden) return note('');
+  if (!d) { kept = false; items(); note('Esa actividad está en la nube y no he podido descargarla. Prueba con conexión.'); return; }
+  note('');
   view({ ...m, segs: d.segs, e: d.e, hr: d.hr });
 }
 
@@ -1830,7 +2157,7 @@ async function syncOnce() {
 }
 
 // ---------- Pantalla de cuenta ----------
-const say = t => { $('lmsg').textContent = t; if (t) $('acct').scrollTop = 0; };
+const say = t => { $('lmsg').textContent = t; if ($('acct').hidden) { $('pmsg').textContent = t; if (t) $('zones').scrollTop = 0; } else $('pmsg').textContent = ''; if (t) $('acct').scrollTop = 0; };
 async function busy(fn) { // desactiva los botones mientras espera
   const bs = [...$('acct').querySelectorAll('button')]; bs.forEach(b => b.disabled = true); say('Un momento…');
   try { say(await fn() || ''); } catch (e) { say(why(e)); } finally { bs.forEach(b => b.disabled = false); items(); }
@@ -1839,14 +2166,14 @@ async function enter(create) {
   const { au, auth } = await sdk(), mail = $('mail').value.trim();
   const { user } = await (create ? au.createUserWithEmailAndPassword : au.signInWithEmailAndPassword)(auth, mail, $('pass').value);
   me = { uid: user.uid, email: user.email }; save('trazada.cuenta', me); $('pass').value = ''; await sync();
-  return create ? 'Cuenta creada. Tus recorridos se guardarán también en la nube.' : '';
+  return create ? 'Cuenta creada. Tus actividades se guardarán también en la nube.' : '';
 }
 // Al salir quita del móvil lo que ya está en la nube y conserva, oculto, lo que falte por subir
 async function leave() {
   clearTimeout(laterT); await sync(); const uid = me?.uid, left = all.filter(m => m.owner === uid && m.sync !== m.mod && !m.borrado).length;
   const { au, auth } = await sdk(); await au.signOut(auth); me = null; save('trazada.cuenta', null); save('trazada.visto', null); $('wpass').value = '';
   for (const m of all.filter(m => uid && m.owner === uid && m.sync === m.mod)) await forget(m.id);
-  return left ? `Sesión cerrada. Quedan ${left} sin subir en este móvil: se subirán cuando vuelvas a entrar.` : 'Sesión cerrada. Tus recorridos siguen en la nube.';
+  return left ? `Sesión cerrada. Quedan ${left} sin subir en este móvil: se subirán cuando vuelvas a entrar.` : 'Sesión cerrada. Tus actividades siguen en la nube.';
 }
 async function wipe() {
   const { au, st, auth, fs } = await sdk(), user = auth.currentUser; if (!user) throw { code: 'sesion' };
@@ -1858,26 +2185,25 @@ async function wipe() {
   }
   await au.deleteUser(user); save('trazada.cuenta', null); save('trazada.visto', null); $('wpass').value = '';
   for (const m of all.filter(m => m.owner === uid)) if (m.borrado || !await local(m.id)) await forget(m.id); else { delete m.owner; delete m.sync; await put(m); }
-  return 'Cuenta borrada. Los recorridos que estaban en este móvil siguen aquí.';
+  return 'Cuenta borrada. Las actividades que estaban en este móvil siguen aquí.';
 }
 async function backup() {
   const out = []; let miss = 0;
   for (const m of visible().filter(m => !m.sim)) { const d = await points(m.id).catch(() => null); if (d) { const { sync, owner, kcal, ...x } = metaOf(m); out.push({ ...x, segs: d.segs, hr: d.hr }); } else miss++; }
-  if (!out.length) return miss ? 'No he podido descargar los recorridos de la nube. Prueba con conexión.' : 'Todavía no hay recorridos que copiar.';
+  if (!out.length) return miss ? 'No he podido descargar las actividades de la nube. Prueba con conexión.' : 'Todavía no hay actividades que copiar.';
   saveAs(new Blob([JSON.stringify({ app: 'senderalia', v: 1, recorridos: out })], { type: 'application/json' }), `senderalia-copia-${new Date().toLocaleDateString('sv')}.json`);
-  return `Copia descargada con ${out.length} recorrido${out.length > 1 ? 's' : ''}.${miss ? ` Faltan ${miss} que no he podido traer de la nube.` : ''}`;
+  return `Copia descargada con ${out.length} actividad${out.length > 1 ? 'es' : ''}.${miss ? ` Faltan ${miss} que no he podido traer de la nube.` : ''}`;
 }
 async function restore(file) {
   const fine = t => Number.isFinite(t?.id) && [t.start, t.ms, t.dist, t.up].every(Number.isFinite) && Array.isArray(t.segs) && t.segs.length && t.segs.every(g => Array.isArray(g) && g.length > 1 && g.every(p => Array.isArray(p) && [p[0], p[1], p[3]].every(Number.isFinite)));
   let list; try { list = JSON.parse(await file.text()); } catch {} list = list?.app === 'senderalia' && Array.isArray(list.recorridos) ? list.recorridos.filter(fine) : [];
   if (!list.length) return 'Ese archivo no es una copia de Senderalia.';
   let n = 0;
-  for (const t of list) if (!all.some(m => m.id === t.id)) { const m = { id: t.id, name: String(t.name || 'Recorrido'), tipo: kindOf(t), start: t.start, ms: t.ms, dist: t.dist, up: t.up, mod: Date.now() }; if (me) m.owner = me.uid; all.push(m); await put(m, { segs: t.segs, hr: Array.isArray(t.hr) && t.hr.every(h => Array.isArray(h) && h.every(Number.isFinite)) ? t.hr : undefined }); n++; }
-  later(); return n ? `Recuperados ${n} recorrido${n > 1 ? 's' : ''}.` : 'Ya tenías todos los recorridos de esa copia.';
+  for (const t of list) if (!all.some(m => m.id === t.id)) { const m = { id: t.id, name: String(t.name || 'Actividad'), tipo: kindOf(t), start: t.start, ms: t.ms, dist: t.dist, up: t.up, mod: Date.now() }; if (me) m.owner = me.uid; all.push(m); await put(m, { segs: t.segs, hr: Array.isArray(t.hr) && t.hr.every(h => Array.isArray(h) && h.every(Number.isFinite)) ? t.hr : undefined }); n++; }
+  later(); return n ? `${n > 1 ? 'Recuperadas' : 'Recuperada'} ${n} actividad${n > 1 ? 'es' : ''}.` : 'Ya tenías todas las actividades de esa copia.';
 }
 $('battgo').onclick = () => NAT.batterySettings();
 $('acc').onclick = () => {
-  $('batt').hidden = !NAT; if (NAT) $('battst').textContent = NAT.unrestricted() ? 'La batería está sin restricciones. No hace falta que cambies nada.' : 'Algunos móviles cierran las apps para ahorrar. En los ajustes, entra en Batería y elige «Sin restricciones».';
   say(''); items(); $('acct').hidden = false; };
 $('aback').onclick = () => { $('acct').hidden = true; items(); };
 $('login').onsubmit = e => { e.preventDefault(); busy(() => enter(false)); };
@@ -1928,12 +2254,14 @@ if (!alive && cur?.segs?.length && indoor(cur)) {
   if (alive) { go('rec'); pull(); NAT.start(false); persist(); } // la grabación seguía en marcha: se pone al día
   else {
     if (NAT && cur.at) { // el servicio se paró: recoge lo que llegó a grabar
-      state = 'rec'; pull(); const k = T.segs[T.segs.length - 1]; T.ms += Math.max(0, k ? k[k.length - 1][3] - cur.at : 0);
+      state = 'rec'; pull(); const k = T.segs[T.segs.length - 1]; if (state === 'rec') T.ms += Math.max(0, k ? k[k.length - 1][3] - cur.at : 0);
     }
     state = 'pause'; if (!T.segs.length) reset();
-    else { drawTrack(); go('pause'); requestAnimationFrame(fit); persist(); note('He recuperado un recorrido sin terminar. Puedes seguir o terminarlo.', 12); }
+    else { drawTrack(); go('pause'); requestAnimationFrame(fit); persist(); note('He recuperado una actividad sin terminar. Puedes seguir o terminarla.', 12); }
   }
 } else go('idle');
+if (T) told = -1;
+goals(); ready.then(home);
 }
 </script>
 </body>

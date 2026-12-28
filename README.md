@@ -2,26 +2,28 @@
 
 Graba tus rutas con el GPS del móvil y revívelas en 3D sobre foto aérea real. Para senderismo, caminar, correr, bici y coche.
 
-Es una app web, `index.html`, y también una app Android que graba con el móvil bloqueado. No hay que instalar nada y funciona sin registro. Si creas una cuenta, tus recorridos se guardan también en la nube.
+Es una app web, `index.html`, y también una app Android que graba con el móvil bloqueado. No hay que instalar nada y funciona sin registro. Si creas una cuenta, tus actividades se guardan también en la nube.
 
 ## Qué hace
 
-- **Eliges cómo te mueves** y el icono se guarda con el recorrido. En bici y coche mide en km/h; a pie, en min/km.
-- **Graba** el recorrido y lo dibuja en vivo sobre un mapa pensado para el monte, el mapa de relieve o la foto aérea.
+- **Eliges cómo te mueves** y el icono se guarda con la actividad. En bici y coche mide en km/h; a pie, en min/km.
+- **Graba** la actividad y la dibuja en vivo sobre un mapa pensado para el monte, el mapa de relieve o la foto aérea.
 - **El mapa propio** destaca sendas, pistas, curvas de nivel, picos, fuentes, refugios y miradores.
 - **Guarda mapas** para usarlos sin conexión, en 2D y en 3D (solo en la app Android).
 - **Te sitúa en el mapa** al abrirla y, mientras grabas, te sigue con tu avance hacia arriba o con el norte arriba.
 - **Muestra los datos:** distancia, tiempo, ritmo, velocidad, altitud, pendiente y subida acumulada.
 - **Enseña la ruta en 3D**, con la línea coloreada según la pendiente y los nombres de pueblos, picos y ríos.
-- **Repite el recorrido** con el mapa en grande y el perfil de altitud debajo, volando detrás de ti o con el norte arriba, y con botones para acercar y alejar.
+- **Repite la actividad** con el mapa en grande y el perfil de altitud debajo, volando detrás de ti o con el norte arriba, y con botones para acercar y alejar.
 - **Exporta** en GPX (para Strava, Garmin o Wikiloc) y como imagen para compartir.
 - **Bici estática:** sesión libre, por tiempo o por intervalos, con avisos en cada cambio. Guarda la distancia que escribas y muestra tu pulso.
 - **Calorías estimadas** con tu peso: por ritmo y desnivel a pie, y por el pulso en bici si lo hay.
 - **Zonas de pulso** configurables, con el tiempo que pasas en cada una en la bici estática.
-- **Añade el pulso de tu reloj** a cada recorrido, a través de Health Connect (solo en la app, con Android 14 o posterior).
-- **Calendario mensual** con el icono de lo que hiciste cada día y los totales del mes.
+- **Añade el pulso de tu reloj** a cada actividad, a través de Health Connect (solo en la app, con Android 14 o posterior).
+- **Objetivo semanal:** eliges cuántas actividades quieres hacer y un anillo te dice cuántas llevas. Cuenta la bici estática; el coche, no.
+- **Progreso** por semana, mes o año, con una montaña por actividad, un calendario y el historial.
+- **Avisa por voz** del ritmo en cada kilómetro, o de la media cada 5 km en bici. Se apaga en **Perfil**.
 - **Recupera** la grabación si la página se cierra a medias.
-- **Sincroniza** los recorridos entre dispositivos, si creas una cuenta.
+- **Sincroniza** las actividades entre dispositivos, si creas una cuenta.
 - **Hace copias de seguridad** en un archivo, con o sin cuenta.
 
 Incluye dos simulaciones para probarla sin salir de casa: de Guadalajara a la Peña Hueva y la subida a Peñalara desde Cotos.
@@ -30,21 +32,23 @@ Incluye dos simulaciones para probarla sin salir de casa: de Guadalajara a la Pe
 
 Descarga el instalador desde [la última versión](https://github.com/juanfm90/senderalia/releases/latest) y ábrelo en el móvil. Necesita Android 8 o posterior.
 
-La app lleva dentro la misma web y le añade un servicio en Kotlin que graba el GPS con la pantalla apagada o con otra app abierta. Mientras graba, muestra una notificación fija. Si tu móvil corta la grabación, quita la restricción de batería desde **Mis recorridos > Cuenta**.
+La app lleva dentro la misma web y le añade un servicio en Kotlin que graba el GPS con la pantalla apagada o con otra app abierta. Mientras graba, muestra una notificación fija con la distancia, el tiempo y el ritmo, también en la pantalla bloqueada, y un botón para pausar. Si tu móvil corta la grabación, quita la restricción de batería desde **Perfil**.
 
 GitHub Actions compila un instalador nuevo cada vez que cambia la app. Está en `android/`.
 
 ### Pulso del reloj
 
-La app lee el pulso que tu reloj deja en Health Connect. Con un Garmin, activa Health Connect en Garmin Connect, graba la ruta con Senderalia y lleva el reloj puesto grabando también. Después de sincronizarlo, abre el recorrido y toca **Añadir** la primera vez. Android solo deja leer datos desde 30 días antes de dar el permiso.
+La app lee el pulso que tu reloj deja en Health Connect. Con un Garmin, activa Health Connect en Garmin Connect, graba la ruta con Senderalia y lleva el reloj puesto grabando también. Después de sincronizarlo, abre la actividad y toca **Añadir** la primera vez. Android solo deja leer datos desde 30 días antes de dar el permiso.
 
 ### Mapas sin conexión
 
-Toca **Guardar mapa** en la pantalla de inicio, para guardar la zona que ves, o al abrir un recorrido, para guardar la ruta y sus alrededores. Se descargan el mapa y las altitudes; la foto aérea, no. Los mapas guardados están en **Mis recorridos > Mapas sin conexión**, donde puedes borrarlos. Se quedan en el móvil y no se copian a la nube.
+Toca **Guardar mapa** después de abrir el mapa desde Inicio, para guardar la zona que ves, o al abrir una actividad, para guardar la ruta y sus alrededores. Se descargan el mapa y las altitudes; la foto aérea, no. Los mapas guardados están en **Perfil > Mapas sin conexión**, donde puedes borrarlos. Se quedan en el móvil y no se copian a la nube.
 
 ### El código
 
 - `MainActivity.kt` muestra la web y le presta las funciones del móvil.
+- `Live.kt` lleva la cuenta de distancia y tiempo para la notificación y la voz.
+- `Voice.kt` lee los avisos con la voz del móvil.
 - `Pulse.kt` lee el pulso de Health Connect.
 - `RecorderService.kt` graba el GPS en segundo plano.
 - `Track.kt` guarda los puntos en un archivo hasta que la web los recoge.
@@ -74,8 +78,8 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 
 - En **Relieve**, los nombres giran con el mapa, porque es una imagen. En el mapa propio se ven siempre derechos.
 - **En la web, la pantalla tiene que estar encendida y la página a la vista.** Si bloqueas el móvil o cambias de app, deja de grabar. Es un límite de los navegadores; la app Android no lo tiene.
-- Sin cuenta, los recorridos se borran si limpias los datos del navegador. Descarga una copia de vez en cuando.
-- Las simulaciones no se suben a la nube, ni tampoco los recorridos que pasen de 1 MB comprimidos.
+- Sin cuenta, las actividades se borran si limpias los datos del navegador. Descarga una copia de vez en cuando.
+- Las simulaciones no se suben a la nube, ni tampoco las actividades que pasen de 1 MB comprimidos.
 - Sin cobertura solo se ven los mapas que hayas guardado en la app. En la web no se ve ninguno, pero la ruta se sigue grabando si la página ya estaba abierta.
 - El mapa propio depende de los datos de OpenStreetMap: puede faltar algún camino o refugio, y las curvas de nivel son aproximadas.
 - La foto aérea solo cubre España. Fuera se usa el mapa topográfico.
@@ -84,8 +88,8 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 
 ## Privacidad
 
-- **Sin cuenta,** los recorridos se guardan solo en tu navegador.
-- **Con cuenta,** tu correo y tus recorridos se guardan en Firebase, un servicio de Google. Las reglas impiden que otros usuarios los lean. Quien administra el proyecto de Firebase sí puede verlos.
+- **Sin cuenta,** las actividades se guardan solo en tu navegador.
+- **Con cuenta,** tu correo y tus actividades se guardan en Firebase, un servicio de Google. Las reglas impiden que otros usuarios los lean. Quien administra el proyecto de Firebase sí puede verlos.
 - **Tu peso, edad, sexo y zonas de pulso** se guardan solo en el móvil. No van a la nube ni a la copia de seguridad.
 - **El pulso** se guarda solo en el móvil. No se sube a la nube, pero sí va dentro de la copia de seguridad que descargues.
 - Puedes borrar la cuenta y sus datos en la nube desde la propia app.
@@ -94,7 +98,7 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 
 ## Nube con Firebase
 
-Si copias este proyecto, usa tu propio Firebase: activa el acceso con correo y contraseña, crea una base de datos Firestore y cambia el bloque `FIREBASE` de `index.html`. Esos datos identifican el proyecto y pueden ser públicos. Lo que protege los recorridos son estas reglas de Firestore:
+Si copias este proyecto, usa tu propio Firebase: activa el acceso con correo y contraseña, crea una base de datos Firestore y cambia el bloque `FIREBASE` de `index.html`. Esos datos identifican el proyecto y pueden ser públicos. Lo que protege las actividades son estas reglas de Firestore:
 
 ```
 rules_version = '2';
@@ -132,4 +136,4 @@ Las librerías están en `lib/`, con sus licencias.
 - [maplibre-contour](https://github.com/onthegomap/maplibre-contour), BSD de 3 cláusulas
 - Iconos de actividad: [Tabler Icons](https://tabler.io/icons), MIT
 - [Firebase JavaScript SDK](https://github.com/firebase/firebase-js-sdk), Apache 2.0
-- Tipografías Overpass y Noto Sans, SIL Open Font License
+- Tipografías Lexend y Noto Sans, SIL Open Font License

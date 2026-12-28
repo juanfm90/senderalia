@@ -106,7 +106,7 @@ class MainActivity : ComponentActivity() {
         web.loadUrl("https://$HOST/index.html")
     }
 
-    override fun onStart() { super.onStart(); web.onResume() }
+    override fun onStart() { super.onStart(); web.onResume(); RecorderService.hidePaused(this) }
     override fun onStop() { web.onPause(); super.onStop() }
     override fun onDestroy() { (web.parent as? FrameLayout)?.removeView(web); web.destroy(); super.onDestroy() }
 
@@ -143,6 +143,12 @@ class MainActivity : ComponentActivity() {
         }
 
         @JavascriptInterface fun stop() = RecorderService.stop(this@MainActivity)
+        /** Cómo va la actividad, para la pantalla bloqueada y los avisos por voz cada tantos kilómetros (0: callada) */
+        @JavascriptInterface
+        fun base(ms: Double, meters: Double, name: String, wheels: Boolean, every: Int, max: Double) {
+            Live.base(this@MainActivity, ms.toLong(), meters, name, wheels, every, max); RecorderService.sync()
+        }
+        @JavascriptInterface fun pausedAt() = Live.pausedAt(this@MainActivity).toDouble()
         @JavascriptInterface fun recording() = Track.isOn(this@MainActivity)
         @JavascriptInterface fun startedAt() = Track.start(this@MainActivity).toDouble()
         @JavascriptInterface fun read(from: Double) = Track.read(this@MainActivity, from.toLong())

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- El mismo dibujo en un color, para los iconos con tema -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#99FFFFFF" android:pathData="M46,75 C58,73 64,53 69,49 C74,53 79,73 90,75 Z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M20,75 C36,73 42,36 49,31 C56,36 62,73 78,75 Z" />
+</vector>
