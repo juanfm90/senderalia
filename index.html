@@ -49,7 +49,7 @@ body[data-s=view] dd{font-size:clamp(17px,5vw,23px)}
 #kbtn{flex:none;min-height:44px;width:52px;padding:0}
 .ico,#zoom svg{display:block;margin:auto}
 #kl{margin:0 0 6px;font-size:15px}
-.kinds{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.kinds{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-bottom:12px}
 .kinds button{padding:0}
 .kinds [aria-pressed=true]{background:#fff;color:var(--ink)}
 #zoom{top:50%;right:12px;flex-direction:column;transform:translateY(-50%)}
@@ -81,6 +81,19 @@ body.big #box{margin:0 auto}
 #box{background:#26282b;border-radius:10px;padding:8px 8px 6px;margin-bottom:10px}
 #prof{display:block;width:100%;height:92px;touch-action:none;cursor:ew-resize}
 #key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:13px;margin-top:4px}
+#room{position:absolute;inset:0;z-index:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:64px 24px 24px;background:#26282b;text-align:center}
+#room p{max-width:300px;margin:0}
+#room .ico{margin:0}
+#rch{position:absolute;inset:76px 16px 14px;width:calc(100% - 32px);height:calc(100% - 90px)}
+body[data-in] :is(#map,#mcred,#three,#topl,#low,#zoom,#layer,#two,#prof,#key,#sum>dl,#again,#png,#gpx),body[data-clock] :is(#live dl,#big small){display:none!important}
+body[data-clock] #live{padding-bottom:14px}
+#ipair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-block:6px 12px}
+#ipair p{margin:4px 0 0;font-size:14px;line-height:1.3}
+#itime{display:block;height:56px;font-size:clamp(32px,10vw,48px);line-height:60px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ipair div{position:relative}
+#idist{display:block;width:100%;height:56px;padding:6px 48px 0 12px;border:0;border-radius:10px;background:var(--soft);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums}
+#idist::placeholder{color:#b9bbc0;font-weight:400}
+#ipair small{position:absolute;right:12px;top:18px;font-size:18px;font-weight:700}
 #pulse{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:14px;color:var(--hr);font-variant-numeric:tabular-nums}
 #pulse svg{flex:none}
 #pulse b{font-size:17px;padding-top:3px}
@@ -152,6 +165,7 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
 
 <div id="wrap">
   <div id="map"></div><div id="mcred"></div>
+  <div id="room" hidden></div>
   <div id="three" hidden>
     <div id="globe"></div><span class="tag" id="t1" hidden></span>
     <div id="cred"></div>
@@ -181,6 +195,7 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
   </dl>
   </div>
   <div id="sum" hidden>
+    <div id="ind" hidden><div id="ipair"><div><span id="itime"></span><p>Tiempo</p></div><div><input id="idist" type="text" inputmode="decimal" autocomplete="off" placeholder="0,0" aria-describedby="idl" aria-label="Distancia en kilómetros"><small>km</small><p id="idl">Lo que marca la bici</p></div></div></div>
     <div id="two">
       <div><span id="valt">–</span><small>m</small><p>Altitud</p></div>
       <div><span id="vkm">0,00</span><small>km</small><p>Distancia</p></div>
@@ -279,14 +294,15 @@ const GAP_S = 30, GAP_M = 80; // sin señal más de esto = hueco, no se suma dis
 const CLIMB = 4;        // metros de cambio para contar desnivel (filtra ruido)
 
 // Formas de moverse. max: velocidad por encima de la cual es un salto del GPS (m/s); es generoso por si olvidas cambiar de actividad. wheels: se mide en km/h, no en min/km.
-// zoom: el del mapa al grabar. gpx: el nombre que entienden Strava y otras apps. Iconos: Tabler (MIT)
+// indoor: en interior, sin GPS: cuenta el tiempo y la distancia la escribes tú. zoom: el del mapa al grabar. gpx: el nombre que entienden Strava y otras apps. Iconos: Tabler (MIT)
 const TIPOS = {
   senderismo: { name: 'Senderismo', max: 50, zoom: 16, wheels: false, gpx: 'hiking', d: 'M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 21l2 -4 M13 21v-4l-3 -3l1 -6l3 4l3 2 M10 14l-1.827 -1.218a2 2 0 0 1 -.831 -2.15l.28 -1.117a2 2 0 0 1 1.939 -1.515h1.439l4 1l3 -2 M17 12v9 M16 20h2' },
   caminar: { name: 'Caminar', max: 50, zoom: 16, wheels: false, gpx: 'walking', d: 'M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 21l3 -4 M16 21l-2 -4l-3 -3l1 -6 M6 12l2 -3l4 -1l3 3l3 1' },
   correr: { name: 'Correr', max: 50, zoom: 16, wheels: false, gpx: 'running', d: 'M11.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M4 17l5 1l.75 -1.5 M15 21v-4l-4 -3l1 -6 M7 12v-3l5 -1l3 3l3 1' },
   bici: { name: 'Bici', max: 50, zoom: 15, wheels: true, gpx: 'cycling', d: 'M2 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M12 19v-4l-3 -3l5 -4l2 3h3 M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' },
   moto: { name: 'Moto', max: 80, zoom: 14, wheels: true, gpx: 'motorcycling', d: 'M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M16 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7.5 14h5l4 -4h-10.5m1.5 4l4 -4 M13 6h2l1.5 3l2 4' },
-  coche: { name: 'Coche', max: 80, zoom: 14, wheels: true, gpx: 'driving', d: 'M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5' }
+  coche: { name: 'Coche', max: 80, zoom: 14, wheels: true, gpx: 'driving', d: 'M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5' },
+  estatica: { name: 'Bici estática', indoor: true, max: 50, zoom: 16, wheels: true, gpx: 'cycling', d: 'M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M12 18v-3l-3 -3l5 -4l2 3h3 M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M2 21h20 M6 21v-6 M3.5 15h5' }
 };
 const LIVE = '#ff5a1f', DARK = '#17181a'; // la línea al repetir y su borde
 const COLORS = ['#ffd100', '#ff8a00', '#ee2b3b', '#a3155f'], LIMITS = [8, 16, 25]; // colores según la pendiente (%)
@@ -352,7 +368,7 @@ const ready = (async () => {
 // Guarda los cambios del recorrido abierto. changed: hay que volver a subirlo
 function keep(t, changed) {
   const m = all.find(x => x.id === t.id); if (!m || m.borrado) return;
-  m.name = t.name; m.tipo = t.tipo; m.up = t.up; if (changed) touch(m);
+  m.name = t.name; m.tipo = t.tipo; m.up = t.up; m.dist = t.dist; if (changed) touch(m);
   put(m, t); if (changed) later();
 }
 async function drop(id) {
@@ -361,11 +377,12 @@ async function drop(id) {
   m.borrado = true; touch(m); mem.delete(id); // se recuerda hasta avisar a la nube
   await tx('readwrite', (a, b) => { a.put(metaOf(m)); b.delete(id); }).catch(() => {}); later();
 }
-const persist = () => { if (T && !T.sim && (state === 'rec' || state === 'pause')) save(CUR, { ...T, ms: elapsed(), at: Date.now() }); };
+const persist = () => { if (T && !T.sim && (state === 'rec' || state === 'pause')) { stretch(); save(CUR, { ...T, ms: elapsed(), at: Date.now(), on: state === 'rec' }); } };
 
 // ---------- Tipo de actividad ----------
 let tipo = TIPOS[load('trazada.tipo')] ? load('trazada.tipo') : 'senderismo'; // el elegido para la próxima grabación
 const kindOf = t => TIPOS[t?.tipo] ? t.tipo : 'senderismo'; // los recorridos antiguos no lo tienen
+const indoor = t => !!TIPOS[kindOf(t)].indoor;
 const icon = (k, n = 24) => `<svg class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TIPOS[k].d}"/></svg>`;
 for (const box of ['kinds', 'kindv']) for (const k in TIPOS) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = icon(k, 26); b.setAttribute('aria-label', TIPOS[k].name); b.title = TIPOS[k].name; $(box).append(b);
@@ -497,7 +514,7 @@ function wanted() {
 }
 let asked = null, askedT;
 function offl() {
-  const b = $('offl'); b.hidden = !NAT || !map || state !== 'idle' && (state !== 'view' || tour) || document.body.classList.contains('big');
+  const b = $('offl'); b.hidden = !NAT || !map || T && indoor(T) || state !== 'idle' && (state !== 'view' || tour) || document.body.classList.contains('big');
   const z = state === 'view' && zones.find(a => a.id === 'r' + T?.id);
   b.textContent = down ? `Guardando, ${down.pct} %` : asked ? 'Sí, guardar' : z ? z.done ? 'Mapa guardado' : 'Seguir guardando' : 'Guardar mapa';
 }
@@ -668,6 +685,7 @@ function wear(k) {
 
 // La línea: al grabar, roja con borde blanco; en el resumen, con los colores de la pendiente
 function drawTrack() {
+  if (T && indoor(T)) return put2('ruta', []);
   const s = T ? T.segs.map(g => g.map(p => [p[1], p[0]])) : [], ok = s.filter(g => g.length > 1), f = [];
   s.slice(1).forEach((g, i) => f.push(feat('LineString', [s[i][s[i].length - 1], g[0]], { k: 'hueco' })));
   ok.forEach(g => f.push(feat('LineString', g, { k: 'borde', c: A ? DARK : '#fff' })));
@@ -737,7 +755,7 @@ function locate(asked) {
 }
 function unlook() { if (look !== null) navigator.geolocation.clearWatch(look); look = null; }
 function fit() {
-  if (!map || !T || !T.segs.length) return;
+  if (!map || !T || !T.segs.length || indoor(T)) return;
   const b = new maplibregl.LngLatBounds(); T.segs.forEach(g => g.forEach(p => b.extend([p[1], p[0]])));
   map.jumpTo({ bearing: 0, padding: flat }); map.fitBounds(b, { padding: 44, maxZoom: 16, animate: false });
 }
@@ -773,7 +791,7 @@ function climb(e) {
 // ---------- Encender y apagar el GPS ----------
 // Recoge los puntos que ha grabado el servicio de Android desde la última vez
 function pull() {
-  if (!NAT || state !== 'rec' || sim) return;
+  if (!NAT || state !== 'rec' || sim || indoor(T)) return;
   let n = 0, x;
   do {
     x = JSON.parse(NAT.read(T.nat || 0)); T.nat = x.to; n += x.rows.length;
@@ -792,6 +810,7 @@ window.nativeBack = () => {
   return !!b;
 };
 function gpsOn() {
+  if (indoor(T)) return;
   if (sim) return simOn();
   if (NAT) return NAT.start(!T.segs.length && !T.nat);
   watch = navigator.geolocation.watchPosition(
@@ -806,6 +825,7 @@ function gpsOn() {
     { enableHighAccuracy: true, maximumAge: 0, timeout: 20000 });
 }
 function gpsOff() {
+  if (T && indoor(T)) return;
   if (NAT && !sim) NAT.stop();
   if (watch !== null) navigator.geolocation.clearWatch(watch);
   watch = null;
@@ -837,7 +857,8 @@ function go(s) {
   state = s; document.body.dataset.s = s;
   document.querySelectorAll('[data-for]').forEach(e => e.hidden = e.dataset.for !== s);
   $('st').textContent = { idle: 'Senderalia', rec: 'Grabando', pause: 'En pausa', view: '' }[s] + (T?.sim && s !== 'view' && s !== 'idle' ? ' (simulado)' : '');
-  const v = s === 'view';
+  const v = s === 'view', inn = !!T && s !== 'idle' && indoor(T); document.body.toggleAttribute('data-in', inn); $('room').hidden = !inn; $('ind').hidden = !inn;
+  if (inn && !v) $('room').innerHTML = `${icon('estatica', 96)}<p>Sin GPS. Al terminar podrás escribir la distancia${NAT ? ' y añadir el pulso del reloj' : ''}.</p>`;
   $('state').hidden = $('live').hidden = $('layer').hidden = v; $('title').hidden = $('sum').hidden = $('close').hidden = $('full').hidden = !v;
   if (!v) { big(false); show3D(false); $('mode').hidden = $('skin').hidden = true; }
   $('zoom').hidden = !v; $('kbtn').hidden = !v; $('kindv').hidden = true; kinds();
@@ -850,7 +871,8 @@ function go(s) {
 function render() {
   if (state === 'view') return;
   const ms = elapsed(), m = T ? T.dist : 0, avg = state === 'pause';
-  $('km').textContent = num(m / 1000, 2);
+  const inn = T ? indoor(T) : !!TIPOS[tipo].indoor; document.body.toggleAttribute('data-clock', inn);
+  $('km').textContent = inn ? clock(ms) : num(m / 1000, 2);
   $('time').textContent = clock(ms);
   const w = T && TIPOS[kindOf(T)].wheels || !T && TIPOS[tipo].wheels; // en bici, moto y coche, velocidad media en vez de ritmo
   $('pacel').textContent = w ? 'Media, km/h' : 'min/km'; $('pace').textContent = w ? kmh(ms, m) : paceOf(ms, m);
@@ -860,23 +882,29 @@ function render() {
   $('up').textContent = Math.round(T ? T.up : 0);
 }
 function record(simulated) {
-  if (!simulated && (!window.isSecureContext || !navigator.geolocation)) return note('El navegador solo da acceso al GPS en direcciones https. Sube este archivo a un alojamiento https y ábrelo desde ahí.', 0);
+  const inn = !simulated && !!TIPOS[tipo].indoor;
+  if (!simulated && !inn && (!window.isSecureContext || !navigator.geolocation)) return note('El navegador solo da acceso al GPS en direcciones https. Sube este archivo a un alojamiento https y ábrelo desde ahí.', 0);
   if (simulated) useSim(simulated);
   sim = simulated ? { a: 0, timer: 0 } : null; simNow = Date.now();
   T = { id: Date.now(), name: '', tipo: simulated ? 'senderismo' : tipo, start: Date.now(), sim: simulated, ms: 0, dist: 0, up: 0, segs: [] };
   if (simulated) clearPos(); drawTrack(); follow = true; const near = TIPOS[kindOf(T)].zoom;
   note(simulated ? 'La simulación dura unos 25 segundos. Al terminar verás el relieve en 3D.' : '');
-  if (!simulated && NAT) note(`Puedes bloquear el móvil o cambiar de app: la grabación sigue.${NAT.unrestricted() ? '' : ' Si se corta, quita la restricción de batería desde Mis recorridos > Cuenta.'}`, 10);
+  if (inn) note(NAT ? 'Puedes bloquear el móvil: el tiempo sigue contando.' : 'Puedes bloquear el móvil: el tiempo sigue contando mientras no cierres la página.');
+  else if (!simulated && NAT) note(`Puedes bloquear el móvil o cambiar de app: la grabación sigue.${NAT.unrestricted() ? '' : ' Si se corta, quita la restricción de batería desde Mis recorridos > Cuenta.'}`, 10);
   else if (!simulated) note(navigator.wakeLock ? 'Mantén esta página abierta y a la vista: si bloqueas el móvil o cambias de app, deja de grabar.' : 'Tu navegador no puede mantener la pantalla encendida. Desactiva el bloqueo automático mientras grabas.', 10);
   resume(); aim(0, near);
 }
 function resume() {
   since = now(); newSeg = true; speed = null; follow = true; $('center').hidden = true;
-  $('gps').textContent = 'Buscando GPS…';
+  if (indoor(T)) T.segs.push([mark0(), mark0()]);
+  $('gps').textContent = indoor(T) ? '' : 'Buscando GPS…';
   go('rec'); gpsOn(); awake(true); persist();
 }
+// En interior, cada tramo entre pausas guarda solo sus horas, con la posición a cero
+const mark0 = () => [0, 0, null, Date.now()];
+const stretch = () => { if (T && state === 'rec' && indoor(T) && T.segs.length) T.segs[T.segs.length - 1][1] = mark0(); };
 function pause() {
-  pull();
+  pull(); stretch();
   T.ms = elapsed(); gpsOff(); awake(false); $('gps').textContent = '';
   go('pause'); persist();
 }
@@ -884,7 +912,8 @@ function reset() {
   T = null; sim = null; speed = null; save(CUR, null); clearPos(); drawTrack(); $('gps').textContent = ''; follow = true; go('idle');
 }
 function stop() {
-  if (T.dist < 10) { reset(); return note('Recorrido descartado: no había movimiento suficiente.'); }
+  const inn = indoor(T);
+  if (indoor(T) ? T.ms < 10000 : T.dist < 10) { reset(); return note(inn ? 'Descartado: no llegaba a 10 segundos.' : 'Recorrido descartado: no había movimiento suficiente.'); }
   T.segs = T.segs.filter(s => s.length > 1);
   T.name = T.sim ? SD.name : TIPOS[kindOf(T)].name + ' del ' + new Date(T.start).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
   const m = { ...metaOf(T), mod: Date.now() }, t = T; if (me && !T.sim) m.owner = me.uid;
@@ -942,7 +971,27 @@ function runs(a) {
   return o;
 }
 
+// Resumen de una sesión en interior: sin mapa ni perfil, con el pulso en grande
+function viewIn(t) {
+  T = t; f = 1; playing = tour = false; A = null; job++; R3?.dispose(); R3 = null;
+  clearPos(); drawTrack(); $('name').value = t.name; $('list').hidden = true; $('itime').textContent = clock(t.ms);
+  $('idist').value = t.dist ? num(t.dist / 1000, 2).replace(/,?0+$/, '').replace('.', '') : ''; pace(); go('view'); heart(); findPulse();
+}
+const pace = () => { const v = T.dist / T.ms * 3600; $('idl').textContent = !T.dist ? 'Lo que marca la bici' : v > 100 ? 'Revísala: sale demasiado rápido' : `Media, ${num(v, 1)} km/h`; };
+$('idist').oninput = () => {
+  const v = $('idist').value.trim().replace(',', '.'), k = v === '' ? 0 : Number(v), ok = Number.isFinite(k) && k >= 0 && k < 1000; $('idist').setAttribute('aria-invalid', !ok);
+  if (!ok) return void ($('idl').textContent = 'Escribe solo el número'); T.dist = Math.round(k * 1000); pace(); keep(T, true);
+};
+// Pulso a lo largo de la sesión
+function room() {
+  const hr = T.hr || [], el = $('room'); if (hr.length < 2) { el.innerHTML = `${icon('estatica', 96)}<p>${$('pulse').hidden ? 'Sesión en interior, sin mapa.' : 'Aquí verás tu pulso cuando lo añadas.'}</p>`; return; }
+  const W = 340, H = 220, end = Math.max(hr[hr.length - 1][0], 1), lo = Math.min(...hr.map(h => h[1])), hi = Math.max(...hr.map(h => h[1]), lo + 20), x = t => 34 + t / end * (W - 40), y = v => H - 26 - (v - lo) / (hi - lo) * (H - 50);
+  let d = ''; hr.forEach((h, i) => d += `${i && h[0] - hr[i - 1][0] <= HR_GAP ? 'L' : 'M'}${x(h[0]).toFixed(1)} ${y(h[1]).toFixed(1)}`);
+  const rows = [lo, Math.round((lo + hi) / 2), hi].map(v => `<line x1="34" x2="${W - 6}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff2e"/><text x="28" y="${y(v) + 4}" text-anchor="end">${v}</text>`).join('');
+  el.innerHTML = `<svg id="rch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pulso durante la sesión, entre ${lo} y ${hi} pulsaciones por minuto" font-size="12" fill="#fff">${rows}<path d="${d}" fill="none" stroke="#7fe0ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><text x="34" y="${H - 6}">0:00</text><text x="${W - 6}" y="${H - 6}" text-anchor="end">${clock(end * 1000)}</text></svg>`;
+}
 function view(t) {
+  if (indoor(t)) return viewIn(t);
   T = t; f = 1; playing = tour = false; A = analyse(t); if (t.sim) useSim(t.sim);
   clearPos(); drawTrack(); $('name').value = t.name; $('list').hidden = true; $('center').hidden = true;
   heart(); go('view'); paint(); requestAnimationFrame(fit); relief(); findPulse();
@@ -951,11 +1000,11 @@ function view(t) {
 // Llega de Health Connect, solo en la app. T.hr: [segundos desde el inicio, pulsaciones]. Se queda en el móvil: no se sube a la nube
 const HR_GAP = 150; // sin lecturas más de esto (segundos), no se inventa el pulso
 function heart() {
-  const hr = T.hr, el = $('pulse'), can = NAT?.pulseState && !T.sim ? NAT.pulseState() : 'no'; A.H = null; $('bpm').textContent = $('bavg').textContent = '';
-  el.hidden = !hr?.length && can === 'no'; el.toggleAttribute('data-off', !hr?.length); $('badd').hidden = !!hr?.length; $('bpm').hidden = !hr?.length;
+  const hr = T.hr, el = $('pulse'), can = NAT?.pulseState && !T.sim ? NAT.pulseState() : 'no'; if (A) A.H = null; $('bpm').textContent = $('bavg').textContent = '';
+  el.hidden = !hr?.length && can === 'no'; el.toggleAttribute('data-off', !hr?.length); $('badd').hidden = !!hr?.length; $('bpm').hidden = !hr?.length || !A;
   if (hr?.length) {
     let j = 0; // dos punteros: los puntos y las lecturas van en orden
-    A.H = A.P.map(p => {
+    if (A) A.H = A.P.map(p => {
       const t = (p.t - T.start) / 1000; while (j < hr.length - 1 && hr[j + 1][0] <= t) j++;
       const a = hr[j], b = hr[j + 1]; if (b && a[0] <= t && b[0] - a[0] <= HR_GAP) return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0] || 1);
       return Math.abs(a[0] - t) <= HR_GAP / 2 ? a[1] : null;
@@ -964,8 +1013,9 @@ function heart() {
     const inside = T.segs.map(g => [(g[0][3] - T.start) / 1000, (g[g.length - 1][3] - T.start) / 1000]), on = hr.filter(h => inside.some(([a, b]) => h[0] >= a && h[0] <= b)), use = on.length ? on : hr;
     let w = 0, sum = 0; use.forEach((h, i) => { const d = Math.max(1, Math.min(HR_GAP, (use[i + 1]?.[0] ?? h[0] + 1) - h[0])); w += d; sum += d * h[1]; });
     $('bavg').textContent = `Medio ${Math.round(sum / w)} · Máximo ${Math.max(...use.map(h => h[1]))}`;
-    A.hlo = Math.min(...use.map(h => h[1])); A.hhi = Math.max(...use.map(h => h[1]), A.hlo + 20);
+    if (A) A.hlo = Math.min(...use.map(h => h[1])), A.hhi = Math.max(...use.map(h => h[1]), A.hlo + 20);
   } else if (can !== 'no') { $('bavg').textContent = can === 'ok' ? 'Sin datos de pulso' : 'Pulso del reloj'; $('badd').textContent = can === 'ok' ? 'Buscar' : 'Añadir'; }
+  if (!A) room();
 }
 function hrPath() {
   if (!A.H) return ''; let d = '', pen = false;
@@ -1348,7 +1398,8 @@ $('close').onclick = () => { job++; playing = tour = false; R3?.dispose(); R3 = 
 $('mode').onclick = () => { if (R3) show3D($('three').hidden); else relief(); };
 $('again').onclick = () => { f = 1; replay(); };
 $('play').onclick = () => { if (playing) { playing = false; show(); } else replay(); };
-$('kbtn').onclick = () => $('kindv').hidden = !$('kindv').hidden;
+document.querySelector('#kindv [data-k=estatica]').hidden = true;
+$('kbtn').onclick = () => indoor(T) ? note('Una sesión en interior no se puede cambiar a otra actividad, porque no tiene recorrido.') : $('kindv').hidden = !$('kindv').hidden;
 $('zin').onclick = () => zoomBy(1); $('zout').onclick = () => zoomBy(-1);
 $('full').onclick = () => big(!document.body.classList.contains('big'));
 $('prof').onpointerdown = e => { $('prof').setPointerCapture(e.pointerId); scrub(e); };
@@ -1381,7 +1432,7 @@ function items() {
   show.forEach(m => {
     const b = document.createElement('button'), s = document.createElement('span');
     const n = document.createElement('b'); n.textContent = m.name; b.innerHTML = icon(kindOf(m), 28); b.firstChild.setAttribute('aria-hidden', 'false'); b.firstChild.setAttribute('role', 'img'); b.firstChild.setAttribute('aria-label', TIPOS[kindOf(m)].name); b.append(n);
-    s.textContent = `${new Date(m.start).toLocaleDateString('es-ES')} · ${num(m.dist / 1000, 2)} km · ${clock(m.ms)} · ${Math.round(m.up)} m de subida${me && !m.sim && m.sync !== m.mod ? ' · Sin subir' : ''}`;
+    s.textContent = `${new Date(m.start).toLocaleDateString('es-ES')} · ${indoor(m) && !m.dist ? '' : num(m.dist / 1000, 2) + ' km · '}${clock(m.ms)}${indoor(m) ? '' : ` · ${Math.round(m.up)} m de subida`}${me && !m.sim && m.sync !== m.mod ? ' · Sin subir' : ''}`;
     b.append(s); b.onclick = () => { kept = cal; openTrack(m); }; $('items').append(b);
   });
   $('cst').textContent = me ? cloudMsg : 'Guardados solo en este móvil.';
@@ -1613,7 +1664,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.hidden) { hiddenAt = Date.now(); persist(); return; }
   awake(true);
   const s = Math.round((Date.now() - hiddenAt) / 1000);
-  if (hiddenAt && s > GAP_S) note(`La página ha estado ${clock(s * 1000)} sin estar a la vista. Si te has movido, ese tramo sale punteado y no suma distancia.`, 12);
+  if (hiddenAt && s > GAP_S && !indoor(T)) note(`La página ha estado ${clock(s * 1000)} sin estar a la vista. Si te has movido, ese tramo sale punteado y no suma distancia.`, 12);
 });
 addEventListener('pagehide', persist);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && NAT && state === 'view' && !T.sim && !T.hr?.length) { heart(); findPulse(); show(); } });
@@ -1623,7 +1674,11 @@ if (NAT) setInterval(() => { if (!document.hidden) pull(); }, 1000);
 
 // ---------- Recuperar una grabación interrumpida ----------
 const cur = load(CUR), alive = !!NAT?.recording();
-if (alive || cur?.segs && (cur.segs.length || NAT)) {
+if (!alive && cur?.segs?.length && indoor(cur)) {
+  const away = Date.now() - cur.at; T = cur; // en interior el tiempo sigue contando aunque se cierre la app, hasta 3 horas
+  if (cur.on && away < 108e5) { T.ms += Math.max(0, away); since = Date.now(); go('rec'); persist(); }
+  else { state = 'pause'; go('pause'); persist(); note('He recuperado una sesión sin terminar. Puedes seguir o terminarla.', 12); }
+} else if (alive || cur?.segs && (cur.segs.length || NAT)) {
   T = cur?.segs ? cur : { id: NAT.startedAt(), name: '', tipo, start: NAT.startedAt(), sim: false, ms: 0, dist: 0, up: 0, segs: [], nat: 0 };
   const g = T.segs[T.segs.length - 1], z = g?.[g.length - 1]; newSeg = !z; lastFix = z ? z[3] : 0; altS = altRef = z ? z[2] : null;
   since = cur?.at || T.start;
