@@ -14,7 +14,7 @@
 @font-face{font-family:Lexend;font-weight:600;font-display:swap;src:url(lib/lexend-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Lexend;font-weight:800;font-display:swap;src:url(lib/lexend-latin-800-normal.woff2) format("woff2")}
 /* Panel coral = grabando. Panel oscuro = parado. Se distingue de un vistazo y a pleno sol.
-   Un solo código de color para esfuerzo, pendiente y pulso: crema es suave y violeta es duro. */
+   La pendiente va de verde (suave) a rojo (dura), pasando por naranja. El tiempo, de crema a violeta. */
 :root{color-scheme:dark;--ink:#14102a;--card:#221b42;--soft:#33295e;--sub:#d3ccec;--go:#ff8e72;--map:#f4f0e4;--r0:#ffe3b3;--r1:#ffb08a;--r2:#f2668b;--r3:#8f5bff;--nav:calc(76px + env(safe-area-inset-bottom,0px));--st:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
@@ -570,7 +570,7 @@ const TIPOS = {
   estatica: { name: 'Bici estática', indoor: true, max: 50, zoom: 16, wheels: true, gpx: 'cycling', d: 'M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M12 18v-3l-3 -3l5 -4l2 3h3 M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M2 21h20 M6 21v-6 M3.5 15h5' }
 };
 const LIVE = '#ff7d6b', DARK = '#17181a'; // la línea al repetir y su borde
-const COLORS = ['#ffe3b3', '#ffb08a', '#f2668b', '#8f5bff'], LIMITS = [8, 16, 25]; // colores según la pendiente (%)
+const COLORS = ['#34c25e', '#f5c23c', '#ff8a1f', '#e6283c'], LIMITS = [8, 16, 25]; // colores según la pendiente (%)
 const DEM_URL = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
 const TOPO_URL = (z, x, y) => `https://${'abc'[(x + y) % 3]}.tile.opentopomap.org/${z}/${x}/${y}.png`;
 // Foto aérea de España del Instituto Geográfico Nacional (numera las filas al revés)
@@ -921,9 +921,9 @@ if (window.maplibregl) try {
   base.splice(first, 0,
     { id: 'topo', type: 'raster', source: 'topo', layout: { visibility: 'none' } }, { id: 'foto', type: 'raster', source: 'foto', layout: { visibility: 'none' } },
     { id: 'radio', type: 'fill', source: 'radio', paint: { 'fill-color': '#1668e3', 'fill-opacity': .15 } },
-    { id: 'hueco', type: 'line', source: 'ruta', filter: only('hueco'), paint: { 'line-color': DARK, 'line-width': 3, 'line-dasharray': [1, 2.6] } },
-    { id: 'borde', type: 'line', source: 'ruta', filter: only('borde'), layout: cap, paint: { 'line-color': ['get', 'c'], 'line-width': 9.5 } },
-    { id: 'linea', type: 'line', source: 'ruta', filter: only('linea'), layout: cap, paint: { 'line-color': ['get', 'c'], 'line-width': 5 } });
+    { id: 'hueco', type: 'line', source: 'ruta', filter: only('hueco'), paint: { 'line-color': DARK, 'line-width': 2.6, 'line-dasharray': [1, 2.6] } },
+    { id: 'borde', type: 'line', source: 'ruta', filter: only('borde'), layout: cap, paint: { 'line-color': ['get', 'c'], 'line-width': 7.4 } },
+    { id: 'linea', type: 'line', source: 'ruta', filter: only('linea'), layout: cap, paint: { 'line-color': ['get', 'c'], 'line-width': 3.8 } });
   map = new maplibregl.Map({
     container: 'map', center: last ? [last[1], last[0]] : [-3.7, 40.2], zoom: last ? 14 : 4.8, minZoom: 2, maxZoom: 18.5, maxPitch: 0, dragRotate: false, pitchWithRotate: false, attributionControl: false, fadeDuration: 150, refreshExpiredTiles: false, pixelRatio: Math.min(devicePixelRatio, 2.5),
     style: { version: 8, glyphs: GLYPHS, layers: base, sources: { ...baseSrc(), sombra: demSrc(), topo: rasterSrc(['a', 'b', 'c'].map(s => `https://${s}.tile.opentopomap.org/{z}/{x}/{y}.png`), 17), foto: photoSrc(), ruta: { type: 'geojson', data: FC([]) }, radio: { type: 'geojson', data: FC([]) } } }
@@ -1498,7 +1498,7 @@ function kmTable() {
   let i = 0; const val = (arr, d) => { while (i < n - 2 && A.D[i + 1] < d) i++; const k = (d - A.D[i]) / (A.D[i + 1] - A.D[i] || 1); return arr[i] + (arr[i + 1] - arr[i]) * Math.max(0, Math.min(1, k)); };
   let s0 = 0, u0 = 0; for (let k = 0; k * st < L; k++) { const a = k * st, b = Math.min(L, a + st); if (b - a < .1) break; const s = val(A.S, b * 1000), u = val(A.U, b * 1000), s1 = b === L ? A.S[n - 1] : s, u1 = b === L ? A.U[n - 1] : u; R.push({ l: b - a < st - .01 ? num(b - a, 1) : num(b, 0), p: (s1 - s0) / (b - a), u: u1 - u0, g: (u1 - u0) / (b - a) / 10 }); s0 = s1; u0 = u1; }
   const sp = r => w ? 36e5 / r.p : r.p, top = Math.max(...R.map(sp)), m = p => { const s = Math.round(p / 1000); return s > 5999 ? '–' : `${Math.floor(s / 60)}:${two(s % 60)}`; };
-  el.innerHTML = `<h2>${st === 1 ? 'Kilómetro a kilómetro' : `Cada ${st} kilómetros`}</h2><div><span>km</span><span></span><span>subida</span><span>${w ? 'km/h' : 'min/km'}</span></div>` + R.map(r => `<div><b>${r.l}</b><i><u style="width:${Math.max(7, sp(r) / top * 100).toFixed(1)}%;background:linear-gradient(90deg,#ffe3b3,${ramp(A.ok ? r.g * 1.6 : 0)})"></u></i><span>${A.ok ? `+${num(r.u, 0)} m` : '–'}</span><b>${w ? num(36e5 / r.p, 1) : m(r.p)}</b></div>`).join('');
+  el.innerHTML = `<h2>${st === 1 ? 'Kilómetro a kilómetro' : `Cada ${st} kilómetros`}</h2><div><span>km</span><span></span><span>subida</span><span>${w ? 'km/h' : 'min/km'}</span></div>` + R.map(r => `<div><b>${r.l}</b><i><u style="width:${Math.max(7, sp(r) / top * 100).toFixed(1)}%;background:linear-gradient(90deg,${COLORS[0]},${ramp(A.ok ? r.g * 1.6 : 0)})"></u></i><span>${A.ok ? `+${num(r.u, 0)} m` : '–'}</span><b>${w ? num(36e5 / r.p, 1) : m(r.p)}</b></div>`).join('');
 }
 // Reparto del tiempo por zonas de pulso
 function zonCard() {
@@ -1869,10 +1869,10 @@ async function scene(a, H, photo) {
       };
       const one = (p, q, c, r) => { gl.bindBuffer(gl.ARRAY_BUFFER, dyn); gl.bufferSubData(gl.ARRAY_BUFFER, 0, new Float32Array([...p, ...q, ...hex(c)])); draw(dyn, 1, r); };
       const now = mixQ(at), tip = on && P[i].g === P[i + 1].g; // último tramo, a medias
-      draw(stat.dark, n, 6.2); if (tip) one(Q[i], now, DARK, 6.2);
-      draw(on ? stat.live : stat.slope, n, 4.2); if (tip) one(Q[i], now, LIVE, 4.2);
-      one(Q[0], Q[0], DARK, 9.5); one(Q[0], Q[0], '#4f8a3a', 7.5);
-      gl.disable(gl.DEPTH_TEST); one(now, now, '#ffffff', 11.5); one(now, now, LIVE, 7);
+      draw(stat.dark, n, 4.8); if (tip) one(Q[i], now, DARK, 4.8);
+      draw(on ? stat.live : stat.slope, n, 3.2); if (tip) one(Q[i], now, LIVE, 3.2);
+      one(Q[0], Q[0], DARK, 8.4); one(Q[0], Q[0], '#ffffff', 6.8); one(Q[0], Q[0], DARK, 3);
+      gl.disable(gl.DEPTH_TEST); one(now, now, '#ffffff', 10); one(now, now, LIVE, 6.2);
       gl.bindVertexArray(null);
     }
   };
@@ -1970,7 +1970,7 @@ function picture() {
   g.fillStyle = '#14102a'; g.fillRect(0, 0, 1080, 1350);
   const m = P.map(p => merc(p.la, p.lo, 0)), ext = k => m.reduce((r, v) => [Math.min(r[0], v[k]), Math.max(r[1], v[k])], [Infinity, -Infinity]);
   const [x0, x1] = ext(0), [y0, y1] = ext(1), z = Math.min(900 / (x1 - x0 || 1e-9), 700 / (y1 - y0 || 1e-9));
-  g.lineWidth = 13; g.lineJoin = g.lineCap = 'round';
+  g.lineWidth = 10; g.lineJoin = g.lineCap = 'round';
   seg.forEach(([a, b]) => { g.strokeStyle = COLORS[A.C[a]]; g.beginPath(); for (let i = a; i <= b; i++) g.lineTo(540 + (m[i][0] - (x0 + x1) / 2) * z, 430 + (m[i][1] - (y0 + y1) / 2) * z); g.stroke(); });
   if (A.ok) seg.forEach(([a, b]) => {
     const px = i => 80 + A.D[i] / A.len * 920; g.fillStyle = COLORS[A.C[a]]; g.beginPath(); g.moveTo(px(a), 1030);
@@ -2185,11 +2185,11 @@ let filt = 'todas'; const FK = ['senderismo', 'caminar', 'correr', 'bici', 'esta
 const monthOf = (t, add = 0) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth() + add, 1).getTime(); };
 const full = (t, o) => new Date(t).toLocaleDateString('es-ES', o), sumOf = (a, k) => a.reduce((s, m) => s + (m[k] || 0), 0);
 const hm = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${num(Math.floor(m / 60), 0)} h ${two(m % 60)}` : `${m} min`; };
-// Color del esfuerzo, de 0 (suave) a 32 (duro). El mismo para pendiente, pulso y tiempo
-const RAMP = [[0, '#ffe3b3'], [8, '#ffb08a'], [18, '#f2668b'], [32, '#8f5bff']];
-function ramp(v) {
-  for (let i = 1; i < RAMP.length; i++) if (v <= RAMP[i][0]) { const [a, c] = RAMP[i - 1], [b, d] = RAMP[i], k = Math.max(0, (v - a) / (b - a)), p = hex(c), q = hex(d); return '#' + p.map((x, n) => Math.round((x + (q[n] - x) * k) * 255).toString(16).padStart(2, '0')).join(''); }
-  return RAMP[3][1];
+// Color de la pendiente, de 0 a 28 %, y del tiempo en el calendario
+const RAMP = [[0, COLORS[0]], [4, COLORS[0]], [12, COLORS[1]], [20, COLORS[2]], [28, COLORS[3]]], TIME = [[0, '#ffe3b3'], [8, '#ffb08a'], [18, '#f2668b'], [32, '#8f5bff']];
+function ramp(v, S = RAMP) {
+  for (let i = 1; i < S.length; i++) if (v <= S[i][0]) { const [a, c] = S[i - 1], [b, d] = S[i], k = Math.max(0, (v - a) / (b - a)), p = hex(c), q = hex(d); return '#' + p.map((x, n) => Math.round((x + (q[n] - x) * k) * 255).toString(16).padStart(2, '0')).join(''); }
+  return S[S.length - 1][1];
 }
 $('fil').innerHTML = ['todas', ...FK].map(k => `<button data-f="${k}" aria-label="${k === 'todas' ? 'Todas' : TIPOS[k].name}">${k === 'todas' ? 'Todas' : icon(k, 24)}</button>`).join('');
 $('fil').onclick = e => { const k = e.target.closest('button')?.dataset.f; if (k) { filt = filt === k ? 'todas' : k; day = null; items(); } };
@@ -2237,7 +2237,7 @@ function calendar(ts) {
     for (let i = 0; i < 7; i++) {
       const t = plus(w, i), a = by.get(t); if (a) done += a.length; if (t < month || t >= end) { box.append(document.createElement('div')); continue; }
       const e = document.createElement(a ? 'button' : 'div'), n = new Date(t).getDate(); if (t === today) e.classList.add('now'); if (t > today) e.classList.add('fut');
-      if (a || t === today) { const s = document.createElement('span'); s.textContent = n; e.append(s); if (a) { const min = sumOf(a, 'ms') / 60000, z = Math.round(28 + Math.min(200, min) / 200 * 14); s.style.cssText = `width:${z}px;height:${z}px;background:${ramp(Math.min(200, min) / 200 * 22)}`; if (a.length > 1) { const c = document.createElement('em'); c.textContent = a.length; s.append(c); } } } else e.textContent = n;
+      if (a || t === today) { const s = document.createElement('span'); s.textContent = n; e.append(s); if (a) { const min = sumOf(a, 'ms') / 60000, z = Math.round(28 + Math.min(200, min) / 200 * 14); s.style.cssText = `width:${z}px;height:${z}px;background:${ramp(Math.min(200, min) / 200 * 22, TIME)}`; if (a.length > 1) { const c = document.createElement('em'); c.textContent = a.length; s.append(c); } } } else e.textContent = n;
       if (a) {
         const k = [...new Set(a.slice().reverse().map(kindOf))]; if (!a.some(fits)) e.style.opacity = .16;
         e.dataset.d = t; e.setAttribute('aria-pressed', t === day); e.setAttribute('aria-label', `${full(t, { weekday: 'long', day: 'numeric', month: 'long' })}: ${a.length === 1 ? '1 actividad' : a.length + ' actividades'}, ${k.map(v => TIPOS[v].name.toLowerCase()).join(', ')}`);
