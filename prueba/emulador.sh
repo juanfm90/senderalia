@@ -16,11 +16,8 @@ for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb 
 adb shell settings put secure location_mode 3; adb shell svc power stayon false
 adb shell pm grant $P android.permission.health.WRITE_HEART_RATE && echo "escritura concedida"
 adb shell pm list packages | grep -i health
-adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 8; anda 6; textos inicio; toca Grabar; anda 40
-adb shell input tap 540 2218; sleep 3; adb shell input tap 803 2218; sleep 30; foto h0-resumen
-adb shell am start -n $P/.Semilla; sleep 5; adb logcat -d -s SEMILLA | tail -3
-adb shell am start -n $P/.MainActivity; sleep 5; foto h1-boton; textos resumen; toca "Añadir"; sleep 6; foto h2-permiso; textos permiso
-toca "Get started"; sleep 5; foto h3-lista; textos lista; toca "Allow all"; sleep 2; foto h4-marcado; textos marcado
-toca Allow; sleep 8; foto h5-pulso; textos "con pulso"; adb shell dumpsys package $P | grep "READ_HEART" | tail -2
-adb shell am force-stop $P; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 8; adb shell input tap 910 218; sleep 3; adb shell input tap 540 720; sleep 15; foto h6-reabierto
+adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 8; anda 6; textos inicio; adb shell pm grant $P android.permission.health.READ_HEART_RATE
+toca "Bici estática"; sleep 1; toca Grabar; sleep 3; foto h0-marcha; adb shell input keyevent KEYCODE_SLEEP; sleep 90; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 4; foto h1-tras-bloqueo
+adb shell am start -n $P/.Semilla; sleep 25; adb logcat -d -s SEMILLA | tail -2; adb shell am start -n $P/.MainActivity; sleep 3
+adb shell input tap 540 2218; sleep 3; adb shell input tap 803 2218; sleep 8; foto h2-resumen; textos resumen; toca Actualizar; sleep 6; foto h3-actualizado; textos actualizado
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin|android|Caused|	at io.github)|chromium: .*(Uncaught|CONSOLE)|HealthConnect.*(rror|xception)" | cut -c1-300 | sort | uniq -c | tail -15
