@@ -5,13 +5,18 @@ import android.Manifest.permission.ACCESS_FINE_LOCATION
 import android.Manifest.permission.POST_NOTIFICATIONS
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
+import android.content.ContentValues
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.location.LocationManager
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.os.PowerManager
+import android.provider.MediaStore
 import android.provider.Settings
 import android.util.Base64
 import android.view.ViewGroup.LayoutParams
@@ -32,6 +37,9 @@ import androidx.core.location.LocationManagerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
+import java.io.File
+import java.io.FileOutputStream
+import kotlin.concurrent.thread
 
 /** Muestra Senderalia (la misma web, incluida en la app) y le presta la grabación nativa. */
 class MainActivity : ComponentActivity() {
@@ -125,6 +133,28 @@ class MainActivity : ComponentActivity() {
 
     private fun js(code: String) = web.evaluateJavascript(code, null)
 
+    private class Export(val name: String, val mime: String)
+    private var export: Export? = null
+    private val part get() = File(cacheDir, "exportar")
+
+    private fun toGallery() {
+        val e = export!!
+        val v = ContentValues().apply { put(MediaStore.Video.Media.DISPLAY_NAME, e.name); put(MediaStore.Video.Media.MIME_TYPE, e.mime) }
+        if (Build.VERSION.SDK_INT >= 29) {
+            v.put(MediaStore.Video.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MOVIES}/Senderalia")
+            v.put(MediaStore.Video.Media.IS_PENDING, 1)
+            val uri = contentResolver.insert(MediaStore.Video.Media.EXTERNAL_CONTENT_URI, v)!!
+            try {
+                contentResolver.openOutputStream(uri)!!.use { o -> part.inputStream().use { it.copyTo(o) } }
+                contentResolver.update(uri, ContentValues().apply { put(MediaStore.Video.Media.IS_PENDING, 0) }, null, null)
+            } catch (x: Exception) { contentResolver.delete(uri, null, null); throw x }
+        } else { // sin permiso de almacenamiento, los Android antiguos solo dejan escribir en la carpeta propia de la app
+            val to = File(getExternalFilesDir(Environment.DIRECTORY_MOVIES)!!, e.name)
+            part.copyTo(to, overwrite = true)
+            MediaScannerConnection.scanFile(this, arrayOf(to.path), arrayOf(e.mime), null)
+        }
+    }
+
     /** Lo que la web puede pedir a la app */
     inner class Bridge {
         /** Empieza a grabar o sigue tras una pausa. Con reset borra los puntos de la grabación anterior. */
@@ -162,6 +192,20 @@ class MainActivity : ComponentActivity() {
                 val i = Intent(Intent.ACTION_CREATE_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType(mime).putExtra(Intent.EXTRA_TITLE, name)
                 try { createFile.launch(i) } catch (e: ActivityNotFoundException) { toSave = null; Toast.makeText(this@MainActivity, "Este móvil no puede guardar archivos", Toast.LENGTH_LONG).show() }
             }
+        }
+
+        /** Vídeos: llegan a trozos, porque enteros no caben en una llamada, y acaban en la galería */
+        @JavascriptInterface
+        fun saveOpen(name: String, mime: String) { export = Export(name, mime); part.delete() }
+        @JavascriptInterface
+        fun savePart(base64: String) = runCatching { FileOutputStream(part, true).use { it.write(Base64.decode(base64, Base64.DEFAULT)) } }.isSuccess
+        @JavascriptInterface
+        fun saveClose() { thread { val ok = runCatching { toGallery() }.isSuccess; part.delete(); runOnUiThread { js("videoSaved($ok)") } } }
+
+        /** Pone la pantalla en horizontal, aunque el giro automático esté apagado */
+        @JavascriptInterface
+        fun rotate(on: Boolean) = runOnUiThread {
+            requestedOrientation = if (on) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
 
         @JavascriptInterface

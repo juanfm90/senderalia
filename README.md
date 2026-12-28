@@ -14,7 +14,8 @@ Es una app web, `index.html`, y también una app Android que graba con el móvil
 - **Muestra los datos:** distancia, tiempo, ritmo, velocidad, altitud, pendiente y subida acumulada.
 - **Enseña la ruta en 3D**, con la línea coloreada según la pendiente y los nombres de pueblos, picos y ríos.
 - **Repite la actividad** con el mapa en grande y el perfil de altitud debajo, volando detrás de ti o con el norte arriba, y con botones para acercar y alejar.
-- **Exporta** en GPX (para Strava, Garmin o Wikiloc) y como imagen para compartir.
+- **Exporta** en GPX (para Strava, Garmin o Wikiloc), como imagen y como vídeo del recorrido en 3D, sin botones. En la app Android, el vídeo va a la galería.
+- **Amplía las gráficas** a pantalla completa, también al girar el móvil, y pellizca para ver un tramo.
 - **Bici estática:** sesión libre, por tiempo o por intervalos, con avisos en cada cambio. Guarda la distancia que escribas y muestra tu pulso.
 - **Calorías estimadas** con tu peso: por ritmo y desnivel a pie, y por el pulso en bici si lo hay.
 - **Zonas de pulso** configurables, con el tiempo que pasas en cada una en la bici estática.
@@ -118,6 +119,8 @@ Al principio del código de `index.html` hay un bloque llamado «Ajustes que pue
 
 ## Créditos
 
+En los mapas, las fuentes se pliegan en el botón «i» a los 5 segundos. No lo quites: las licencias piden que se puedan consultar.
+
 **Mapas y datos**
 
 - Mapa propio y nombres: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://openmaptiles.org), con datos de © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL
@@ -134,6 +137,7 @@ Las librerías están en `lib/`, con sus licencias.
 
 - [MapLibre GL JS](https://maplibre.org), BSD de 3 cláusulas
 - [maplibre-contour](https://github.com/onthegomap/maplibre-contour), BSD de 3 cláusulas
+- [mp4-muxer](https://github.com/Vanilagy/mp4-muxer), MIT
 - Iconos de actividad: [Tabler Icons](https://tabler.io/icons), MIT
 - [Firebase JavaScript SDK](https://github.com/firebase/firebase-js-sdk), Apache 2.0
 - Tipografías Lexend y Noto Sans, SIL Open Font License
