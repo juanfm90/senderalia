@@ -161,6 +161,13 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface
         fun unrestricted() = getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)
 
+        /** Pantalla encendida mientras la app guía una sesión en interior */
+        @JavascriptInterface
+        fun keepScreen(on: Boolean) = runOnUiThread {
+            val f = android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            if (on) window.addFlags(f) else window.clearFlags(f)
+        }
+
         /** Pulso del reloj, a través de Health Connect */
         @JavascriptInterface fun pulseState() = Pulse.state(this@MainActivity)
         @JavascriptInterface fun askPulse() = runOnUiThread { this@MainActivity.askPulse.launch(Pulse.PERMISSION) }

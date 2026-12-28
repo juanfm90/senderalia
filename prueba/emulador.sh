@@ -17,7 +17,8 @@ adb shell settings put secure location_mode 3; adb shell svc power stayon false
 adb shell pm grant $P android.permission.health.WRITE_HEART_RATE && echo "escritura concedida"
 adb shell pm list packages | grep -i health
 adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 8; anda 6; textos inicio; adb shell pm grant $P android.permission.health.READ_HEART_RATE
-toca "Bici estática"; sleep 1; toca Grabar; sleep 3; foto h0-marcha; adb shell input keyevent KEYCODE_SLEEP; sleep 90; adb shell input keyevent KEYCODE_WAKEUP; adb shell wm dismiss-keyguard; sleep 4; foto h1-tras-bloqueo
-adb shell am start -n $P/.Semilla; sleep 25; adb logcat -d -s SEMILLA | tail -2; adb shell am start -n $P/.MainActivity; sleep 3
-adb shell input tap 540 2218; sleep 3; adb shell input tap 803 2218; sleep 8; foto h2-resumen; textos resumen; toca Actualizar; sleep 6; foto h3-actualizado; textos actualizado
+toca "Bici estática"; sleep 1; toca Intervalos; sleep 1; for i in 1 2 3 4 5; do toca "Menos calentamiento" >/dev/null; done; for i in 1 2 3 4 5; do toca "Menos fuerte" >/dev/null; done; foto h0-config; textos config
+toca "Configurar mis zonas de pulso"; sleep 2; adb shell input tap 280 560; sleep 1; adb shell input text 41; sleep 1; adb shell input keyevent 111; sleep 1; foto h1-zonas; toca Guardar; sleep 1
+toca Grabar; sleep 4; foto h2-marcha; echo "pantalla encendida: $(adb shell dumpsys window windows | grep -A25 "$P/" | grep -c 'KEEP_SCREEN_ON')"; sleep 100; foto h3-luego; echo "vibraciones: $(adb shell dumpsys vibrator_manager | grep -c "$P")"
+adb shell am start -n $P/.Semilla; sleep 25; adb shell am start -n $P/.MainActivity; sleep 3; adb shell input tap 540 2218; sleep 2; echo "pantalla encendida en pausa: $(adb shell dumpsys window windows | grep -A25 "$P/" | grep -c 'KEEP_SCREEN_ON')"; adb shell input tap 803 2218; sleep 8; foto h4-resumen; textos resumen
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin|android|Caused|	at io.github)|chromium: .*(Uncaught|CONSOLE)|HealthConnect.*(rror|xception)" | cut -c1-300 | sort | uniq -c | tail -15
