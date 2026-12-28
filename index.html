@@ -81,11 +81,43 @@ body.big #box{margin:0 auto}
 #box{background:#26282b;border-radius:10px;padding:8px 8px 6px;margin-bottom:10px}
 #prof{display:block;width:100%;height:92px;touch-action:none;cursor:ew-resize}
 #key{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 8px;font-size:13px;margin-top:4px}
-#room{position:absolute;inset:0;z-index:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:64px 24px 24px;background:#26282b;text-align:center}
-#room p{max-width:300px;margin:0}
-#room .ico{margin:0}
-#rch{position:absolute;inset:76px 16px 14px;width:calc(100% - 32px);height:calc(100% - 90px)}
-body[data-in] :is(#map,#mcred,#three,#topl,#low,#zoom,#layer,#two,#prof,#key,#sum>dl,#again,#png,#gpx),body[data-clock] :is(#live dl,#big small){display:none!important}
+#room{position:absolute;inset:0;z-index:800;display:flex;flex-direction:column;justify-content:safe center;gap:14px;overflow-y:auto;padding:68px 16px 16px;background:#26282b}
+#room>*{flex:none;width:100%;max-width:560px;margin-inline:auto}
+#room p{margin-block:0}
+#room .row button{padding-inline:4px}
+#rch{display:block;height:auto}
+#room .mid{text-align:center}
+#room [aria-pressed=true]{background:#fff;color:var(--ink)}
+#steps{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+#steps div{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px;text-align:center;font-variant-numeric:tabular-nums}
+#steps span{grid-column:1/-1;font-size:14px;text-align:left}
+#steps button{min-height:44px;padding:0}
+#steps svg{display:block;margin:auto}
+#steps b{padding-top:3px;font-size:17px;white-space:nowrap}
+@media(max-width:359px){#steps{column-gap:10px}#steps div{grid-template-columns:38px 1fr 38px;gap:2px}#steps b{font-size:15px}#zf label{grid-template-columns:12px 1fr 62px 48px;gap:8px;font-size:14px}#zf input{padding-inline:8px}}
+#phase{font-size:22px;font-weight:700;line-height:1.25}
+#left{font-size:clamp(72px,26vw,112px);font-weight:700;line-height:1;padding-top:.1em;font-variant-numeric:tabular-nums}
+#bar{display:flex;gap:2px;height:20px;position:relative}
+#bar i{display:block;border-radius:3px;min-width:2px;background:var(--c);opacity:.42}
+#bar i.on{opacity:1}
+#cur{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;border-radius:2px;background:#fff}
+.zt{display:grid;gap:6px;font-size:15px;font-variant-numeric:tabular-nums}
+.zt div{display:grid;grid-template-columns:12px 1fr auto auto;align-items:center;gap:10px;position:relative;padding:5px 10px 3px;border-radius:6px;background:#ffffff0d;overflow:hidden}
+.zt i{width:12px;height:12px;margin-top:-2px;border-radius:3px;background:var(--c)}
+.zt u{position:absolute;left:0;bottom:0;height:3px;background:var(--c)}
+.zt b{min-width:44px;text-align:right}
+.zt .want{background:#ffffff2e}
+#zones .f{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-bottom:12px}
+#zones label{display:block;font-size:15px}
+#zones input{display:block;width:100%;min-height:48px;margin-top:4px;padding:6px 12px 2px;border:0;border-radius:10px;background:var(--soft);font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+#zones h2{margin:24px auto 8px;font-size:18px}
+#zf{display:grid;gap:8px}
+#zf label{display:grid;grid-template-columns:12px 1fr 84px 76px;align-items:center;gap:10px}
+#zf input{margin:0}
+#zf i{width:12px;height:12px;border-radius:3px;background:var(--c)}
+#zones .row{margin-top:20px}
+#zones .hint{font-size:15px;line-height:1.45}
+body[data-in] :is(#map,#mcred,#three,#topl,#low,#zoom,#layer,#two,#prof,#key,#sum>dl,#again,#png,#gpx),body[data-clock] :is(#live dl,#big small,#gps,#layer,#low),body[data-clock][data-s=idle] :is(#big,#simt,#simt+.row){display:none!important}
 body[data-clock] #live{padding-bottom:14px}
 #ipair{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:end;margin-block:6px 12px}
 #ipair p{margin:4px 0 0;font-size:14px;line-height:1.3}
@@ -110,9 +142,9 @@ body[data-s=rec] .main{background:#fff;color:var(--red)}
 #simt{margin:12px 0 6px;font-size:15px}
 [data-sim]{font-size:15px;line-height:1.2;padding-inline:8px}
 
-#list,#acct{position:fixed;inset:0;z-index:2000;overflow-y:auto;background:var(--ink);padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px}
-#list>*,#acct>*{max-width:640px;margin-inline:auto}
-#list header,#acct header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+#list,#acct,#zones{position:fixed;inset:0;z-index:2000;overflow-y:auto;background:var(--ink);padding:calc(16px + env(safe-area-inset-top,0px)) 16px 32px}
+#list>*,#acct>*,#zones>*{max-width:640px;margin-inline:auto}
+#list header,#acct header,#zones header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
 h1{font-size:28px;line-height:1.1;margin:0}
 #acct{z-index:2100}
 #acct label{display:block;margin-top:14px;font-weight:700}
@@ -247,6 +279,16 @@ body[data-s=view] #topl{flex-wrap:wrap;max-width:240px}
   <div id="maps" hidden><h2>Mapas sin conexión</h2><div id="mapl"></div></div>
 </section>
 
+<section id="zones" hidden>
+  <header><h1>Zonas de pulso</h1><button id="zback">Volver</button></header>
+  <p class="hint">Sirven para ver cuánto tiempo pasas en cada intensidad. Si ya las tienes en Garmin Connect, copia aquí los mismos números.</p>
+  <div class="f"><label>Tu edad<input id="zage" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label><label>Pulso máximo<input id="zmax" type="text" inputmode="numeric" maxlength="3" autocomplete="off"></label></div>
+  <p class="hint">Si no sabes tu máximo, escribe tu edad y se calcula como 220 menos la edad. Es solo una estimación: puede fallar en 10 pulsaciones o más.</p>
+  <h2>Pulsaciones de cada zona</h2>
+  <div id="zf"></div>
+  <p id="zmsg" class="hint" role="alert"></p>
+  <div class="row"><button id="zdel">Quitar zonas</button><button id="zsave" class="main">Guardar</button></div>
+</section>
 <section id="acct" hidden>
   <header><h1>Tu cuenta</h1><button id="aback">Volver</button></header>
   <p id="lmsg" role="alert"></p>
@@ -387,7 +429,7 @@ const indoor = t => !!TIPOS[kindOf(t)].indoor;
 const icon = (k, n = 24) => `<svg class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TIPOS[k].d}"/></svg>`;
 for (const box of ['kinds', 'kindv']) for (const k in TIPOS) {
   const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = icon(k, 26); b.setAttribute('aria-label', TIPOS[k].name); b.title = TIPOS[k].name; $(box).append(b);
-  b.onclick = () => { if (state === 'view') { T.tipo = k; keep(T, true); $('kindv').hidden = true; show(); } else { tipo = k; save('trazada.tipo', k); render(); } kinds(); };
+  b.onclick = () => { if (state === 'view') { T.tipo = k; keep(T, true); $('kindv').hidden = true; show(); } else { tipo = k; save('trazada.tipo', k); render(); stage(); } kinds(); };
 }
 function kinds() {
   const v = state === 'view', k = v ? kindOf(T) : tipo;
@@ -807,7 +849,7 @@ window.nativeError = code => {
 };
 // Botón Atrás de Android: cierra lo que esté abierto
 window.nativeBack = () => {
-  const b = !$('acct').hidden ? 'aback' : !$('list').hidden ? 'back' : state === 'view' ? 'close' : ''; if (b) $(b).click();
+  const b = !$('zones').hidden ? 'zback' : !$('acct').hidden ? 'aback' : !$('list').hidden ? 'back' : state === 'view' ? 'close' : ''; if (b) $(b).click();
   return !!b;
 };
 function gpsOn() {
@@ -834,6 +876,7 @@ function gpsOff() {
 }
 async function awake(on) {
   try {
+    if (NAT?.keepScreen) NAT.keepScreen(!!on && !!T && indoor(T)); // al pedalear, la pantalla se queda encendida
     if (NAT && on && !sim) return; // la app graba aunque se apague la pantalla
     if (!on) { await lock?.release(); lock = null; }
     else if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen');
@@ -858,8 +901,7 @@ function go(s) {
   state = s; document.body.dataset.s = s;
   document.querySelectorAll('[data-for]').forEach(e => e.hidden = e.dataset.for !== s);
   $('st').textContent = { idle: 'Senderalia', rec: 'Grabando', pause: 'En pausa', view: '' }[s] + (T?.sim && s !== 'view' && s !== 'idle' ? ' (simulado)' : '');
-  const v = s === 'view', inn = !!T && s !== 'idle' && indoor(T); document.body.toggleAttribute('data-in', inn); $('room').hidden = !inn; $('ind').hidden = !inn;
-  if (inn && !v) $('room').innerHTML = `${icon('estatica', 96)}<p>Sin GPS. Al terminar podrás escribir la distancia${NAT ? ' y añadir el pulso del reloj' : ''}.</p>`;
+  const v = s === 'view', inn = !!T && s !== 'idle' && indoor(T); document.body.toggleAttribute('data-in', inn); $('ind').hidden = !inn;
   $('state').hidden = $('live').hidden = $('layer').hidden = v; $('title').hidden = $('sum').hidden = $('close').hidden = $('full').hidden = !v;
   if (!v) { big(false); show3D(false); $('mode').hidden = $('skin').hidden = true; }
   $('zoom').hidden = !v; $('kbtn').hidden = !v; $('kindv').hidden = true; kinds();
@@ -867,13 +909,13 @@ function go(s) {
   $('del').textContent = 'Borrar';
   tour = false; ways(); $('center').textContent = 'Centrar';
   if (s === 'idle') { follow = true; $('center').hidden = true; } else unlook();
-  layout(); render(); if (s === 'idle') locate();
+  layout(); render(); stage(); if (s === 'idle') locate();
 }
 function render() {
   if (state === 'view') return;
   const ms = elapsed(), m = T ? T.dist : 0, avg = state === 'pause';
   const inn = T ? indoor(T) : !!TIPOS[tipo].indoor; document.body.toggleAttribute('data-clock', inn);
-  $('km').textContent = inn ? clock(ms) : num(m / 1000, 2);
+  $('km').textContent = inn ? clock(ms) : num(m / 1000, 2); if (T && inn) coach();
   $('time').textContent = clock(ms);
   const w = T && TIPOS[kindOf(T)].wheels || !T && TIPOS[tipo].wheels; // en bici, moto y coche, velocidad media en vez de ritmo
   $('pacel').textContent = w ? 'Media, km/h' : 'min/km'; $('pace').textContent = w ? kmh(ms, m) : paceOf(ms, m);
@@ -887,15 +929,16 @@ function record(simulated) {
   if (!simulated && !inn && (!window.isSecureContext || !navigator.geolocation)) return note('El navegador solo da acceso al GPS en direcciones https. Sube este archivo a un alojamiento https y ábrelo desde ahí.', 0);
   if (simulated) useSim(simulated);
   sim = simulated ? { a: 0, timer: 0 } : null; simNow = Date.now();
-  T = { id: Date.now(), name: '', tipo: simulated ? 'senderismo' : tipo, start: Date.now(), sim: simulated, ms: 0, dist: 0, up: 0, segs: [] };
+  T = { id: Date.now(), name: '', tipo: simulated ? 'senderismo' : tipo, start: Date.now(), sim: simulated, ms: 0, dist: 0, up: 0, segs: [], ...(inn && ses.kind !== 'libre' ? { plan: { ...ses } } : {}) };
   if (simulated) clearPos(); drawTrack(); follow = true; const near = TIPOS[kindOf(T)].zoom;
   note(simulated ? 'La simulación dura unos 25 segundos. Al terminar verás el relieve en 3D.' : '');
-  if (inn) note(NAT ? 'Puedes bloquear el móvil: el tiempo sigue contando.' : 'Puedes bloquear el móvil: el tiempo sigue contando mientras no cierres la página.');
+  if (inn) note(T.plan ? 'La pantalla se queda encendida para guiarte. Si la bloqueas, el tiempo sigue, pero no pita.' : `Puedes bloquear el móvil: el tiempo sigue contando${NAT ? '' : ' mientras no cierres la página'}.`);
   else if (!simulated && NAT) note(`Puedes bloquear el móvil o cambiar de app: la grabación sigue.${NAT.unrestricted() ? '' : ' Si se corta, quita la restricción de batería desde Mis recorridos > Cuenta.'}`, 10);
   else if (!simulated) note(navigator.wakeLock ? 'Mantén esta página abierta y a la vista: si bloqueas el móvil o cambias de app, deja de grabar.' : 'Tu navegador no puede mantener la pantalla encendida. Desactiva el bloqueo automático mientras grabas.', 10);
   resume(); aim(0, near);
 }
 function resume() {
+  if (indoor(T)) sound();
   since = now(); newSeg = true; speed = null; follow = true; $('center').hidden = true;
   if (indoor(T)) T.segs.push([mark0(), mark0()]);
   $('gps').textContent = indoor(T) ? '' : 'Buscando GPS…';
@@ -972,6 +1015,92 @@ function runs(a) {
   return o;
 }
 
+// ---------- Zonas de pulso ----------
+// Los mismos porcentajes del pulso máximo que usa Garmin de serie. Se guardan solo en este móvil: { max, z: [inicio de cada zona] }
+const ZONES = [['Calentamiento', '#a9b2bd', .5], ['Suave', '#56b0ff', .6], ['Aeróbica', '#52cf8e', .7], ['Umbral', '#ffae45', .8], ['Máxima', '#ff6b66', .9]];
+const goodZ = f => !!f && [f.max, ...f.z || []].length === 6 && [...f.z, f.max].every((v, i, a) => Number.isInteger(v) && v >= 30 && v <= 250 && (!i || v > a[i - 1]));
+let fc = load('trazada.fc'); if (!goodZ(fc)) fc = null;
+const zoneOf = v => { let k = -1; fc.z.forEach((z, i) => { if (v >= z) k = i; }); return k; }; // −1: por debajo de la zona 1
+const range = i => `${fc.z[i]}–${i < 4 ? fc.z[i + 1] - 1 : fc.max}`;
+const readZ = () => ({ max: Math.round(+$('zmax').value), z: [...document.querySelectorAll('#zf input')].map(e => Math.round(+e.value)) });
+function tos() { const f = readZ(); document.querySelectorAll('#zf span').forEach((e, i) => { const t = i < 4 ? f.z[i + 1] - 1 : f.max; e.textContent = t > 0 ? `a ${t}` : ''; }); }
+const spread = () => { const m = +$('zmax').value; if (m >= 100 && m <= 250) { document.querySelectorAll('#zf input').forEach((e, i) => e.value = Math.round(m * ZONES[i][2])); tos(); } };
+$('zf').innerHTML = ZONES.map(([n, c], i) => `<label style="--c:${c}"><i></i><b>${i + 1}. ${n}</b><input type="text" inputmode="numeric" maxlength="3" autocomplete="off" aria-label="Zona ${i + 1}, ${n}: desde"><span></span></label>`).join('');
+$('zf').oninput = tos; $('zmax').oninput = spread;
+$('zage').oninput = () => { const a = +$('zage').value; if (a >= 10 && a <= 100) { $('zmax').value = 220 - a; spread(); } };
+function setZones() {
+  $('zage').value = ''; $('zmsg').textContent = ''; $('zmax').value = fc?.max || ''; document.querySelectorAll('#zf input').forEach((e, i) => e.value = fc?.z[i] || ''); tos(); $('zdel').hidden = !fc; $('zones').hidden = false; $('zones').scrollTop = 0;
+}
+$('zback').onclick = () => { $('zones').hidden = true; };
+const newZ = f => { fc = f; save('trazada.fc', f); $('zones').hidden = true; stage(); };
+$('zsave').onclick = () => { const f = readZ(); goodZ(f) ? newZ(f) : $('zmsg').textContent = 'Revisa los números: cada zona tiene que empezar más arriba que la anterior y la última, por debajo del máximo.'; };
+$('zdel').onclick = () => newZ(null);
+
+// ---------- Sesión de bici estática ----------
+// La pantalla que en las rutas ocupa el mapa: antes, eliges la sesión; durante, te guía; después, el pulso
+const PLANS = { libre: 'Libre', tiempo: 'Tiempo', series: 'Intervalos' }, mm = t => t < 60 ? `${t} s` : t % 60 ? clock(t * 1000) : `${t / 60} min`;
+const STEPS = { goal: ['Duración', 5, 240, 5, 60], warm: ['Calentamiento', 0, 30, 1, 60], reps: ['Repeticiones', 1, 40, 1, 1], hard: ['Fuerte', 10, 600, 10, 1], easy: ['Suave', 10, 600, 10, 1], cool: ['Vuelta a la calma', 0, 30, 1, 60] }; // nombre, mínimo, máximo, paso, segundos por unidad
+let ses = { kind: 'libre', goal: 30, warm: 5, reps: 8, hard: 60, easy: 90, cool: 5, ...load('trazada.plan') };
+if (!PLANS[ses.kind]) ses.kind = 'libre';
+// Fases de una sesión: [nombre, segundos, zona orientativa]
+function phases(p) {
+  if (p?.kind === 'tiempo') return [['Objetivo', p.goal * 60, null]];
+  if (p?.kind !== 'series') return [];
+  const a = []; if (p.warm) a.push(['Calentamiento', p.warm * 60, 0]);
+  for (let i = 1; i <= p.reps; i++) { a.push([`Fuerte ${i} de ${p.reps}`, p.hard, 3]); if (i < p.reps || !p.cool) a.push([`Suave ${i} de ${p.reps}`, p.easy, 1]); }
+  if (p.cool) a.push(['Vuelta a la calma', p.cool * 60, 0]); return a;
+}
+const lasts = f => f.reduce((s, x) => s + x[1], 0), pm = d => `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const zcol = z => z == null ? '#7fe0ff' : ZONES[z][1];
+const barOf = f => `<div id="bar" aria-hidden="true">${f.map(x => `<i style="--c:${zcol(x[2])};flex:${x[1]} 1 0"></i>`).join('')}</div>`;
+const table = (want, t) => { const all = t && t.reduce((a, b) => a + b, 0) || 1; return `<div class="zt">${ZONES.map(([n, c], i) => `<div style="--c:${c}"${want === i ? ' class="want"' : ''}><i></i><span>${i + 1}. ${n}</span><span>${range(i)} ppm</span>${t ? `<b>${clock(t[i + 1] * 1000)}</b><u style="width:${(t[i + 1] / all * 100).toFixed(1)}%"></u>` : ''}</div>`).reverse().join('')}</div>`; };
+const zbtn = () => `<button data-act="zones">${fc ? 'Cambiar mis zonas de pulso' : 'Configurar mis zonas de pulso'}</button>`;
+let lastSec = null;
+function stage() {
+  const inn = T ? indoor(T) : state === 'idle' && !!TIPOS[tipo].indoor, el = $('room'); el.hidden = !inn; if (!inn || state === 'view') return inn && room();
+  if (state === 'idle') {
+    const f = phases(ses), k = { libre: [], tiempo: ['goal'], series: ['warm', 'cool', 'reps', 'hard', 'easy'] }[ses.kind], old = visible().find(indoor);
+    el.innerHTML = `<div class="row" role="group" aria-label="Tipo de sesión">${Object.entries(PLANS).map(([v, n]) => `<button data-plan="${v}" aria-pressed="${v === ses.kind}">${n}</button>`).join('')}</div>`
+      + (k.length ? `<div id="steps">${k.map(n => { const [l, , , , u] = STEPS[n], v = n === 'reps' ? ses[n] : u === 60 ? `${ses[n]} min` : mm(ses[n]); return `<div><span>${l}</span><button data-step="${n}" data-d="-1" aria-label="Menos ${l.toLowerCase()}">${pm('M5 12h14')}</button><b>${v}</b><button data-step="${n}" data-d="1" aria-label="Más ${l.toLowerCase()}">${pm('M12 5v14M5 12h14')}</button></div>`; }).join('')}</div>` : '<p>Pedalea sin plan. Verás el tiempo y tus zonas de pulso como referencia.</p>')
+      + (ses.kind === 'series' ? `${barOf(f)}<p>En total, ${mm(lasts(f))}. Pita en cada cambio.</p>` : '')
+      + (old ? `<p>Última sesión: ${clock(old.ms)}${old.dist ? `, ${num(old.dist / 1000, 1)} km a ${kmh(old.ms, old.dist)} km/h` : ''}.</p>` : '') + zbtn();
+    el.querySelectorAll('#bar i').forEach(i => i.className = 'on'); return;
+  }
+  const f = phases(T.plan); lastSec = null;
+  el.innerHTML = (f.length ? `<p id="phase" class="mid"></p><p id="left" class="mid"></p><p id="next" class="mid"></p>${barOf(f)}` : '') + `<div id="ztab"></div>`;
+  if (f.length) $('bar').insertAdjacentHTML('beforeend', '<span id="cur"></span>'); coach();
+}
+// Fase en la que vas, lo que queda y lo que viene. Pita en los 3 últimos segundos y en el cambio
+function coach() {
+  if (!T || !indoor(T) || !$('ztab')) return;
+  const f = phases(T.plan), s = Math.floor(elapsed() / 1000), total = lasts(f); let i = 0, end = f[0]?.[1] || 0; while (i < f.length && s >= end) end += f[++i]?.[1] || 0;
+  const now = f[i], want = now?.[2] ?? null, key = `${i}/${!!fc}`;
+  if ($('ztab').dataset.k !== key) { $('ztab').dataset.k = key; $('ztab').innerHTML = fc ? table(want) : f.length ? '' : `<p class="mid">Al terminar podrás escribir la distancia${NAT ? ' y añadir el pulso del reloj' : ''}.</p>`; }
+  if (!f.length) return;
+  $('phase').textContent = now ? now[0] : T.plan.kind === 'tiempo' ? '¡Objetivo cumplido!' : '¡Sesión completa!'; $('left').textContent = now ? clock((end - s) * 1000) : clock((s - total) * 1000);
+  $('next').textContent = !now ? 'Tiempo de más. Para cuando quieras.' : f[i + 1] ? `Después: ${f[i + 1][0].toLowerCase()}, ${mm(f[i + 1][1])}` : T.plan.kind === 'tiempo' ? `de ${mm(total)}` : 'Es la última fase';
+  $('bar').querySelectorAll('i').forEach((e, n) => e.classList.toggle('on', n <= i)); $('cur').style.left = Math.min(100, s / total * 100) + '%';
+  if (state === 'rec' && lastSec != null && s !== lastSec) {
+    const left = end - s; if (s - lastSec < 3) { if (now && left <= 3) beep(620, .12); let e = 0; if (f.some(x => (e += x[1]) > lastSec && e <= s)) { beep(now?.[2] === 3 ? 1180 : 880, .55); navigator.vibrate?.(300); } }
+  }
+  lastSec = s;
+}
+let audio = null; // se crea al tocar Grabar o Seguir: el navegador solo deja sonar después de un toque
+function sound() { try { audio ??= new AudioContext(); audio.resume(); } catch { /* sin sonido */ } }
+function beep(hz, t) {
+  if (audio?.state !== 'running') return; const o = audio.createOscillator(), g = audio.createGain(), a = audio.currentTime;
+  o.frequency.value = hz; g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(.5, a + .02); g.gain.exponentialRampToValueAtTime(.0001, a + t); o.connect(g).connect(audio.destination); o.start(a); o.stop(a + t + .05);
+}
+$('room').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.act === 'zones') return setZones();
+  if (d.plan) ses.kind = d.plan;
+  if (d.step) { const [, lo, hi, st] = STEPS[d.step], v = ses[d.step], by = st === 10 && (v > 120 || v === 120 && d.d > 0) ? 30 : st; ses[d.step] = Math.max(lo, Math.min(hi, v + by * d.d)); }
+  save('trazada.plan', ses); stage(); $('room').querySelector(d.plan ? `[data-plan=${d.plan}]` : `[data-step=${d.step}][data-d="${d.d}"]`)?.focus({ preventScroll: true });
+};
+// Segundos en cada zona: [por debajo, 1, 2, 3, 4, 5]
+function inZones(hr) { const t = [0, 0, 0, 0, 0, 0]; for (let i = 1; i < hr.length; i++) { const d = hr[i][0] - hr[i - 1][0]; if (d <= HR_GAP) t[zoneOf((hr[i][1] + hr[i - 1][1]) / 2) + 1] += d; } return t; }
+
 // Resumen de una sesión en interior: sin mapa ni perfil, con el pulso en grande
 function viewIn(t) {
   T = t; f = 1; playing = tour = false; A = null; job++; R3?.dispose(); R3 = null;
@@ -985,7 +1114,7 @@ $('idist').oninput = () => {
 };
 // Pulso a lo largo de la sesión
 function room() {
-  const hr = T.hr || [], el = $('room'); if (hr.length < 2) { el.innerHTML = `${icon('estatica', 96)}<p>${$('pulse').hidden ? 'Sesión en interior, sin mapa.' : 'Aquí verás tu pulso cuando lo añadas.'}</p>`; return; }
+  const hr = T.hr || [], el = $('room'); if (hr.length < 2) { el.innerHTML = `${icon('estatica', 96)}<p class="mid">${$('pulse').hidden ? 'Sesión en interior, sin mapa.' : 'Aquí verás tu pulso cuando lo añadas.'}</p>${$('pulse').hidden ? '' : zbtn()}`; return; }
   // Eje vertical en pulsaciones redondas; el horizontal, con la hora del reloj y la sesión entera
   const W = 340, H = 236, [t0, t1] = span(), end = Math.max((t1 - T.start) / 1000, 1), top = Math.max(...hr.map(h => h[1])), low = Math.min(...hr.map(h => h[1])), step = top - low > 90 ? 40 : 20;
   const lo = Math.floor(low / step) * step, hi = Math.max(Math.ceil(top / step) * step, lo + 2 * step), x = t => 34 + t / end * (W - 42), y = v => H - 40 - (v - lo) / (hi - lo) * (H - 66);
@@ -995,7 +1124,10 @@ function room() {
   // Huecos largos sin lecturas
   const edges = [0, ...hr.map(h => h[0]), end]; edges.forEach((b, i) => { const a = edges[i - 1]; if (i && b - a > HR_GAP) { const w = x(b) - x(a); g += `<rect x="${x(a)}" y="${y(hi)}" width="${w}" height="${y(lo) - y(hi)}" fill="#ffffff12"/>${w > 70 ? `<text x="${x(a) + w / 2}" y="${(y(lo) + y(hi)) / 2 + 4}" text-anchor="middle" fill="#d5d7db">Sin lecturas</text>` : ''}`; } });
   const ends = [[0, t0, 'start'], [end / 2, (t0 + t1) / 2, 'middle'], [end, t1, 'end']].filter((e, i) => i !== 1 || end >= 240).map(([k, t, a]) => `<text x="${x(k)}" y="${H - 22}" text-anchor="${a}">${hour(t)}</text>`).join('');
-  el.innerHTML = `<svg id="rch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pulso de ${hour(t0)} a ${hour(t1)}, entre ${low} y ${top} pulsaciones por minuto" font-size="12" fill="#fff"><text x="34" y="12">Pulsaciones por minuto</text>${g}<path d="${d}" fill="none" stroke="#7fe0ff" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${ends}<text x="${(26 + W) / 2}" y="${H - 5}" text-anchor="middle" fill="#d5d7db">Hora</text></svg>`;
+  // Con zonas, la línea cambia de color al pasar de una a otra
+  const Y = v => Math.max(0, Math.min(1, (y(lo) - y(v)) / (y(lo) - y(hi)))).toFixed(4), stops = fc ? ['#d5d7db', ...ZONES.map(z => z[1])].map((c, i) => `<stop offset="${i ? Y(fc.z[i - 1]) : 0}" stop-color="${c}"/><stop offset="${i < 5 ? Y(fc.z[i]) : 1}" stop-color="${c}"/>`).join('') : '';
+  const t = fc && inZones(hr);
+  el.innerHTML = `<svg id="rch" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pulso de ${hour(t0)} a ${hour(t1)}, entre ${low} y ${top} pulsaciones por minuto" font-size="12" fill="#fff"><text x="34" y="12">Pulsaciones por minuto</text>${stops ? `<defs><linearGradient id="zg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y(lo)}" y2="${y(hi)}">${stops}</linearGradient></defs>` : ''}${g}<path d="${d}" fill="none" stroke="${stops ? 'url(#zg)' : '#7fe0ff'}" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>${ends}<text x="${(26 + W) / 2}" y="${H - 5}" text-anchor="middle" fill="#d5d7db">Hora</text></svg>${fc ? table(null, t) + (t[0] > 30 ? `<p>Por debajo de la zona 1: ${clock(t[0] * 1000)}</p>` : '') : zbtn()}`;
 }
 function view(t) {
   if (indoor(t)) return viewIn(t);
@@ -1694,7 +1826,7 @@ if (NAT) setInterval(() => { if (!document.hidden) pull(); }, 1000);
 const cur = load(CUR), alive = !!NAT?.recording();
 if (!alive && cur?.segs?.length && indoor(cur)) {
   const away = Date.now() - cur.at; T = cur; // en interior el tiempo sigue contando aunque se cierre la app, hasta 3 horas
-  if (cur.on && away < 108e5) { T.ms += Math.max(0, away); since = Date.now(); go('rec'); persist(); }
+  if (cur.on && away < 108e5) { T.ms += Math.max(0, away); since = Date.now(); go('rec'); awake(true); persist(); }
   else { state = 'pause'; go('pause'); persist(); note('He recuperado una sesión sin terminar. Puedes seguir o terminarla.', 12); }
 } else if (alive || cur?.segs && (cur.segs.length || NAT)) {
   T = cur?.segs ? cur : { id: NAT.startedAt(), name: '', tipo, start: NAT.startedAt(), sim: false, ms: 0, dist: 0, up: 0, segs: [], nat: 0 };
