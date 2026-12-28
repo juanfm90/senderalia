@@ -2041,7 +2041,7 @@ async function shoot(M, o, r3, me) {
     tour = true; f = 0; hdg = null; tick = 1 / FPS;
     for (let i = 0, L = Math.round(B0 * FPS); i < L; i++) { f = Math.min(.99999, i / (L - 1)); tick = 1 / FPS; show(); r3.frame(true); await calm(); snap(); const u = Math.min(1, i / 15); if (u < 1) art.cover(1 - u); art.live(u, f * (N - 1)); await add(); }
     // 3. Toda la ruta otra vez, con el resumen y las fuentes del mapa
-    og.drawImage(cv, 0, 0); tour = false; f = 1; hdg = null; show(); await encuadra(90, 390, 8000); snap(); const last = canvas(o.width, o.height), lg = last.getContext('2d'); lg.drawImage(cv, 0, 0);
+    og.drawImage(cv, 0, 0); tour = false; f = 1; hdg = null; show(); await encuadra(90, 360, 8000); snap(); const last = canvas(o.width, o.height), lg = last.getContext('2d'); lg.drawImage(cv, 0, 0);
     for (let i = 0; i < C0 * FPS; i++) { const u = Math.min(1, i / 15); g.globalAlpha = 1; g.drawImage(last, 0, 0); art.end(1); if (u < 1) { g.globalAlpha = 1 - u; g.drawImage(old, 0, 0); } await add(); }
     await enc.flush(); if (err) throw err; mux.finalize(); return new Blob([mux.target.buffer], { type: 'video/mp4' });
   } finally { if (enc.state !== 'closed') enc.close(); for (const l of ['foto', 'mapa']) if (!m.gone && m.getLayer(l)) m.setPaintProperty(l, 'raster-fade-duration', 200); }
