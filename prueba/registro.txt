@@ -3,13 +3,24 @@ Success
       packageName=com.google.android.tts
         packageName=com.google.android.tts
 Status: ok
-  inicio: 
-toca [Cotos] -> 792 2003
-tras 630 s
-  fin: Senderalia|Map|Fuentes del mapa|Map|Subida a Peñalara (simulada)|Actividad: Senderismo. Cambiar|Lunes, 28 de diciembre, 21:25 (ejemplo)|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|5,03|tiempo|1:39:22|m de subida|590|min/km|19:47|kcal aprox.|–|ppm de media|–|Calorías|Se calculan con tu peso|Añadir mi peso para calcular las calorías|Altitud|Ampliar|2,51|km|
-total 27336
--rwxrwx--- 1 u0_a173 media_rw 27987341 2026-12-28 21:38 Subida-a-Penalara-simulada.mp4
-Row: 0 _display_name=Subida-a-Penalara-simulada.mp4, duration=24000, width=1008, height=1792, is_pending=0
-/sdcard/Movies/Senderalia/Subida-a-Penalara-simulada.mp4: 1 file pulled, 0 skipped. 146.9 MB/s (27987341 bytes in 0.182s)
-    versionName=113.0.5672.136
-      1 12-28 21:27:23.180  5963  5963 I chromium: [INFO:CONSOLE(46)] "Uncaught (in promise) TypeError: Cannot read properties of undefined (reading 'signal')", source: https://appassets.androidplatform.net/lib/maplibre-gl.js (46)
+toca [Grabar] -> 540 1274
+toca [Pausar] -> 540 2171
+toca [Terminar] -> 792 2171
+toca [Terminar] -> 792 2171
+  movil: Senderalia|Map|Fuentes del mapa|Map|Senderismo del 29 de diciembre|Actividad: Senderismo. Cambiar|Martes, 29 de diciembre, 23:16|Repetir la ruta|Ver en 2D|Mapa|Cerrar|Guardar mapa|Ampliar|Acercar|Alejar|km|0,66|tiempo|1:21|m de subida|28|min/km|2:03|kcal aprox.|–|ppm de media|–|Llevas 1 de 3|Faltan 2 para esta semana|Pulso del reloj|Añadir|Calorías|Se calculan con tu peso|Añadir mi peso para calcular las calorías|
+toca [Cerrar] -> 
+toca [Perfil] -> 
+toca [Conectar] -> 
+toca [Clave] -> 
+toca [Conectar] -> 
+  mala: Senderalia|Map|Fuentes del mapa|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Te faltan 2 actividades esta semana|Llevas 1 de 3: senderismo|Objetivo semanal: 1 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|0 semanas seguidas0,7 km en diciembre|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Principal|Inicio|Progreso|Perfil|
+toca [Clave] -> 
+toca [Conectar] -> 
+  buena: Tue, Dec 29|Gmail|Photos|YouTube|Phone|Messages|Chrome|Senderalia|
+Status: ok
+toca [Progreso] -> 540 2238
+  progreso: Senderalia|Map|Fuentes del mapa|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Te faltan 2 actividades esta semana|Llevas 1 de 3: senderismo|Objetivo semanal: 1 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|0 semanas seguidas0,7 km en diciembre|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Progreso|Periodo|Semana|Mes|Año|Filtrar por actividad|Todas|Senderismo|Caminar|
+toca [Senderismo] -> 124 1814
+  reloj: Senderalia|Map|Fuentes del mapa|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Te faltan 2 actividades esta semana|Llevas 1 de 3: senderismo|Objetivo semanal: 1 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|0 semanas seguidas0,7 km en diciembre|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Progreso|Periodo|Semana|Mes|Año|Filtrar por actividad|Todas|Senderismo|Caminar|
+toca [Usar la del móvil] -> 
+  vuelta: Senderalia|Map|Fuentes del mapa|Relieve|Guardar mapa|Mapa|GPS ±5 m|Senderalia|Ver el mapa|Te faltan 2 actividades esta semana|Llevas 1 de 3: senderismo|Objetivo semanal: 1 de 3|Grabar|Senderismo|Actividad|Senderismo|Caminar|Correr|Bici|Coche|Bici estática|0 semanas seguidas0,7 km en diciembre|Prueba con una ruta de ejemplo|Guadalajara – Peña Hueva|Cotos – Peñalara|Progreso|Periodo|Semana|Mes|Año|Filtrar por actividad|Todas|Senderismo|Caminar|
