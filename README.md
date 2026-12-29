@@ -37,6 +37,12 @@ La app lleva dentro la misma web y le añade un servicio en Kotlin que graba el 
 
 GitHub Actions compila un instalador nuevo cada vez que cambia la app. Está en `android/`.
 
+### Ruta del reloj, desde Garmin Connect
+
+El GPS del reloj suele ser más preciso que el del móvil en el bolsillo. Si conectas Garmin en **Perfil**, la app busca cada actividad en Garmin Connect y usa la ruta y el pulso que grabó el reloj. Donde el reloj no tenga datos, sigue la ruta del móvil. Si Garmin falla o no tiene la actividad, no cambia nada, y en el resumen puedes volver a la del móvil.
+
+Usa la [API personal de Garmin](https://developer.garmin.com/gc-developer-program/personal/personal-api/): cada persona crea su propia clave, que solo permite leer sus datos y caduca como mucho en un año.
+
 ### Pulso del reloj
 
 La app lee el pulso que tu reloj deja en Health Connect. Con un Garmin, activa Health Connect en Garmin Connect, graba la ruta con Senderalia y lleva el reloj puesto grabando también. Después de sincronizarlo, abre la actividad y toca **Añadir** la primera vez. Android solo deja leer datos desde 30 días antes de dar el permiso.
@@ -51,6 +57,7 @@ Toca **Guardar mapa** después de abrir el mapa desde Inicio, para guardar la zo
 - `Live.kt` lleva la cuenta de distancia y tiempo para la notificación y la voz.
 - `Voice.kt` lee los avisos con la voz del móvil.
 - `Pulse.kt` lee el pulso de Health Connect.
+- `Garmin.kt` descarga de Garmin Connect el archivo que grabó el reloj.
 - `RecorderService.kt` graba el GPS en segundo plano.
 - `Track.kt` guarda los puntos en un archivo hasta que la web los recoge.
 
@@ -92,6 +99,8 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 - **Sin cuenta,** las actividades se guardan solo en tu navegador.
 - **Con cuenta,** tu correo y tus actividades se guardan en Firebase, un servicio de Google. Las reglas impiden que otros usuarios los lean. Quien administra el proyecto de Firebase sí puede verlos.
 - **Tu peso, edad, sexo y zonas de pulso** se guardan solo en el móvil. No van a la nube ni a la copia de seguridad.
+- **Tu clave de Garmin** se guarda cifrada en el móvil. No va a la nube ni a la copia de seguridad, y solo se envía a Garmin.
+- **Si usas cuenta,** la nube guarda la ruta que se ve, la del reloj o la del móvil. La otra se queda en el móvil.
 - **El pulso** se guarda solo en el móvil. No se sube a la nube, pero sí va dentro de la copia de seguridad que descargues.
 - Puedes borrar la cuenta y sus datos en la nube desde la propia app.
 - Al cargar los mapas, sus servidores ven tu dirección IP y la zona que consultas, como en cualquier web con mapa.

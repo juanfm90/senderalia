@@ -37,6 +37,7 @@ import androidx.core.location.LocationManagerCompat
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
 import kotlin.concurrent.thread
@@ -225,6 +226,25 @@ class MainActivity : ComponentActivity() {
         fun readPulse(id: Double, from: Double, to: Double) = runOnUiThread {
             val send = { rows: String? -> js("pulseData(${id.toLong()},$rows)") }
             if (Build.VERSION.SDK_INT < 34) send(null) else Pulse.read(this@MainActivity, from.toLong(), to.toLong(), send)
+        }
+
+        /** Ruta y pulso del reloj, a través de Garmin Connect. Cada llamada contesta a la web cuando termina. */
+        @JavascriptInterface fun garminState() = if (Garmin.connected(this@MainActivity)) "ok" else "no"
+        @JavascriptInterface
+        fun garminConnect(key: String) = background({ Garmin.connect(this@MainActivity, key.trim()); "ok" }) { r, why -> "garminReady(${JSONObject.quote(r ?: why)})" }
+        @JavascriptInterface fun garminForget() = Garmin.forget(this@MainActivity)
+        @JavascriptInterface
+        fun garminFetch(id: Double, from: Double, to: Double) = background({
+            val (act, fit) = Garmin.fetch(this@MainActivity, from.toLong(), to.toLong())
+            JSONObject().put("state", "ok").put("act", act).put("fit", Base64.encodeToString(fit, Base64.NO_WRAP)).toString()
+        }) { r, why -> "garminData(${id.toLong()},${r ?: JSONObject().put("state", why)})" }
+
+        private fun background(work: () -> String, answer: (String?, String) -> String) {
+            thread {
+                val r = runCatching(work); val why = (r.exceptionOrNull() as? Garmin.Problem)?.why ?: "red"
+                val code = answer(r.getOrNull(), why)
+                runOnUiThread { if (!isDestroyed) js(code) }
+            }
         }
 
         /** Permisos de Senderalia en Health Connect */
