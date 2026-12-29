@@ -22,14 +22,22 @@ adb shell settings put global hide_error_dialogs 1; sleep 180; adb install -r se
 for p in ACCESS_FINE_LOCATION ACCESS_COARSE_LOCATION POST_NOTIFICATIONS; do adb shell pm grant $P android.permission.$p; done
 adb shell settings put secure location_mode 3; adb shell svc power stayon false; adb shell settings put system screen_off_timeout 600000
 adb shell cmd package query-services -a android.intent.action.TTS_SERVICE | grep -i packageName | head -3
+python3 -m pip install -q --break-system-packages websocket-client 2>&1 | tail -1
 python3 prueba/garmin_falso.py > prueba/servidor.txt 2>&1 &
+J(){ python3 prueba/js.py "$1"; }
+D='const $=i=>document.getElementById(i),z=ms=>new Promise(r=>setTimeout(r,ms)),X=i=>$(i).innerText.replace(/\n+/g," / ");'
+BD='const q=indexedDB.open("senderalia",1);await new Promise(r=>q.onsuccess=r);const t=q.result.transaction(["meta","datos"]),a=t.objectStore("meta").getAll(),b=t.objectStore("datos").getAll();await new Promise(r=>t.oncomplete=r);q.result.close();return JSON.stringify([a.result.map(m=>[m.name,m.reloj,Math.round(m.dist)]),b.result.map(d=>[d.segs.flat().length,d.segs.flat()[20],!!d.tel,d.tel&&d.tel.part,d.tel&&d.tel.win,(d.hr||[]).length])]);'
 adb logcat -c; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 12; anda 5
-for q in 1 2 3 4; do toca Grabar; [ -n "$XY" ] && break; adb shell am start -n $P/.MainActivity; sleep 8; done; rm -f /tmp/pos; sleep 1; anda 75; foto g0-graba
-toca Pausar; sleep 1; toca Terminar; sleep 0.3; toca Terminar; sleep 12; foto g1-movil; textos movil; adb shell input swipe 540 1900 540 1200 1200; sleep 1; foto g1b
-toca Cerrar; sleep 2; toca Perfil; sleep 2; for k in 1 2 3 4 5 6; do busca "Garmin Connect"; [ -n "$XY" ] && break; adb shell input swipe 540 1700 540 900 600; sleep 1; done; adb shell input swipe 540 1500 540 1000 800; sleep 1; foto g2-perfil
-toca Conectar ultimo; sleep 2; foto g3-form; toca "Clave" ; sleep 1; adb shell input text mala; adb shell input keyevent 4; sleep 1; toca Conectar ultimo; sleep 4; foto g4-mala; textos mala
-toca "Clave"; sleep 1; adb shell input keyevent KEYCODE_MOVE_END; for k in 1 2 3 4; do adb shell input keyevent 67; done; adb shell input text buena-1; adb shell input keyevent 4; sleep 1; toca Conectar ultimo; sleep 8; foto g5-buena; textos buena
-adb shell am force-stop $P; sleep 2; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 14; toca Progreso; sleep 2; foto g6-progreso; textos progreso; adb shell input swipe 540 1900 540 900 900; sleep 1; toca Senderismo ultimo; sleep 12; adb shell input swipe 540 1900 540 1200 1200; sleep 2; foto g7-reloj; textos reloj
-toca "Usar la del móvil"; sleep 8; foto g8-vuelta; textos vuelta
+J "$D \$('start').click();await z(500);return document.body.dataset.s"; rm -f /tmp/pos; anda 75; foto g0
+J "$D \$('pause').click();await z(400);\$('stop').click();\$('stop').click();await z(9000);return document.body.dataset.s+' '+X('tot')+' tarjeta '+!\$('wat').hidden"; J "$BD"
+J "$D \$('close').click();await z(500);\$('me').click();await z(500);\$('gar').scrollIntoView({block:'center'});\$('gargo').click();await z(500);return X('cclk')"; foto g1
+J "$D \$('garkey').value='mala';\$('garok').click();await z(4000);return X('garm')+' | '+SenderaliaNative.garminState()"
+J "$D \$('garkey').value=' buena-1 ';\$('garok').click();await z(1500);return X('garst')+' | '+SenderaliaNative.garminState()+' | '+X('note')"; sleep 8; J "$BD"; foto g2
+adb shell am force-stop $P; sleep 2; adb shell am start -W -n $P/.MainActivity | grep Status; sleep 12
+J "$D \$('open').click();await z(800);document.querySelector('#items button').click();await z(9000);\$('wat').scrollIntoView({block:'end'});return SenderaliaNative.garminState()+' '+X('wat')+' | '+X('tot')"; foto g3
+J "$D \$('watb').click();await z(5000);return X('wat')+' | '+X('tot')"; J "$BD"
+J "$D \$('watb').click();await z(8000);return X('wat')+' | '+X('tot')"; J "$BD"
+kill %1 2>/dev/null; pkill -f garmin_falso; J "$D \$('watb').click();await z(4000);\$('watb').click();await z(6000);return 'sin servidor: '+X('wat')+' | '+X('tot')"; J "$BD"; foto g4
+J "$D SenderaliaNative.garminForget();return SenderaliaNative.garminState()"
 cat prueba/servidor.txt
 adb logcat -d | grep -E "FATAL EXCEPTION|AndroidRuntime: (java|kotlin|android|Caused|	at io.github)|chromium: .*(Uncaught|CONSOLE)" | cut -c1-400 | sort | uniq -c | tail -25
