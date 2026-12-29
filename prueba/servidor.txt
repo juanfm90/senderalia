@@ -1,0 +1,7 @@
+POST /personalapitoken-service/personal-api/personal-api-key/token ApiKey mala */* Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 401 0
+POST /personalapitoken-service/personal-api/personal-api-key/token ApiKey buena-1 */* Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 9
+GET /activitylist-service/activities/search/activities?start=0&limit=50&startDate=2026-12-28&endDate=2026-12-30 Bearer eyJ.falso application/json Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 257
+GET /download-service/files/activity/987654321012 Bearer eyJ.falso application/zip, application/x-zip-compressed, application/octet-stream Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 925
+POST /personalapitoken-service/personal-api/personal-api-key/token ApiKey buena-1 */* Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 9
+GET /activitylist-service/activities/search/activities?start=0&limit=50&startDate=2026-12-28&endDate=2026-12-30 Bearer eyJ.falso application/json Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 257
+GET /download-service/files/activity/987654321012 Bearer eyJ.falso application/zip, application/x-zip-compressed, application/octet-stream Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 925
