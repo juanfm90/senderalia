@@ -114,6 +114,11 @@ body[data-w] #live dd{font-size:clamp(20px,6.4vw,30px)}
 }
 body.big :is(#hero,#kindv,#tot,#goal,#pulse,#burn,#kms,#zon,#key,#ptitle,#ind,.pt),body.big [data-for=view]{display:none}
 #sum{display:grid;gap:26px}
+body.big #idv{display:none}
+#idv .hint{margin:6px 0 14px}
+#idv .seg{display:grid;grid-template-columns:1.25fr 1fr 1.1fr;gap:8px}
+#idv .seg button{padding-inline:6px;font-size:15px}
+#idv .seg [aria-pressed=true]{background:#fff;color:var(--ink)}
 #tot{width:100%;grid-template-columns:repeat(3,auto);grid-auto-flow:row;gap:18px 14px}
 body[data-in] #tot{grid-template-columns:1fr 1fr}
 #tot dd{font-size:clamp(22px,7.2vw,30px)}
@@ -407,6 +412,7 @@ body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
     </dl>
     <div id="ind" hidden><label><span>Distancia que marca la bici<small id="idl"></small></span><input id="idist" type="text" inputmode="decimal" autocomplete="off" placeholder="0,0" aria-label="Distancia en kilómetros">km</label></div>
     <div id="goal" hidden></div>
+    <div id="idv" class="card" hidden><h2>Ida y vuelta por el mismo camino</h2><p class="hint">El GPS se desvía unos metros y por eso ves dos líneas. Elige cuál se ajusta mejor al camino y las junto.</p><div class="seg" role="group" aria-label="Cómo se dibuja"><button data-ida="">Separadas</button><button data-ida="ida">La ida</button><button data-ida="vuelta">La vuelta</button></div></div>
     <div id="pulse" class="line" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-9-5.600-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.400-9 12-9 12z"/></svg><span id="bavg"></span><button id="badd"></button></div>
     <div id="burn" class="line" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.800 2c.6 3.600-1 5.300-2.600 7.200C8.500 11.100 6 13 6 16a6 6 0 0 0 12 0c0-2.300-1-4.200-2.300-5.800-.3 1.300-.9 2.200-1.900 2.800.6-3.900.4-8.200-1-11z"/></svg><span><b id="kc"></b><small id="kh"></small></span><button id="kb"></button></div>
     <div id="box">
@@ -600,7 +606,7 @@ const save = (k, v) => { try { v === null ? localStorage.removeItem(k) : localSt
 // Los recorridos terminados van en IndexedDB, que tiene mucho más espacio que localStorage.
 // 'meta': resumen de cada uno. 'datos': sus puntos, que ocupan más y solo se leen al abrirlo.
 // mod: última modificación. sync: la modificación que ya está en la nube. owner: a qué cuenta pertenece.
-const FIELDS = ['id', 'name', 'tipo', 'start', 'sim', 'ms', 'dist', 'up', 'mod', 'sync', 'owner', 'borrado', 'kcal'];
+const FIELDS = ['id', 'name', 'tipo', 'start', 'sim', 'ms', 'dist', 'up', 'mod', 'sync', 'owner', 'borrado', 'kcal', 'ida'];
 const metaOf = t => Object.fromEntries(FIELDS.filter(k => t[k] !== undefined).map(k => [k, t[k]]));
 let all = [], db = null, me = load('trazada.cuenta'); // me: { uid, email } de la sesión abierta
 const mem = new Map(); // puntos en memoria, por si el navegador no deja guardar
@@ -616,8 +622,9 @@ const tx = (mode, fn) => new Promise((ok, no) => {
 });
 // Guarda el resumen m y, si se pasan, los puntos de d
 async function put(m, d) {
-  if (d) mem.set(m.id, { segs: d.segs, e: d.e, hr: d.hr });
-  try { await tx('readwrite', (a, b) => { a.put(metaOf(m)); if (d) b.put({ id: m.id, segs: d.segs, e: d.e, hr: d.hr }); }); if (d) mem.delete(m.id); return true; } catch { return false; }
+  const segs = d && (d.raw || d.segs); // siempre los puntos tal como llegaron del GPS
+  if (d) mem.set(m.id, { segs, e: d.e, hr: d.hr });
+  try { await tx('readwrite', (a, b) => { a.put(metaOf(m)); if (d) b.put({ id: m.id, segs, e: d.e, hr: d.hr }); }); if (d) mem.delete(m.id); return true; } catch { return false; }
 }
 const forget = async id => { all = all.filter(m => m.id !== id); mem.delete(id); await tx('readwrite', (a, b) => { a.delete(id); b.delete(id); }).catch(() => {}); };
 const local = async id => mem.get(id) || await tx('readonly', (a, b) => b.get(id)).catch(() => null);
@@ -633,7 +640,7 @@ const ready = (async () => {
 // Guarda los cambios del recorrido abierto. changed: hay que volver a subirlo
 function keep(t, changed) {
   const m = all.find(x => x.id === t.id); if (!m || m.borrado) return;
-  m.name = t.name; m.tipo = t.tipo; m.up = t.up; m.dist = t.dist; if (changed) touch(m);
+  m.name = t.name; m.tipo = t.tipo; m.up = t.up; m.dist = t.dist; m.ida = t.ida; if (changed) touch(m);
   put(m, t); if (changed) later();
 }
 async function drop(id) {
@@ -1243,6 +1250,65 @@ function heights(a, raw) {
   a.U = a.E.map(e => { if (e - ref >= CLIMB) { u += e - ref; ref = e; } else if (ref - e >= CLIMB) ref = e; return u; });
   a.lo = Math.min(...a.E); a.hi = Math.max(...a.E); a.span = Math.max(a.hi - a.lo, 30);
 }
+// ---------- Ida y vuelta por el mismo camino ----------
+// El GPS se desvía y dibuja dos líneas donde solo hubo un camino. Aquí se emparejan la ida y la vuelta para poder
+// dibujar las dos por la que elijas (t.ida). Los puntos originales no se tocan: se guardan siempre como llegaron (t.raw).
+const IDA = ['ida', 'vuelta'];
+// Empareja los puntos de u (la ida) con los de v (la vuelta, del revés) sin retroceder en ninguna. Devuelve las parejas y su distancia
+function pairUp(u, v) {
+  const n = u.length, m = v.length, C = new Float64Array(n * m).fill(Infinity), d = (i, j) => Math.hypot(u[i][0] - v[j][0], u[i][1] - v[j][1]);
+  for (let i = 0; i < n; i++) for (let j = 0; j < m; j++) { const c = d(i, j) ** 2; C[i * m + j] = i || j ? Math.min(i && j ? C[(i - 1) * m + j - 1] + c : Infinity, i ? C[(i - 1) * m + j] + c * 1.05 + 1 : Infinity, j ? C[i * m + j - 1] + c * 1.05 + 1 : Infinity) : c; }
+  // Puede que empezaras a grabar más tarde o pararas antes: una de las dos puede sobrar por el final
+  let b = [n - 1, m - 1], best = Infinity; const end = (i, j) => { const k = C[i * m + j] / (i + j + 1) + ((n - 1 - i) + (m - 1 - j)) * 4; if (k < best) { best = k; b = [i, j]; } };
+  for (let i = n >> 1; i < n; i++) end(i, m - 1); for (let j = m >> 1; j < m; j++) end(n - 1, j);
+  const o = []; let [i, j] = b;
+  for (;;) { o.push([i, j, d(i, j)]); if (!i && !j) break; const x = i && j ? C[(i - 1) * m + j - 1] : Infinity, y = i ? C[(i - 1) * m + j] : Infinity, z = j ? C[i * m + j - 1] : Infinity; if (x <= y && x <= z) { i--; j--; } else if (y <= z) i--; else j--; }
+  return { o: o.reverse(), best };
+}
+// ¿Es una ida y vuelta? Devuelve dónde te diste la vuelta y las parejas, o null
+function backtrack(segs) {
+  const F = segs.flat(); if (F.length < 20) return null;
+  const k = Math.cos(F[0][0] * Math.PI / 180) * 111320, W = F.map(p => [(p[1] - F[0][1]) * k, (p[0] - F[0][0]) * 110574]), D = [0]; for (let i = 1; i < W.length; i++) D.push(D[i - 1] + Math.hypot(W[i][0] - W[i - 1][0], W[i][1] - W[i - 1][1]));
+  const len = D[D.length - 1]; if (len < 300) return null;
+  const even = n => { const o = []; for (let i = 0, j = 0; i <= n; i++) { const d = len * i / n; while (j < D.length - 2 && D[j + 1] < d) j++; const q = Math.min(1, (d - D[j]) / (D[j + 1] - D[j] || 1)); o.push([W[j][0] + (W[j + 1][0] - W[j][0]) * q, W[j][1] + (W[j + 1][1] - W[j][1]) * q]); } return o; };
+  const seek = (R, from, to, st) => { let b = null; for (let c = from; c <= to; c += st) { const x = pairUp(R.slice(0, c + 1).reverse(), R.slice(c)); if (!b || x.best < b.best) b = { ...x, c }; } return b; };
+  const a = seek(even(120), 36, 84, 2); if (a.o.filter(x => x[2] > 90).length > a.o.length * .2) return null; // ni de lejos
+  const n = Math.max(120, Math.min(600, Math.round(len / 10))), mid = Math.round(a.c / 120 * n), w = Math.ceil(n / 60), b = seek(even(n), Math.max(5, mid - w), Math.min(n - 5, mid + w), Math.max(1, Math.ceil(w / 5)));
+  // Se parecen bastante si casi todo va cerca y no sobra un buen trozo de ninguna
+  const g = b.o.map(x => x[2]).sort((x, y) => x - y), far = g[g.length - 1], [i1, j1] = b.o[b.o.length - 1];
+  if (g[g.length >> 1] > 25 || g[Math.floor(g.length * .85)] > 60 || far > 160 || i1 < b.c * .8 || j1 < (n - b.c) * .8) return null;
+  return { D, st: len / n, turn: b.c * len / n, o: b.o, far };
+}
+// Lleva la vuelta a la línea de la ida, o al revés. Solo cambia la posición: horas y altitudes siguen siendo las suyas
+function together(segs, how, bt = backtrack(segs)) {
+  if (!bt) return segs; const F = segs.flat(), { D, st, turn } = bt, move = how === 'ida' ? 1 : 0, keep = 1 - move; // en las parejas: 0, ida; 1, vuelta
+  // Para cada paso de la que se mueve, la media de los pasos de la otra con los que se empareja, suavizada
+  const M = []; bt.o.forEach(x => (M[x[move]] ??= []).push(x[keep])); const avg = M.map(l => l.reduce((a, b) => a + b, 0) / l.length), S = avg.map((_, i) => { let q = 0, c = 0; const w = Math.min(4, i, avg.length - 1 - i); for (let j = i - w; j <= i + w; j++) { q += avg[j]; c++; } return q / c; });
+  const spot = d => { let a = 0, b = D.length - 1; while (b - a > 1) { const m = a + b >> 1; D[m] <= d ? a = m : b = m; } const q = Math.max(0, Math.min(1, (d - D[a]) / (D[b] - D[a] || 1))); return [F[a][0] + (F[b][0] - F[a][0]) * q, F[a][1] + (F[b][1] - F[a][1]) * q]; };
+  const side = move ? 1 : -1, last = S.length - 1, dest = x => { const i = Math.min(last, Math.floor(x)), q = x - i; return spot(turn - side * (i < last ? S[i] + (S[i + 1] - S[i]) * q : S[last]) * st); };
+  const e0 = dest(last), e1 = spot(turn + side * last * st), off = [e0[0] - e1[0], e0[1] - e1[1]]; let n = 0;
+  return segs.map(g => g.map(p => {
+    const x = (D[n++] - turn) * side / st; if (x <= 0) return p;
+    const over = (x - last) * st, k = Math.max(0, 1 - over / 60), [la, lo] = over <= 0 ? dest(x) : [p[0] + off[0] * k, p[1] + off[1] * k]; // lo que sobra vuelve poco a poco a su sitio
+    return [+la.toFixed(6), +lo.toFixed(6), ...p.slice(2)];
+  }));
+}
+const lengthOf = segs => segs.reduce((a, g) => a + g.reduce((b, p, i) => i ? b + dist(g[i - 1], p) : 0, 0), 0);
+// En el resumen: elegir cómo se dibuja
+function idaCard() {
+  const el = $('idv'), t = T, raw = t.raw || t.segs; el.hidden = true;
+  setTimeout(() => {
+    if (state !== 'view' || T !== t) return; t.bt ??= backtrack(raw) || false; if (!t.bt) return;
+    el.hidden = false; el.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ida === (t.ida || '')));
+  }, 60);
+}
+function setIda(v) {
+  const t = T, raw = t.raw || t.segs; if ((t.ida || '') === v || !t.bt) return;
+  const n = { ...t, segs: raw, raw: undefined, ida: v || undefined, e: undefined }; n.dist = lengthOf(v ? together(raw, v, t.bt) : raw);
+  if (v) { n.raw = raw; n.segs = together(raw, v, t.bt); }
+  keep(n, true); scrollTo(0, 0); view(n);
+}
+
 // Tramos seguidos del mismo color dentro del mismo segmento: [desde, hasta]
 function runs(a) {
   const o = [], n = a.P.length;
@@ -1480,9 +1546,10 @@ function zoomG(k, u = Math.max(0, Math.min(1, (gc - gw[0]) / (gw[1] - gw[0])))) 
 }
 function view(t) {
   if (indoor(t)) return viewIn(t);
+  if (t.ida && !t.raw) { t.raw = t.segs; t.bt = backtrack(t.raw) || false; t.segs = together(t.raw, t.ida, t.bt); }
   T = t; hrAvg = null; f = 1; playing = tour = false; A = analyse(t); if (t.sim) useSim(t.sim);
   clearPos(); drawTrack(); $('name').value = t.name; $('list').hidden = true; $('center').hidden = true;
-  heart(); go('view'); paint(); requestAnimationFrame(fit); relief(); findPulse();
+  heart(); go('view'); idaCard(); paint(); requestAnimationFrame(fit); relief(); findPulse();
 }
 // ---------- Datos del resumen ----------
 const when = t => { const s = full(t, { weekday: 'long', day: 'numeric', month: 'long', ...new Date(t).getFullYear() !== new Date().getFullYear() && { year: 'numeric' } }); return `${s[0].toUpperCase()}${s.slice(1)}, ${new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`; };
@@ -2101,6 +2168,7 @@ $('png').onclick = picture; $('vid').onclick = movie; $('vx').onclick = () => { 
 let credT = 0; const creds = (on, secs) => { clearTimeout(credT); document.body.toggleAttribute('data-cred', on); $('ci').setAttribute('aria-expanded', on); if (on && secs) credT = setTimeout(creds, secs * 1000, false); };
 $('ci').onclick = () => creds(!document.body.hasAttribute('data-cred')); $('mcred').onclick = $('cred').onclick = e => { if (!e.target.closest('a')) creds(false); };
 $('close').onclick = () => { job++; playing = tour = false; R3?.dispose(); R3 = null; A = null; note(''); reset(); if (kept) $('open').click(); };
+$('idv').onclick = e => { const v = e.target.closest('button')?.dataset.ida; if (v !== undefined) setIda(v); };
 $('mode').onclick = () => { if (R3) show3D($('three').hidden); else relief(); };
 $('again').onclick = () => { f = 1; replay(); };
 $('play').onclick = () => { if (playing) { playing = false; show(); } else replay(); };
@@ -2371,7 +2439,7 @@ async function syncOnce() {
     if (m?.owner && m.owner !== uid) continue;
     if (x.borrado) { if (m) await forget(id); continue; }
     if (!m) all.push(m = { id }); else if (m.mod > x.mod || m.borrado) { m.sync = x.mod; m.owner = uid; await put(m); continue; }
-    Object.assign(m, { name: String(x.name), tipo: kindOf(x), start: +x.start, ms: +x.ms, dist: +x.dist, up: +x.up, mod: +x.mod, sync: +x.mod, owner: uid, kcal: undefined }); await put(m);
+    Object.assign(m, { name: String(x.name), tipo: kindOf(x), start: +x.start, ms: +x.ms, dist: +x.dist, up: +x.up, mod: +x.mod, sync: +x.mod, owner: uid, kcal: undefined, ida: IDA.includes(x.ida) ? x.ida : undefined }); await put(m);
   }
   if (last) save('trazada.visto', { uid, s: last.seconds, n: last.nanoseconds });
   // 2. Sube lo nuevo o modificado aquí. Las simulaciones no se suben
@@ -2385,7 +2453,7 @@ async function syncOnce() {
         const p = await pack(d.segs); if (p.b.length > 1e6) { big++; continue; } // Firestore admite 1 MB por documento
         b.set(track, { v: 1, gz: p.gz, datos: st.Bytes.fromUint8Array(p.b) });
       }
-      b.set(st.doc(col, id), { borrado: false, name: m.name, tipo: kindOf(m), start: m.start, ms: Math.round(m.ms), dist: m.dist, up: m.up, mod, subido: st.serverTimestamp() });
+      b.set(st.doc(col, id), { borrado: false, name: m.name, tipo: kindOf(m), start: m.start, ms: Math.round(m.ms), dist: m.dist, up: m.up, ...(m.ida && { ida: m.ida }), mod, subido: st.serverTimestamp() });
     }
     await b.commit();
     if (gone) { await forget(m.id); continue; }
@@ -2439,7 +2507,7 @@ async function restore(file) {
   let list; try { list = JSON.parse(await file.text()); } catch {} list = list?.app === 'senderalia' && Array.isArray(list.recorridos) ? list.recorridos.filter(fine) : [];
   if (!list.length) return 'Ese archivo no es una copia de Senderalia.';
   let n = 0;
-  for (const t of list) if (!all.some(m => m.id === t.id)) { const m = { id: t.id, name: String(t.name || 'Actividad'), tipo: kindOf(t), start: t.start, ms: t.ms, dist: t.dist, up: t.up, mod: Date.now() }; if (me) m.owner = me.uid; all.push(m); await put(m, { segs: t.segs, hr: Array.isArray(t.hr) && t.hr.every(h => Array.isArray(h) && h.every(Number.isFinite)) ? t.hr : undefined }); n++; }
+  for (const t of list) if (!all.some(m => m.id === t.id)) { const m = { id: t.id, name: String(t.name || 'Actividad'), tipo: kindOf(t), start: t.start, ms: t.ms, dist: t.dist, up: t.up, mod: Date.now(), ...(IDA.includes(t.ida) && { ida: t.ida }) }; if (me) m.owner = me.uid; all.push(m); await put(m, { segs: t.segs, hr: Array.isArray(t.hr) && t.hr.every(h => Array.isArray(h) && h.every(Number.isFinite)) ? t.hr : undefined }); n++; }
   later(); return n ? `${n > 1 ? 'Recuperadas' : 'Recuperada'} ${n} actividad${n > 1 ? 'es' : ''}.` : 'Ya tenías todas las actividades de esa copia.';
 }
 $('battgo').onclick = () => NAT.batterySettings();

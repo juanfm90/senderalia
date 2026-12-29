@@ -15,6 +15,7 @@ Es una app web, `index.html`, y también una app Android que graba con el móvil
 - **Enseña la ruta en 3D**, con la línea coloreada según la pendiente y los nombres de pueblos, picos y ríos.
 - **Repite la actividad** con el mapa en grande y el perfil de altitud debajo, volando detrás de ti o con el norte arriba, y con botones para acercar y alejar.
 - **Exporta** en GPX (para Strava, Garmin o Wikiloc), como imagen y como vídeo del recorrido en 3D, sin botones. En la app Android, el vídeo va a la galería.
+- **Junta la ida y la vuelta** cuando vuelves por el mismo camino y el GPS las dibuja separadas. Los puntos originales se conservan.
 - **Amplía las gráficas** a pantalla completa, también al girar el móvil, y pellizca para ver un tramo.
 - **Bici estática:** sesión libre, por tiempo o por intervalos, con avisos en cada cambio. Guarda la distancia que escribas y muestra tu pulso.
 - **Calorías estimadas** con tu peso: por ritmo y desnivel a pie, y por el pulso en bici si lo hay.
