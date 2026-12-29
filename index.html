@@ -1252,11 +1252,18 @@ function runs(a) {
 
 // ---------- Zonas de pulso ----------
 // Los mismos porcentajes del pulso máximo que usa Garmin de serie. Se guardan solo en este móvil: { max, z: [inicio de cada zona] }
-// Colores elegidos para distinguirse entre sí, también con daltonismo
-const ZONES = [['Calentamiento', '#c3c8d8', .5], ['Suave', '#2f8dff', .6], ['Aeróbica', '#1fae6b', .7], ['Umbral', '#ffc233', .8], ['Máxima', '#f0385a', .9]], ZLOW = '#7d74ac';
+// De verde a rojo, como la pendiente
+const ZONES = [['Calentamiento', '#34c25e', .5], ['Suave', '#a9d13c', .6], ['Aeróbica', '#f8cb3a', .7], ['Umbral', '#ff8a1f', .8], ['Máxima', '#e6283c', .9]], ZLOW = '#22a6b3';
 const hrName = v => fc ? ZONES[zoneOf(v)]?.[0] || 'Por debajo' : '', hrCol = v => fc ? ZONES[zoneOf(v)]?.[1] || ZLOW : '#f2668b';
 const goodZ = f => !!f && [f.max, ...f.z || []].length === 6 && [...f.z, f.max].every((v, i, a) => Number.isInteger(v) && v >= 30 && v <= 250 && (!i || v > a[i - 1]));
 let fc = load('trazada.fc'); if (!goodZ(fc)) fc = null;
+// El mismo color sin escalones: cada zona tiene el suyo en el centro y entre dos centros se mezclan
+const hrMix = v => { if (!fc) return '#f2668b'; const e = [...fc.z, fc.max]; return ramp(v, [[fc.z[0] - 14, ZLOW], ...ZONES.map(([, c], i) => [(e[i] + e[i + 1]) / 2, c])]); };
+// Pulso sin dientes de sierra: media de medio minuto a cada lado, o algo más en las sesiones largas, sin saltar huecos
+function softHr(hr) {
+  const W = Math.max(30, Math.min(120, (hr[hr.length - 1][0] - hr[0][0]) / 80)); let a = 0, b = 0; const cut = [0]; for (let i = 1; i < hr.length; i++) cut.push(cut[i - 1] + (hr[i][0] - hr[i - 1][0] > HR_GAP));
+  return hr.map((h, i) => { while (h[0] - hr[a][0] > W || cut[a] !== cut[i]) a++; b = Math.max(b, i); while (b < hr.length - 1 && hr[b + 1][0] - h[0] <= W && cut[b + 1] === cut[i]) b++; let s = 0, w = 0; for (let k = a; k <= b; k++) { const q = W + 1 - Math.abs(hr[k][0] - h[0]); s += hr[k][1] * q; w += q; } return [h[0], s / w]; });
+}
 const zoneOf = v => { let k = -1; fc.z.forEach((z, i) => { if (v >= z) k = i; }); return k; }; // −1: por debajo de la zona 1
 const zspan = i => `${fc.z[i]}–${i < 4 ? fc.z[i + 1] - 1 : fc.max}`;
 const readZ = () => ({ max: Math.round(+$('zmax').value), z: [...document.querySelectorAll('#zf input')].map(e => Math.round(+e.value)) });
@@ -1381,27 +1388,20 @@ $('idist').oninput = () => {
   const v = $('idist').value.trim().replace(',', '.'), k = v === '' ? 0 : Number(v), ok = Number.isFinite(k) && k >= 0 && k < 1000; $('idist').setAttribute('aria-invalid', !ok);
   if (!ok) return void ($('idl').textContent = 'Escribe solo el número'); T.dist = Math.round(k * 1000); pace(); keep(T, true);
 };
-// Pulso en tramos: cada uno lleva el color de la zona en la que estabas, de la línea al suelo. seg: listas de [x, y, pulsaciones] sin huecos
-function hrPaths(seg, base, w = 4, o = .82) {
-  let fill = '', line = ''; const P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
-  for (const s of seg) {
-    let cur = null, pts = [];
-    const flush = () => { if (pts.length > 1) { const d = pts.map(P).join('L'); fill += `<path d="M${pts[0][0].toFixed(1)} ${base}L${d}V${base}Z" fill="${cur}"/>`; line += `<path d="M${d}" stroke="${cur}"/>`; } };
-    for (let i = 1; i < s.length; i++) {
-      const a = s[i - 1], b = s[i], mix = k => a.map((v, n) => v + (b[n] - v) * k);
-      const ks = [0, ...(fc ? fc.z.filter(c => (a[2] - c) * (b[2] - c) < 0).map(c => (c - a[2]) / (b[2] - a[2])).sort((m, n) => m - n) : []), 1];
-      for (let k = 1; k < ks.length; k++) { const c = hrCol(mix((ks[k - 1] + ks[k]) / 2)[2]); if (c !== cur) { flush(); cur = c; pts = [mix(ks[k - 1])]; } pts.push(mix(ks[k])); }
-    }
-    flush();
-  }
-  return `<g fill-opacity="${o}">${fill}</g><g fill="none" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round">${line}</g>`;
+// Pulso con el color de su esfuerzo, de la línea al suelo. seg: listas de [x, y, pulsaciones] sin huecos
+let hrId = 0;
+function hrPaths(seg, base, w = 4, o = .85) {
+  seg = seg.filter(s => s.length > 1); const all = seg.flat(); if (!all.length) return '';
+  const x0 = all[0][0], L = all[all.length - 1][0] - x0 || 1, id = `hrg${hrId = (hrId + 1) % 1000}`, n = Math.min(160, all.length - 1), P = p => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`;
+  const stops = Array.from({ length: n + 1 }, (_, i) => { const p = all[Math.round(i / n * (all.length - 1))]; return `<stop offset="${((p[0] - x0) / L).toFixed(4)}" stop-color="${hrMix(p[2])}"/>`; }).join(''), lines = seg.map(s => s.map(P).join('L'));
+  return `<defs><linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${x0.toFixed(1)}" x2="${(x0 + L).toFixed(1)}">${stops}</linearGradient></defs><path d="${lines.map((l, i) => `M${seg[i][0][0].toFixed(1)} ${base}L${l}V${base}Z`).join('')}" fill="url(#${id})" fill-opacity="${o}"/><path d="${lines.map(l => 'M' + l).join('')}" fill="none" stroke="url(#${id})" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
 }
 const hour = t => new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
 const GOPEN = '<button class="gopen" data-act="grafica"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>Ampliar</button>';
 // Dibujo del pulso de una sesión entre los segundos a y b, a cualquier tamaño
 function hrChart(W, H, a, b, big) {
-  const hr = T.hr, end = Math.max((span()[1] - T.start) / 1000, 1), top = Math.max(...hr.map(h => h[1])), low = Math.min(...hr.map(h => h[1])), step = top - low > 90 ? 40 : 20, B = H - 28;
-  const lo = Math.floor(low / step) * step, hi = Math.max(Math.ceil(top / step) * step, lo + 2 * step), x = t => (t - a) / (b - a) * W, y = v => B - (v - lo) / (hi - lo) * (B - 24);
+  const hr = T.hs || softHr(T.hr), end = Math.max((span()[1] - T.start) / 1000, 1), top = Math.max(...hr.map(h => h[1])), low = Math.min(...hr.map(h => h[1])), step = top - low > 90 ? 40 : 20, B = H - 28;
+  const lo = Math.floor(low / step) * step, hi = Math.max(Math.ceil(top / step) * step, lo + 60), x = t => (t - a) / (b - a) * W, y = v => B - (v - lo) / (hi - lo) * (B - 24);
   const seg = []; hr.forEach((h, i) => { if (!i || h[0] - hr[i - 1][0] > HR_GAP) seg.push([]); seg[seg.length - 1].push([x(h[0]), y(h[1]), h[1]]); });
   let g = '', z = ''; for (let v = lo; v <= hi; v += step) g += `<line x1="0" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#ffffff24"/><text x="16" y="${y(v) - 5}" stroke="#14102a" stroke-width="4" paint-order="stroke">${v}</text>`;
   if (big && fc) ZONES.forEach(([n, c], i) => { const v = fc.z[i], w = i < 4 ? fc.z[i + 1] : Math.max(hi, fc.max), y1 = y(Math.max(lo, v)), y2 = y(Math.min(hi, w)); if (y1 - y2 > 2) { z += `<rect x="0" width="${W}" y="${y2}" height="${y1 - y2}" fill="${c}" fill-opacity=".1"/>`; if (y1 - y2 > 20) g += `<text x="${W - 14}" y="${y2 + 16}" text-anchor="end" stroke="#14102a" stroke-width="4" paint-order="stroke">${n}</text>`; } });
@@ -1414,7 +1414,7 @@ function hrChart(W, H, a, b, big) {
 function room() {
   const hr = T.hr || [], el = $('room'); if (hr.length < 2) { el.innerHTML = `<div style="padding-top:34px">${icon('estatica', 96)}</div><p class="mid">${$('pulse').hidden ? 'Sesión en interior, sin mapa.' : 'Aquí verás tu pulso cuando lo añadas.'}</p>`; return; }
   const W = $('wrap').clientWidth || 390, H = 232, [t0, t1] = span(), c = hrChart(W, H, 0, Math.max((t1 - T.start) / 1000, 1));
-  el.innerHTML = `${GOPEN}<svg id="rch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pulso de ${hour(t0)} a ${hour(t1)}, entre ${c.low} y ${c.top} pulsaciones por minuto">${c.svg}</svg>`;
+  el.innerHTML = `${GOPEN}<svg id="rch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pulso de ${hour(t0)} a ${hour(t1)}, entre ${Math.round(c.low)} y ${Math.round(c.top)} pulsaciones por minuto">${c.svg}</svg>`;
 }
 
 // ---------- Gráfica a pantalla completa ----------
@@ -1438,24 +1438,24 @@ function drawG() {
     const i0 = Math.max(0, near(gw[0] * A.len) - 1), i1 = Math.min(A.D.length - 1, near(gw[1] * A.len) + 2), ln = []; for (let i = i0; i <= i1; i++) ln.push(`${x(A.D[i]).toFixed(1)} ${y1(A.E[i]).toFixed(1)}`);
     let g = '', q = ''; const a = stepOf(A.span, Math.max(3, Math.round(B1 / 60))); if (A.ok) for (let v = Math.ceil((A.lo + A.span * .06) / a) * a; v <= A.lo + A.span; v += a) g += lab(y1(v), num(v, 0) + ' m');
     if (hr) for (let k = stepOf(A.hhi - A.hlo, Math.max(2, Math.round((B2 - T2) / 60))), v = Math.ceil((A.hlo + 2) / k) * k; v <= A.hhi; v += k) g += lab(y2(v), v);
-    const L = (gw[1] - gw[0]) * A.len / 1000, km = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100].find(k => L / k <= W / 48) || 200; for (let k = Math.ceil(gw[0] * A.len / 1000 / km) * km; k <= gw[1] * A.len / 1000 + 1e-6; k += km) { const p = x(k * 1000); if (p > 14 && p < W - 22) q += `<text x="${p.toFixed(1)}" y="${H - 8}" text-anchor="middle">${num(k, km < 1 ? 1 : 0)}</text>`; }
+    const L = (gw[1] - gw[0]) * A.len / 1000, km = [.1, .2, .5, 1, 2, 5, 10, 20, 50, 100].find(k => L / k <= W / 48) || 200; for (let k = Math.ceil(gw[0] * A.len / 1000 / km) * km; k <= gw[1] * A.len / 1000 + 1e-6; k += km) { const p = x(k * 1000); if (p > 14 && p < W - 46) q += `<text x="${p.toFixed(1)}" y="${H - 8}" text-anchor="middle">${num(k, km < 1 ? 1 : 0)}</text>`; }
     q += `<text x="${W - 4}" y="${H - 8}" text-anchor="end">km</text>`;
-    s = `<defs><linearGradient id="gsl" gradientUnits="userSpaceOnUse" x1="0" x2="${W}">${stops}</linearGradient></defs><path d="M${ln[0].split(' ')[0]} ${B1}L${ln.join('L')}V${B1}Z" fill="url(#gsl)" fill-opacity=".72"/><path d="M${ln.join('L')}" fill="none" stroke="url(#gsl)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${hr ? hrPaths(hrRuns(x, y2, i0, i1), B2, 3) : ''}<g font-size="13" fill="#d3ccec">${g}${q}</g>`; gm = { W, H, end: A.len, y1, y2, B: B2 };
+    s = `<defs><linearGradient id="gsl" gradientUnits="userSpaceOnUse" x1="0" x2="${W}">${stops}</linearGradient></defs><path d="M${ln[0].split(' ')[0]} ${B1}L${ln.join('L')}V${B1}Z" fill="url(#gsl)" fill-opacity=".88"/><path d="M${ln.join('L')}" fill="none" stroke="url(#gsl)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>${hr ? hrPaths(hrRuns(x, y2, i0, i1), B2, 3) : ''}<g font-size="13" fill="#d3ccec">${g}${q}</g>`; gm = { W, H, end: A.len, y1, y2, B: B2 };
     if (A.ok) key += $('key').innerHTML;
   }
-  if (fc && T.hr?.length > 1) key += ZONES.map(([n, c], i) => `<span style="--c:${c}"><i></i>${n} ${zspan(i)}</span>`).join('');
+  if (fc && T.hr?.length > 1) key += (A ? '<span>Pulso, ppm</span>' : '') + ZONES.map(([n, c], i) => `<span style="--c:${c}"><i></i>${n} ${zspan(i)}</span>`).join('');
   el.innerHTML = s + '<line id="gl" stroke="#fff" stroke-width="2"/><circle id="g1" r="8" fill="#fff" stroke="#14102a" stroke-width="3"/><circle id="g2" r="8" fill="#fff" stroke="#14102a" stroke-width="3"/>'; $('gz').innerHTML = key; $('gout').disabled = gw[1] - gw[0] > .999; pickG(gc);
 }
 // Pulso de la ruta en tramos sin huecos ni pausas
 function hrRuns(x, y, i0 = 0, i1 = A.H.length - 1) { const seg = []; let on = false; for (let i = i0; i <= i1; i++) { const h = A.H[i]; if (h == null || i && A.P[i].g !== A.P[i - 1].g) on = false; if (h == null) continue; if (!on) { seg.push([]); on = true; } seg[seg.length - 1].push([x(A.D[i]), y(h), h]); } return seg; }
 function pickG(u) {
   gc = Math.max(0, Math.min(1, u)); const p = (gc - gw[0]) / (gw[1] - gw[0]) * gm.W, rows = []; let v1 = null, v2 = null;
-  const hrRow = h => rows.push(['ppm', h ? Math.round(h) : '–'], ...(h && fc ? [['zona', `<i style="--c:${hrCol(h)}"></i>${hrName(h)}`]] : []));
+  const hrRow = h => rows.push(h && fc ? [`<i style="--c:${hrCol(h)}"></i>${hrName(h)}`, `${Math.round(h)} ppm`] : ['ppm', h ? Math.round(h) : '–']);
   if (A) { let i = 0; const d = gc * A.len; while (i < A.D.length - 2 && A.D[i + 1] < d) i++; f = gc === 1 ? 1 : (i + (d - A.D[i]) / (A.D[i + 1] - A.D[i] || 1)) / (A.D.length - 1); const n = f * (A.D.length - 1); rows.push(['km', num((f === 1 ? T.dist : d) / 1000, 2)]); if (A.ok) rows.push(['altitud, m', num(at(A.E, n), 0)], ['pendiente', `${String(Math.round(at(A.G, n))).replace('-', '−')} %`]); v1 = at(A.E, n); if (A.H) { v2 = A.H[Math.round(n)]; hrRow(v2); } }
-  else { const t = gc * gm.end, hr = T.hr; let i = hr.findIndex(h => h[0] >= t); if (i < 0) i = hr.length - 1; const a = hr[Math.max(0, i - 1)], b = hr[i], in2 = b[0] - a[0] <= HR_GAP && t >= a[0] && t <= b[0]; v1 = in2 ? a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0] || 1) : Math.min(Math.abs(b[0] - t), Math.abs(a[0] - t)) < 20 ? b[1] : null; rows.push(['minuto', clock(t * 1000)], ['hora', hour(T.start + t * 1000)]); hrRow(v1); }
+  else { const t = gc * gm.end, hr = T.hs || T.hr; let i = hr.findIndex(h => h[0] >= t); if (i < 0) i = hr.length - 1; const a = hr[Math.max(0, i - 1)], b = hr[i], in2 = b[0] - a[0] <= HR_GAP && t >= a[0] && t <= b[0]; v1 = in2 ? a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0] || 1) : Math.min(Math.abs(b[0] - t), Math.abs(a[0] - t)) < 20 ? b[1] : null; rows.push(['minuto', clock(t * 1000)], ['hora', hour(T.start + t * 1000)]); hrRow(v1); }
   $('gd').innerHTML = rows.map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
-  const off = p < -1 || p > gm.W + 1, L = $('gl'); L.setAttribute('x1', p); L.setAttribute('x2', p); L.setAttribute('y1', 8); L.setAttribute('y2', gm.B); L.setAttribute('visibility', off ? 'hidden' : 'visible');
-  for (const [id, v, y] of [['g1', v1, gm.y1], ['g2', v2, gm.y2]]) { const c = $(id); c.setAttribute('visibility', v == null || off ? 'hidden' : 'visible'); if (v != null) { c.setAttribute('cx', p); c.setAttribute('cy', y(v)); } }
+  const off = p < -1 || p > gm.W + 1, L = $('gl'), px = Math.max(1, Math.min(gm.W - 1, p)); L.setAttribute('x1', px); L.setAttribute('x2', px); L.setAttribute('y1', 8); L.setAttribute('y2', gm.B); L.setAttribute('visibility', off ? 'hidden' : 'visible');
+  for (const [id, v, y] of [['g1', v1, gm.y1], ['g2', v2, gm.y2]]) { const c = $(id); c.setAttribute('visibility', v == null || off ? 'hidden' : 'visible'); if (v != null) { c.setAttribute('cx', Math.max(10, Math.min(gm.W - 10, p))); c.setAttribute('cy', y(v)); } }
 }
 // Amplía k veces alrededor del punto u de la pantalla (0 a 1)
 function zoomG(k, u = Math.max(0, Math.min(1, (gc - gw[0]) / (gw[1] - gw[0])))) { const w = gw[1] - gw[0], n = Math.max(.02, Math.min(1, w / k)), a = Math.max(0, Math.min(1 - n, gw[0] + (w - n) * u)); gw = [a, a + n]; drawG(); }
@@ -1523,11 +1523,12 @@ const whole = (t = T) => { const c = covered(t), miss = (1 - c) * t.ms; return !
 function heart() {
   const hr = T.hr, el = $('pulse'), can = NAT?.pulseState && !T.sim ? NAT.pulseState() : 'no'; if (A) A.H = null; $('bpm').textContent = $('bavg').textContent = ''; hrAvg = null;
   el.hidden = !hr?.length && can === 'no'; el.toggleAttribute('data-off', !hr?.length); $('badd').hidden = !!hr?.length && (can !== 'ok' || whole()); $('bpmb').hidden = !hr?.length || !A;
+  T.hs = hr?.length ? softHr(hr) : null;
   if (hr?.length) {
-    let j = 0; // dos punteros: los puntos y las lecturas van en orden
+    const hs = T.hs; let j = 0; // dos punteros: los puntos y las lecturas van en orden
     if (A) A.H = A.P.map(p => {
-      const t = (p.t - T.start) / 1000; while (j < hr.length - 1 && hr[j + 1][0] <= t) j++;
-      const a = hr[j], b = hr[j + 1]; if (b && a[0] <= t && b[0] - a[0] <= HR_GAP) return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0] || 1);
+      const t = (p.t - T.start) / 1000; while (j < hs.length - 1 && hs[j + 1][0] <= t) j++;
+      const a = hs[j], b = hs[j + 1]; if (b && a[0] <= t && b[0] - a[0] <= HR_GAP) return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0] || 1);
       return Math.abs(a[0] - t) <= HR_GAP / 2 ? a[1] : null;
     });
     // Media ponderada por el tiempo, sin contar las pausas
@@ -1535,7 +1536,8 @@ function heart() {
     let w = 0, sum = 0; for (let i = 1; i < use.length; i++) { const d = use[i][0] - use[i - 1][0]; if (d <= HR_GAP) { w += d; sum += d * (use[i][1] + use[i - 1][1]) / 2; } }
     hrAvg = Math.round(w ? sum / w : use[0][1]); $('bavg').textContent = `Pulso medio ${hrAvg}, máximo ${Math.max(...use.map(h => h[1]))}`;
     if (!whole()) { const n = document.createElement('small'); n.textContent = `Hay pulso de ${Math.max(1, Math.round(covered() * T.ms / 60000))} de los ${Math.round(T.ms / 60000)} minutos`; $('bavg').append(n); $('badd').textContent = 'Actualizar'; }
-    if (A) A.hlo = Math.min(...use.map(h => h[1])), A.hhi = Math.max(...use.map(h => h[1]), A.hlo + 20);
+    // Al menos 60 pulsaciones de alto, para que un pulso tranquilo se vea tranquilo
+    if (A) { const v = A.H.filter(h => h != null); A.hlo = (v.length ? Math.min(...v) : 60) - 8; A.hhi = Math.max(...v, A.hlo + 60); }
   } else if (can !== 'no') { $('bavg').textContent = can === 'ok' ? 'Sin datos de pulso' : 'Pulso del reloj'; $('badd').textContent = can === 'ok' ? 'Buscar' : 'Añadir'; }
   if (!A) room();
   burn(); totals(); zonCard(); if (state === 'view' && A && pw) { profile(); show(); }
