@@ -1841,7 +1841,15 @@ async function scene(a, H, photo) {
 
   // ---------- Línea, salida y posición
   const O = ml.MercatorCoordinate.fromLngLat(box.getCenter()), S = 4096; // coordenadas pequeñas, para que no tiemble
-  const Q = P.map((p, i) => { const c = ml.MercatorCoordinate.fromLngLat([p.lo, p.la], H[i] * ex + 1.5); return [(c.x - O.x) * S, (c.y - O.y) * S, c.z * S]; });
+  const Q = P.map((p, i) => { const c = ml.MercatorCoordinate.fromLngLat([p.lo, p.la], H[i] * ex + .3); return [(c.x - O.x) * S, (c.y - O.y) * S, c.z * S]; });
+  // El suelo que se dibuja es más tosco que el relieve con el que se mide, y cambia con el zoom. Para que la línea no flote ni se
+  // hunda, que en una vista inclinada parece un desvío hacia un lado, cada punto toma la altura del suelo que se está viendo
+  const zm = P.map((p, i) => Q[i][2] / (H[i] * ex + .3 || 1)); let landed = 0, stale = true;
+  function land(now = performance.now()) {
+    if (!stale || !vao || m.gone) return; stale = false; landed = now; let moved = false;
+    P.forEach((p, i) => { const e = m.queryTerrainElevation([p.lo, p.la]); if (e == null) return; const z = (e + .3) * zm[i]; if (Math.abs(z - Q[i][2]) > .2 * zm[i]) { Q[i][2] = z; moved = true; } });
+    if (moved) { stat.fill(); m.triggerRepaint(); }
+  }
   const seg = [], first = []; // tramos sin unir las pausas; first[i]: cuántos hay antes del punto i
   for (let i = 0; i < N; i++) { first.push(seg.length); if (i < N - 1 && P[i].g === P[i + 1].g) seg.push(i); }
   const cols = COLORS.map(hex), data = (n, fn) => { const d = new Float32Array(n * 9); for (let i = 0; i < n; i++) d.set(fn(i), i * 9); return d; };
@@ -1856,8 +1864,8 @@ async function scene(a, H, photo) {
       for (const n of ['q', 'a', 'b', 'c']) L[n] = gl.getAttribLocation(prog, n);
       const make = d => { const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, d, gl.DYNAMIC_DRAW); return b; };
       vao = gl.createVertexArray(); gl.bindVertexArray(vao); make(new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1])); gl.enableVertexAttribArray(L.q); gl.vertexAttribPointer(L.q, 2, gl.FLOAT, false, 0, 0); gl.bindVertexArray(null);
-      const set = fn => make(data(seg.length, i => [...Q[seg[i]], ...Q[seg[i] + 1], ...fn(seg[i])]));
-      stat = { dark: set(() => hex(DARK)), slope: set(i => cols[a.C[i]]) }; dyn = make(new Float32Array(9));
+      const set = fn => { const all = () => data(seg.length, i => [...Q[seg[i]], ...Q[seg[i] + 1], ...fn(seg[i])]), b = make(all()); return { b, fill() { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferSubData(gl.ARRAY_BUFFER, 0, all()); } }; };
+      const dark = set(() => hex(DARK)), slope = set(i => cols[a.C[i]]); stat = { dark: dark.b, slope: slope.b, fill() { dark.fill(); slope.fill(); } }; dyn = make(new Float32Array(9));
     },
     render(_, x) {
       const M = x.defaultProjectionData.mainMatrix, T = new Float32Array(16); // origen y escala propios
@@ -1880,6 +1888,8 @@ async function scene(a, H, photo) {
   };
   await new Promise((ok, no) => { m.once('style.load', ok); setTimeout(no, 15000, new Error('estilo')); });
   m.addLayer(line);
+  // Al cambiar el zoom o llegar más relieve. Como mucho, unas cuatro veces por segundo
+  m.on('zoom', () => stale = true); m.on('sourcedata', e => { if (e.sourceId === 'dem' && e.tile) stale = true; }); m.on('render', () => { const t = performance.now(); if (stale && t - landed > 250) setTimeout(land); }); m.on('idle', () => land());
   // Nombres de pueblos, picos y ríos
   const text = (id, src, filter, field, size, color, minzoom) => ({ id, type: 'symbol', source: 'nombres', 'source-layer': src, minzoom, filter, layout: { 'text-field': field, 'text-font': [src === 'waterway' ? 'Noto Sans Italic' : 'Noto Sans Regular'], 'text-size': size, 'text-padding': 24, 'text-max-width': 9 }, paint: { 'text-color': color, 'text-halo-color': '#10131acc', 'text-halo-width': 1.4 } });
   m.once('load', () => {
@@ -1928,7 +1938,7 @@ async function scene(a, H, photo) {
   const o3 = {
     photo, foto: photo, own: false,
     skin(b) { if (o3.own) return; m.setLayoutProperty('foto', 'visibility', b ? 'visible' : 'none'); m.setLayoutProperty('mapa', 'visibility', b ? 'none' : 'visible'); m.setPaintProperty('sombra', 'hillshade-exaggeration', b ? .3 : .15); },
-    map: m, whole, size() { m.resize(); },
+    map: m, whole, land, size() { m.resize(); },
     move(x) { at = x; on = tour; if (peak) flag.style.visibility = on ? 'hidden' : ''; m.triggerRepaint(); },
     zoom(d) {
       if (chase()) own.z = clamp((own.z ?? auto) + d, 8, 18.5); else { own.z = 1; m.easeTo({ zoom: clamp(m.getZoom() + d, 5, 18.5), duration: 260 }); }
@@ -2017,7 +2027,7 @@ async function shoot(M, o, r3, me) {
   const enc = new VideoEncoder({ output: (c, i) => mux.addVideoChunk(c, i), error: e => err = e }); enc.configure(o);
   m.setPixelRatio(k); m.resize(); r3.auto(); for (const l of ['foto', 'mapa']) if (m.getLayer(l)) m.setPaintProperty(l, 'raster-fade-duration', 0);
   const pause = ms => new Promise(ok => setTimeout(ok, ms)), art = filmArt(a, k), A0 = 2.4, B0 = Math.max(12, Math.min(40, a.play)), C0 = 3.6, total = Math.round((A0 + B0 + C0) * FPS); let slow = 0, n = 0, t0 = performance.now(); const old = canvas(o.width, o.height), og = old.getContext('2d');
-  const calm = async (max = slow > 60000 ? 150 : 2500) => { m.redraw(); if (m.areTilesLoaded()) return; const s = performance.now(); while (!m.areTilesLoaded() && performance.now() - s < max && !me.stop) await pause(8); slow += performance.now() - s; m.redraw(); };
+  const calm = async (max = slow > 60000 ? 150 : 2500) => { m.redraw(); if (m.areTilesLoaded()) return; const s = performance.now(); while (!m.areTilesLoaded() && performance.now() - s < max && !me.stop) await pause(8); slow += performance.now() - s; r3.land(); m.redraw(); };
   // Encuadra la ruta entera entre dos alturas. Con montañas hay que medirlo en pantalla: la cima queda más arriba que su sitio en el mapa
   const encuadra = async (y0, y1, max) => {
     m.setPadding({ top: 0, bottom: 0, left: 0, right: 0 }); r3.whole(0); await calm(max);
