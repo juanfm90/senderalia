@@ -27,8 +27,6 @@ Es una app web, `index.html`, y también una app Android que graba con el móvil
 - **Sincroniza** las actividades entre dispositivos, si creas una cuenta.
 - **Hace copias de seguridad** en un archivo, con o sin cuenta.
 
-Incluye dos simulaciones para probarla sin salir de casa: de Guadalajara a la Peña Hueva y la subida a Peñalara desde Cotos.
-
 ## App Android
 
 Descarga el instalador desde [la última versión](https://github.com/juanfm90/senderalia/releases/latest) y ábrelo en el móvil. Necesita Android 8 o posterior.
@@ -87,12 +85,11 @@ El navegador solo da acceso al GPS en direcciones **https**. Lo más sencillo es
 - En **Relieve**, los nombres giran con el mapa, porque es una imagen. En el mapa propio se ven siempre derechos.
 - **En la web, la pantalla tiene que estar encendida y la página a la vista.** Si bloqueas el móvil o cambias de app, deja de grabar. Es un límite de los navegadores; la app Android no lo tiene.
 - Sin cuenta, las actividades se borran si limpias los datos del navegador. Descarga una copia de vez en cuando.
-- Las simulaciones no se suben a la nube, ni tampoco las actividades que pasen de 1 MB comprimidos.
+- No se suben a la nube las actividades que pasen de 1 MB comprimidas.
 - Sin cobertura solo se ven los mapas que hayas guardado en la app. En la web no se ve ninguno, pero la ruta se sigue grabando si la página ya estaba abierta.
 - El mapa propio depende de los datos de OpenStreetMap: puede faltar algún camino o refugio, y las curvas de nivel son aproximadas.
 - La foto aérea solo cubre España. Fuera se usa el mapa topográfico.
 - Las altitudes salen de un modelo del terreno y son aproximadas. No uses la app como única referencia para orientarte en la montaña.
-- Las rutas de las simulaciones son ejemplos. No se ha comprobado el estado de los caminos.
 
 ## Privacidad
 
@@ -133,7 +130,7 @@ En los mapas, las fuentes se pliegan en el botón «i» a los 5 segundos. No lo 
 **Mapas y datos**
 
 - Mapa propio y nombres: [OpenFreeMap](https://openfreemap.org) © [OpenMapTiles](https://openmaptiles.org), con datos de © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright), ODbL
-- Refugios libres (`lib/mapa/refugios.json`) y rutas de ejemplo: © colaboradores de OpenStreetMap, ODbL
+- Refugios libres (`lib/mapa/refugios.json`): © colaboradores de OpenStreetMap, ODbL
 - Mapa de relieve: © [OpenTopoMap](https://opentopomap.org), CC-BY-SA
 - Foto aérea: PNOA CC BY 4.0 [scne.es](https://www.scne.es)
 - Altitudes: Terrain Tiles, de Mapzen y Tilezen ([fuentes y atribución](https://github.com/tilezen/joerd/blob/master/docs/attribution.md))
