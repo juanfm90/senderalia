@@ -915,7 +915,7 @@ function addCurves(m, L, where, hidden) {
 // ---------- Mapa ----------
 let map = null, kind = 0;
 let pos = null, who = null, dot = null; // dónde estás: [lat, lon], su icono y el punto que marcas en el perfil
-let hdg = null, anchor = null, northUp = load('trazada.rumbo') === 'norte'; // hacia dónde avanzas, en grados
+let gaze = null, hdg = null, anchor = null, northUp = load('trazada.rumbo') === 'norte'; // hdg: hacia dónde avanzas, en grados. gaze: hacia dónde mira la cámara al repetir
 const fingers = new Set(); let wantZ = null; // dedos sobre el mapa y zoom pedido con los botones
 let tour = false, spot = null; // repetición en marcha (o en pausa) y punto por el que va
 const KINDS = ['Mapa', 'Relieve', 'Foto aérea'], NAMES = ['rio-n', 'lago-n', 'pico', 'puerto', 'lugar', 'poi', 'refugio'];
@@ -974,7 +974,7 @@ const flat = { top: 0, bottom: 0, left: 0, right: 0 };
 // Coloca el mapa en ti. Con el avance hacia arriba, lo gira y te deja algo más abajo, para ver lo que viene
 function aim(ms = 0, zoom) {
   const here = state === 'view' ? tour && spot : pos; if (!map || !follow || !here || fingers.size) return;
-  const nav = turning(), o = { center: [here[1], here[0]], bearing: nav ? hdg || 0 : 0, padding: { ...flat, top: nav ? $('wrap').clientHeight * .32 : 0 } }; if (zoom) o.zoom = zoom;
+  const nav = turning(), o = { center: [here[1], here[0]], bearing: nav ? (state === 'view' ? gaze : hdg) || 0 : 0, padding: { ...flat, top: nav ? $('wrap').clientHeight * .32 : 0 } }; if (zoom) o.zoom = zoom;
   ms ? map.easeTo({ ...o, duration: ms, easing: t => t, essential: true }) : map.jumpTo(o);
 }
 function layout() {
@@ -1814,7 +1814,7 @@ function show() {
     $('prof').setAttribute('aria-valuenow', Math.round(f * 100)); $('prof').setAttribute('aria-valuetext', `${num(m / 1000, 2)} km, ${num(e, 0)} m`);
   }
   const i = Math.min(Math.floor(x), n - 2), k = x - i, a = A.P[i], b = A.P[i + 1]; spot = [a.la + (b.la - a.la) * k, a.lo + (b.lo - a.lo) * k];
-  if (tour) { const h = headingAt(x); hdg = hdg == null ? h : hdg + near180(h - hdg) * ease(8); }
+  if (tour) { const h = headingAt(x); const c = at(A.K ??= lookPath(A), x); gaze = hdg == null || gaze == null ? c : gaze + near180(c - gaze) * ease(8); hdg = hdg == null ? h : hdg + near180(h - hdg) * ease(8); }
   if (map) {
     if (tour) { dot?.remove(); dot = null; mark(spot); turn(); }
     else {
@@ -1834,6 +1834,27 @@ function headingAt(x) {
   while (a > 0 && d - A.D[a] < w) a--; while (b < n - 1 && A.D[b] - d < w) b++;
   const p = A.P[a], q = A.P[b], e = (q.lo - p.lo) * Math.cos(rad(p.la)), t = q.la - p.la;
   return Math.hypot(e, t) < 1e-6 ? hdg || 0 : Math.atan2(e, t) * 180 / Math.PI;
+}
+// Hacia dónde mira la cámara en cada punto al repetir. La ruta ya se conoce entera, así que el giro se prepara antes: sigue la dirección
+// general, no cada curva; no se mueve en los zigzags y reparte los giros grandes entre varios segundos
+function lookPath(a) {
+  const P = a.P, n = P.length, sec = (n - 1) / a.play, w = Math.max(2, Math.round(sec * 2)), kx = Math.cos(rad(P[0].la)), slack = 15; let out = [], g = null;
+  for (let i = 0; i < n; i++) {
+    const p = P[Math.max(0, i - w)], q = P[Math.min(n - 1, i + w)], e = (q.lo - p.lo) * kx, t = q.la - p.la, far = Math.hypot(e, t) * 111320;
+    // Si en ese tramo casi vuelves al mismo sitio, su dirección no dice nada: sigue con la que llevaba
+    if (far > (a.D[Math.min(n - 1, i + w)] - a.D[Math.max(0, i - w)]) * .25) { const h = Math.atan2(e, t) * 180 / Math.PI; g = g == null ? h : g + near180(h - g); }
+    out.push(g);
+  }
+  const first = out.find(v => v != null) ?? 0; let c = first;
+  out = out.map(v => c = Math.max((v ?? first) - slack, Math.min((v ?? first) + slack, c)));
+  // Media móvil repetida, que equivale a una campana. Se repite hasta que no pase de unos grados por segundo
+  const r = Math.max(1, Math.round(sec));
+  for (let k = 0; k < 12; k++) {
+    if (k > 2 && !out.some((v, i) => i && Math.abs(v - out[i - 1]) * sec > 28)) break;
+    const S = [0]; out.forEach(v => S.push(S[S.length - 1] + v)); const old = out;
+    out = old.map((_, i) => { const lo = i - r, hi = i + r; return (S[Math.min(n - 1, hi) + 1] - S[Math.max(0, lo)] + Math.max(0, -lo) * old[0] + Math.max(0, hi - n + 1) * old[n - 1]) / (2 * r + 1); });
+  }
+  return out;
 }
 const near180 = g => ((g % 360) + 540) % 360 - 180; // diferencia de ángulo por el lado corto
 function scrub(e) {
@@ -2100,7 +2121,7 @@ async function scene(a, H, photo) {
       if (!moving || free || pts.size) return;
       const c = m.getCenter(), x = f * (N - 1), h = $('three').clientHeight;
       if (!cam) { cam = { off: [c.lng - spot[1], c.lat - spot[0]], z: m.getZoom(), b: m.getBearing(), p: m.getPitch(), t: 0, e: m.transform.elevation }; m.setCenterClampedToGround(false); }
-      const k = ease(3), to = { z: own.z ?? auto, b: northUp ? own.b || 0 : (hdg || 0) + (own.b || 0), p: own.p ?? (northUp ? 55 : 74), t: northUp ? 0 : h * .3, e: Math.max(0, a.E[Math.round(x)] * ex) };
+      const k = ease(3), to = { z: own.z ?? auto, b: northUp ? own.b || 0 : (gaze || 0) + (own.b || 0), p: own.p ?? (northUp ? 55 : 74), t: northUp ? 0 : h * .3, e: Math.max(0, a.E[Math.round(x)] * ex) };
       const was = JSON.stringify(cam); cam.off = cam.off.map(v => Math.abs(v) < 1e-7 ? 0 : v * (1 - k));
       for (const n of ['z', 'p', 't', 'e']) cam[n] += Math.abs(to[n] - cam[n]) < .001 ? to[n] - cam[n] : (to[n] - cam[n]) * k;
       cam.b += near180(to.b - cam.b) * k; cam.at = spot.join(); if (JSON.stringify(cam) === was) return; // en pausa no gasta batería
