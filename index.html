@@ -599,7 +599,7 @@ const save = (k, v) => { try { v === null ? localStorage.removeItem(k) : localSt
 // 'meta': resumen de cada uno. 'datos': sus puntos, que ocupan más y solo se leen al abrirlo.
 // mod: última modificación. sync: la modificación que ya está en la nube. owner: a qué cuenta pertenece.
 // sim: una de las rutas de ejemplo que se podían grabar hasta la versión 19. Se pueden abrir y borrar, pero no cuentan ni se suben
-const FIELDS = ['id', 'name', 'tipo', 'start', 'sim', 'ms', 'dist', 'up', 'mod', 'sync', 'owner', 'borrado', 'kcal', 'reloj', 'subir'];
+const FIELDS = ['id', 'name', 'tipo', 'start', 'sim', 'ms', 'dist', 'up', 'mod', 'sync', 'owner', 'borrado', 'kcal', 'gk', 'reloj', 'subir'];
 const metaOf = t => Object.fromEntries(FIELDS.filter(k => t[k] !== undefined).map(k => [k, t[k]]));
 let all = [], db = null, me = load('trazada.cuenta'); // me: { uid, email } de la sesión abierta
 const mem = new Map(); // puntos en memoria, por si el navegador no deja guardar
@@ -1361,7 +1361,7 @@ function inZones(hr) { const t = [0, 0, 0, 0, 0, 0]; for (let i = 1; i < hr.leng
 function viewIn(t) {
   T = t; hrAvg = null; f = 1; playing = tour = false; A = null; job++; R3?.dispose(); R3 = null;
   clearPos(); drawTrack(); $('name').value = t.name; $('list').hidden = true;
-  $('idist').value = t.dist ? num(t.dist / 1000, 2).replace(/,?0+$/, '').replace('.', '') : ''; pace(); go('view'); heart(); findPulse(); watchCard(); if (due(t)) askWatch(t.id);
+  $('idist').value = t.dist ? num(t.dist / 1000, 2).replace(/,?0+$/, '').replace('.', '') : ''; pace(); go('view'); heart(); findPulse(); watchCard(); if (due(t)) askWatch(t.id, t.reloj !== undefined);
 }
 const pace = () => { const v = T.dist / T.ms * 3600; $('idl').textContent = !T.dist ? 'Escríbela y verás tu media' : v > 100 ? 'Revísala: sale demasiado rápido' : `Media, ${num(v, 1)} km/h`; totals(); };
 $('idist').oninput = () => {
@@ -1462,7 +1462,7 @@ function view(t) {
   if (indoor(t)) return viewIn(t);
   T = t; hrAvg = null; f = 1; playing = tour = false; A = analyse(t);
   clearPos(); drawTrack(); $('name').value = t.name; $('list').hidden = true; $('center').hidden = true;
-  heart(); go('view'); paint(); requestAnimationFrame(fit); relief(); findPulse(); watchCard(); if (due(t)) askWatch(t.id);
+  heart(); go('view'); paint(); requestAnimationFrame(fit); relief(); findPulse(); watchCard(); if (due(t)) askWatch(t.id, t.reloj !== undefined);
 }
 // ---------- Datos del resumen ----------
 const when = t => { const s = full(t, { weekday: 'long', day: 'numeric', month: 'long', ...new Date(t).getFullYear() !== new Date().getFullYear() && { year: 'numeric' } }); return `${s[0].toUpperCase()}${s.slice(1)}, ${new Date(t).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' })}`; };
@@ -1556,19 +1556,20 @@ function byPulse(t) {
   for (const [a, b] of inside(t)) for (let i = 1; i < hr.length; i++) { const d = Math.min(b, hr[i][0]) - Math.max(a, hr[i - 1][0]); if (d > 0 && hr[i][0] - hr[i - 1][0] <= HR_GAP) { sec += d; n += d / 3600 * rate((hr[i][1] + hr[i - 1][1]) / 2); } }
   return sec ? n * t.ms / 1000 / sec : null;
 }
-// A pie manda el recorrido, que está medido; en bici y en la estática, el pulso si está completo. other: lo que daría el otro método
+// Si el reloj grabó la actividad, valen las de Garmin (gk). Si no, a pie manda el recorrido, que está medido; en bici y en la estática, el pulso si está completo. other: lo que daría el otro método
 function energy(t) {
-  const k = kindOf(t); if (!yo.kg || k === 'coche' || k === 'moto') return null;
+  const k = kindOf(t); if (k === 'coche' || k === 'moto') return null; if (t.gk) return { n: t.gk, how: 'Según tu Garmin' }; if (!yo.kg) return null;
   const h = byPulse(t), way = indoor(t) ? [t.ms / 3600000 * yo.kg * 6.8, 'Por la tabla de bici estática'] : [byPace(t), k === 'bici' ? 'Por velocidad y desnivel' : 'Por ritmo y desnivel'];
   const useH = h != null && (k === 'bici' || indoor(t)), [n, how] = useH ? [h, 'Por tu pulso'] : way;
   return Number.isFinite(n) ? { n, how, other: useH ? [way[0], indoor(t) ? 'la tabla' : 'la velocidad'] : h != null ? [h, 'el pulso'] : null } : null;
 }
 const kcal = n => num(n >= 100 ? Math.round(n / 10) * 10 : Math.round(n / 5) * 5, 0);
+const kcalOf = m => m.gk ? num(m.gk, 0) : kcal(m.kcal); // las de Garmin, tal cual
 const setKcal = (m, e) => { const n = e ? Math.round(e.n) : undefined; if (m.kcal === n) return false; m.kcal = n; put(m); return true; };
 // Las del recorrido abierto
 function burn() {
   if (!T) return; const k = kindOf(T), e = energy(T), m = all.find(x => x.id === T.id); $('burn').hidden = k === 'coche' || k === 'moto'; if (m && !m.borrado) setKcal(m, e);
-  $('tkc').textContent = e ? kcal(e.n) : '–'; $('kc').textContent = e ? `Unas ${kcal(e.n)} kcal` : 'Calorías'; $('kb').textContent = e ? 'Mis datos' : 'Añadir peso'; $('kb').setAttribute('aria-label', e ? 'Cambiar mis datos' : 'Añadir mi peso para calcular las calorías');
+  const g = !!(e && T.gk); $('tkc').textContent = g ? kcalOf(T) : e ? kcal(e.n) : '–'; $('tkc').previousElementSibling.textContent = g ? 'kcal' : 'kcal aprox.'; $('kc').textContent = g ? `${kcalOf(T)} kcal` : e ? `Unas ${kcal(e.n)} kcal` : 'Calorías'; $('kb').hidden = g; $('kb').textContent = e ? 'Mis datos' : 'Añadir peso'; $('kb').setAttribute('aria-label', e ? 'Cambiar mis datos' : 'Añadir mi peso para calcular las calorías');
   $('kh').textContent = !e ? 'Se calculan con tu peso' : e.how + (e.other ? `. Con ${e.other[1]}, ${kcal(e.other[0])}` : '');
 }
 $('kb').onclick = setZones;
@@ -1577,8 +1578,8 @@ let burning = 0;
 async function burnAll(redo) {
   const id = ++burning; let some = false; await ready;
   for (const m of visible()) {
-    if (id !== burning) return; if (!redo && (m.kcal !== undefined || !yo.kg)) continue;
-    const d = yo.kg ? await local(m.id) : null; if (id !== burning) return; some = setKcal(m, energy({ ...m, segs: d?.segs, e: d?.e, hr: d?.hr })) || some;
+    if (id !== burning) return; if (!redo && (m.kcal !== undefined || !yo.kg && !m.gk)) continue;
+    const d = yo.kg && !m.gk ? await local(m.id) : null; if (id !== burning) return; some = setKcal(m, energy({ ...m, segs: d?.segs, e: d?.e, hr: d?.hr })) || some;
   }
   if (some && !$('list').hidden) items();
 }
@@ -1612,7 +1613,7 @@ $('badd').onclick = () => { if (NAT.pulseState() === 'ok') findPulse(true); else
 
 // Lee un archivo FIT: puntos [lat, lon, alt, hora] y pulso [hora, ppm], con las horas en ms
 function readFit(bytes) {
-  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), pts = [], hr = [], EPOCH = 631065600000; let o = 0;
+  const v = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), pts = [], hr = [], EPOCH = 631065600000; let o = 0, kcal = 0;
   const SIZE = [1, 1, 1, 2, 2, 4, 4, 1, 4, 8, 1, 2, 4, 1, 8, 8, 8], num0 = (t, p, le) => { // número de tipo t, o null si no hay dato
     let x, bad; switch (t & 31) {
       case 1: x = v.getInt8(p); bad = 127; break; case 0: case 2: case 13: x = v.getUint8(p); bad = 255; break;
@@ -1633,6 +1634,7 @@ function readFit(bytes) {
           defs[h & 15] = { id, le, F, size }; continue;
         }
         if (!def || p + def.size > end) break;
+        if (def.id === 18) for (const [n, sz, t, at] of def.F) if (n === 11 && sz === 2) kcal += num0(t, p + at, def.le) || 0; // resumen: calorías totales
         const r = {}; if (def.id === 20 || def.F.some(f => f[0] === 253)) for (const [n, sz, t, at] of def.F) if ([0, 1, 2, 3, 78, 253].includes(n) && sz === SIZE[t & 31]) r[n] = num0(t, p + at, def.le);
         p += def.size; if (zip) { const s = h & 31; last += s - (last & 31) + (s < (last & 31) ? 32 : 0); r[253] = last; } else if (r[253]) last = r[253];
         if (def.id !== 20 || !r[253]) continue;
@@ -1644,7 +1646,7 @@ function readFit(bytes) {
     o = end + 2;
   }
   const tidy = l => l.sort((a, b) => (a[3] ?? a[0]) - (b[3] ?? b[0]));
-  return { pts: tidy(pts), hr: tidy(hr) };
+  return { pts: tidy(pts), hr: tidy(hr), kcal };
 }
 const sorted = (a, x, g) => { let i = 0, j = a.length; while (i < j) { const m = i + j >> 1; g(a[m]) < x ? i = m + 1 : j = m; } return i; }; // primer elemento con g >= x
 // Une la ruta del móvil con la del reloj: donde el reloj tiene datos manda el reloj, y en lo demás sigue la del móvil
@@ -1692,18 +1694,21 @@ const garminOn = () => NAT?.garminState?.() === 'ok';
 const asking = new Map(); let gst = {}; // actividades que se están pidiendo, y el último resultado de cada una
 window.garminData = (id, r) => { asking.get(id)?.(r); asking.delete(id); };
 // Busca la actividad en Garmin y, si está, cambia la ruta. Devuelve '' o el motivo por el que no ha podido ser
-async function fromWatch(id) {
+// only: la ruta ya está elegida y solo faltan las calorías
+async function fromWatch(id, only) {
   const d = T?.id === id && state === 'view' ? T : await points(id).catch(() => null), m = all.find(x => x.id === id); if (!m || !d?.segs?.length || asking.has(id)) return 'red';
   const base = { ...m, segs: d.tel?.segs || d.segs, hr: d.tel ? d.tel.hr : d.hr, dist: d.tel?.dist ?? m.dist, up: d.tel?.up ?? m.up }, a = base.segs[0][0][3], b = base.segs[base.segs.length - 1].slice(-1)[0][3];
   if (!(b > a)) return 'nada';
   const wait = new Promise(ok => { asking.set(id, ok); setTimeout(() => { if (asking.delete(id)) ok({ state: 'red' }); }, 120000); });
   NAT.garminFetch(id, a, b); const r = await wait; if (r.state !== 'ok') return GWHY[r.state] ? r.state : 'red';
-  let n; try { n = withWatch(base, readFit(Uint8Array.from(atob(r.fit), c => c.charCodeAt(0)))); } catch (e) { console.error(e); return 'archivo'; }
+  let n, gk = 0; try { const fit = readFit(Uint8Array.from(atob(r.fit), c => c.charCodeAt(0))); gk = Math.round(r.kcal > 0 ? r.kcal : fit.kcal) || 0; n = withWatch(base, fit); } catch (e) { console.error(e); return 'archivo'; }
+  if (!n) gk = 0;
+  if (only) { if (!all.includes(m) || m.borrado) return 'red'; m.gk = gk; delete m.kcal; await put(m); if (T?.id === id && state === 'view') { T.gk = gk; burn(); } else burnAll(); return ''; }
   if (!n) return 'lejos';
   // No cambia nada mientras estás viendo la repetición, una gráfica o creando un vídeo
   while (T?.id === id && state === 'view' && (tour || film || !$('gv').hidden)) await new Promise(ok => setTimeout(ok, 500));
   if (!all.includes(m) || m.borrado) return 'red';
-  return useTrack(m, { segs: n.segs, hr: n.hr, tel: n.tel }, r.act), '';
+  m.gk = gk; return useTrack(m, { segs: n.segs, hr: n.hr, tel: n.tel }, r.act), '';
 }
 // Pone unos puntos u otros en la actividad, y la vuelve a dibujar si está abierta
 function useTrack(m, d, reloj) {
@@ -1719,29 +1724,30 @@ function watchCard() {
     : gst[t.id] ? GWHY[gst[t.id]] + (inn ? '' : ' Ves la ruta del móvil.') : t.reloj === 'no' ? 'Has elegido la del móvil.' : 'Puedo buscar la que grabó el reloj.';
   $('watb').hidden = busy || on && !t.tel; $('watb').textContent = on ? (inn || !p ? 'Quitarlo' : act) : gst[t.id] === 'clave' ? 'Ir a Perfil' : t.reloj === 'no' ? act : 'Buscar';
 }
-async function askWatch(id) {
-  if (!garminOn() || asking.has(id)) return; delete gst[id]; const p = fromWatch(id); setTimeout(() => { if (T?.id === id && state === 'view') watchCard(); });
-  const why = await p; if (why) gst[id] = why; else delete gst[id]; gseen[id] = Date.now(); if (T?.id === id && state === 'view') watchCard();
+async function askWatch(id, only) {
+  if (!garminOn() || asking.has(id)) return; delete gst[id]; const p = fromWatch(id, only); setTimeout(() => { if (T?.id === id && state === 'view') watchCard(); });
+  const why = await p; if (why && (!only || why === 'clave' || why === 'limite')) gst[id] = why; else delete gst[id]; gseen[id] = Date.now(); if (T?.id === id && state === 'view') watchCard();
 }
 $('watb').onclick = () => {
-  if (typeof T.reloj === 'number') { const m = all.find(x => x.id === T.id), o = T.tel; return m && o && useTrack(m, { segs: o.segs, hr: o.hr, up: o.up, dist: o.dist }, 'no'); }
+  if (typeof T.reloj === 'number') { const m = all.find(x => x.id === T.id), o = T.tel; if (m && $('watb').textContent === 'Quitarlo') m.gk = 0; return m && o && useTrack(m, { segs: o.segs, hr: o.hr, up: o.up, dist: o.dist }, 'no'); }
   if (gst[T.id] === 'clave') return setZones(); askWatch(T.id);
 };
 // Al abrir una actividad la busca sola. Y al abrir la app, las de las dos últimas semanas, con calma
 const gseen = {}; let sweeping = false;
-const due = m => !m.sim && m.reloj === undefined && !m.borrado && Date.now() - (gseen[m.id] || 0) > 6e5 && gst[m.id] !== 'clave';
+// Faltan la ruta o, en las que se enlazaron hasta la versión 21, las calorías. gk: las de Garmin; 0, si no hay o las has quitado
+const due = m => !m.sim && (m.reloj === undefined || m.gk === undefined) && !m.borrado && Date.now() - (gseen[m.id] || 0) > 6e5 && gst[m.id] !== 'clave';
 async function sweep() {
   if (sweeping || !garminOn() || !navigator.onLine) return; sweeping = true;
-  try { await ready; for (const m of visible().filter(m => due(m) && m.start > Date.now() - 12096e5).slice(0, 5)) { if (document.hidden || state !== 'idle' || Object.values(gst).some(w => w === 'clave' || w === 'limite')) break; if (due(m)) await askWatch(m.id); } }
+  try { await ready; for (const m of visible().filter(m => due(m) && m.start > Date.now() - 12096e5).slice(0, 5)) { if (document.hidden || state !== 'idle' || Object.values(gst).some(w => w === 'clave' || w === 'limite')) break; if (due(m)) await askWatch(m.id, m.reloj !== undefined); } }
   finally { sweeping = false; if (!$('list').hidden) items(); home(); }
 }
 // Conectar, desde Perfil
-function garminLine() { if (!NAT?.garminState) return; const on = garminOn(); $('garst').textContent = on ? 'Conectado. La ruta y el pulso del reloj llegan solos al sincronizarlo.' : 'Usa la ruta que graba el reloj, más precisa que la del móvil.'; $('gargo').textContent = on ? 'Quitar' : 'Conectar'; $('garp').hidden = true; $('garm').textContent = ''; }
+function garminLine() { if (!NAT?.garminState) return; const on = garminOn(); $('garst').textContent = on ? 'Conectado. La ruta, el pulso y las calorías del reloj llegan solos al sincronizarlo.' : 'Usa la ruta que graba el reloj, más precisa que la del móvil.'; $('gargo').textContent = on ? 'Quitar' : 'Conectar'; $('garp').hidden = true; $('garm').textContent = ''; }
 $('gargo').onclick = () => { if (garminOn()) { if ($('gargo').textContent !== '¿Seguro?') { $('gargo').textContent = '¿Seguro?'; setTimeout(garminLine, 4000); return; } NAT.garminForget(); gst = {}; return garminLine(); } $('garp').hidden = !$('garp').hidden; if (!$('garp').hidden) $('garp').scrollIntoView({ block: 'nearest' }); };
 $('garp').onsubmit = e => { e.preventDefault(); const k = $('garkey').value.trim(); if (!k) return $('garm').textContent = 'Pega aquí la clave que te da Garmin.'; $('garok').disabled = true; $('garm').textContent = 'Comprobando la clave…'; NAT.garminConnect(k); };
 window.garminReady = r => {
   $('garok').disabled = false; if (r !== 'ok') return $('garm').textContent = r === 'clave' ? 'Garmin no acepta esa clave. Cópiala entera, sin espacios.' : r === 'limite' ? GWHY.limite : 'No he podido conectar con Garmin. Prueba más tarde.';
-  $('garkey').value = ''; gst = {}; for (const k in gseen) delete gseen[k]; garminLine(); note('Garmin conectado. Busco las rutas de tus últimas actividades.', 6); if (state === 'view' && due(T)) askWatch(T.id); else sweep();
+  $('garkey').value = ''; gst = {}; for (const k in gseen) delete gseen[k]; garminLine(); note('Garmin conectado. Busco las rutas de tus últimas actividades.', 6); if (state === 'view' && due(T)) askWatch(T.id, T.reloj !== undefined); else sweep();
 };
 
 // Vuelve a dibujar todo lo que depende de las altitudes
@@ -2381,7 +2387,7 @@ function progress(ts) {
   $('peaks').innerHTML = `<defs><linearGradient id="pkg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="36" y2="216"><stop offset="0" stop-color="#ffe3b3"/><stop offset=".35" stop-color="#ffb08a"/><stop offset=".68" stop-color="#f2668b"/><stop offset="1" stop-color="#8f5bff"/></linearGradient></defs><path d="M0 214V160C40 112 70 140 110 118 160 92 200 150 250 130 300 108 340 140 390 116V214Z" fill="#221b42"/><path d="M0 214H390" stroke="#33295e" stroke-width="2"/>${s}${T1}`;
   $('pcap').innerHTML = `Cada montaña es ${range === 'semana' ? 'un día' : range === 'mes' ? 'una actividad' : 'un mes'}.<br>Cuanto más alta, más tiempo.`;
   const out = filt === 'estatica' ? use : use.filter(m => !indoor(m));
-  $('msum').innerHTML = [[use.length === 1 ? 'actividad' : 'actividades', use.length], [filt === 'estatica' ? 'km según la bici' : filt === 'todas' ? 'km al aire libre' : 'km', num(sumOf(out, 'dist') / 1000, sumOf(out, 'dist') < 1e6 ? 1 : 0)], ['m de subida', num(sumOf(use, 'up'), 0)], ...yo.kg ? [['kcal aprox.', kcal(sumOf(use, 'kcal'))]] : []].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+  $('msum').innerHTML = [[use.length === 1 ? 'actividad' : 'actividades', use.length], [filt === 'estatica' ? 'km según la bici' : filt === 'todas' ? 'km al aire libre' : 'km', num(sumOf(out, 'dist') / 1000, sumOf(out, 'dist') < 1e6 ? 1 : 0)], ['m de subida', num(sumOf(use, 'up'), 0)], ...yo.kg || sumOf(use, 'kcal') ? [['kcal aprox.', kcal(sumOf(use, 'kcal'))]] : []].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
 }
 $('peaks').onclick = e => { const id = +e.target.closest('g[data-id]')?.dataset.id, m = id && all.find(x => x.id === id); if (m) { kept = true; openTrack(m); } };
 $('wd').innerHTML = ['L', 'M', 'X', 'J', 'V', 'S', 'D', ''].map(d => `<span>${d}</span>`).join('');
@@ -2421,7 +2427,7 @@ function items() {
   list.slice(0, max).forEach(m => {
     const b = document.createElement('button'), s = document.createElement('span'), e = document.createElement('em'), inn = indoor(m);
     const n = document.createElement('b'); n.textContent = m.name; b.innerHTML = icon(kindOf(m), 28); b.firstChild.setAttribute('aria-hidden', 'false'); b.firstChild.setAttribute('role', 'img'); b.firstChild.setAttribute('aria-label', TIPOS[kindOf(m)].name); b.append(n);
-    s.textContent = [full(m.start, { day: 'numeric', month: 'short', ...new Date(m.start).getFullYear() !== new Date().getFullYear() && { year: 'numeric' } }), inn && !m.dist ? '' : clock(m.ms), inn ? '' : `${num(m.up, 0)} m de subida`, m.kcal ? `${kcal(m.kcal)} kcal` : '', me && !m.sim && m.sync !== m.mod ? 'Sin subir' : ''].filter(Boolean).join(', ');
+    s.textContent = [full(m.start, { day: 'numeric', month: 'short', ...new Date(m.start).getFullYear() !== new Date().getFullYear() && { year: 'numeric' } }), inn && !m.dist ? '' : clock(m.ms), inn ? '' : `${num(m.up, 0)} m de subida`, m.kcal ? `${kcalOf(m)} kcal` : '', me && !m.sim && m.sync !== m.mod ? 'Sin subir' : ''].filter(Boolean).join(', ');
     e.textContent = inn && !m.dist ? clock(m.ms) : `${num(m.dist / 1000, 2)} km`;
     b.append(s, e); b.onclick = () => { kept = true; openTrack(m); }; $('items').append(b);
   });
@@ -2599,7 +2605,7 @@ async function restore(file) {
   let list; try { list = JSON.parse(await file.text()); } catch {} list = list?.app === 'senderalia' && Array.isArray(list.recorridos) ? list.recorridos.filter(fine) : [];
   if (!list.length) return 'Ese archivo no es una copia de Senderalia.';
   let n = 0;
-  for (const t of list) if (!all.some(m => m.id === t.id)) { const m = { id: t.id, name: String(t.name || 'Actividad'), tipo: kindOf(t), start: t.start, ms: t.ms, dist: t.dist, up: t.up, mod: Date.now(), ...((Number.isFinite(t.reloj) || t.reloj === 'no') && { reloj: t.reloj }) }; if (me) m.owner = me.uid; all.push(m); await put(m, { segs: t.segs, hr: Array.isArray(t.hr) && t.hr.every(h => Array.isArray(h) && h.every(Number.isFinite)) ? t.hr : undefined, tel: t.tel && fine({ ...t, segs: t.tel.segs }) ? t.tel : undefined }); n++; }
+  for (const t of list) if (!all.some(m => m.id === t.id)) { const m = { id: t.id, name: String(t.name || 'Actividad'), tipo: kindOf(t), start: t.start, ms: t.ms, dist: t.dist, up: t.up, mod: Date.now(), ...((Number.isFinite(t.reloj) || t.reloj === 'no') && { reloj: t.reloj }), ...(Number.isFinite(t.gk) && { gk: t.gk }) }; if (me) m.owner = me.uid; all.push(m); await put(m, { segs: t.segs, hr: Array.isArray(t.hr) && t.hr.every(h => Array.isArray(h) && h.every(Number.isFinite)) ? t.hr : undefined, tel: t.tel && fine({ ...t, segs: t.tel.segs }) ? t.tel : undefined }); n++; }
   later(); return n ? `${n > 1 ? 'Recuperadas' : 'Recuperada'} ${n} actividad${n > 1 ? 'es' : ''}.` : 'Ya tenías todas las actividades de esa copia.';
 }
 $('battgo').onclick = () => NAT.batterySettings();

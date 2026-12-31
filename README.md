@@ -17,7 +17,7 @@ Es una app web, `index.html`, y también una app Android que graba con el móvil
 - **Exporta** en GPX (para Strava, Garmin o Wikiloc), como imagen y como vídeo del recorrido en 3D, sin botones. En la app Android, el vídeo va a la galería.
 - **Amplía las gráficas** a pantalla completa, también al girar el móvil, y pellizca para ver un tramo.
 - **Bici estática:** sesión libre, por tiempo o por intervalos, con avisos en cada cambio. Guarda la distancia que escribas y muestra tu pulso.
-- **Calorías estimadas** con tu peso: por ritmo y desnivel a pie, y por el pulso en bici si lo hay.
+- **Calorías:** las que calcula tu Garmin, si lo conectas. Si no, se estiman con tu peso: por ritmo y desnivel a pie, y por el pulso en bici si lo hay.
 - **Zonas de pulso** configurables, con el tiempo que pasas en cada una en la bici estática.
 - **Añade el pulso de tu reloj** a cada actividad, a través de Health Connect (solo en la app, con Android 14 o posterior).
 - **Objetivo semanal:** eliges cuántas actividades quieres hacer y un anillo te dice cuántas llevas. Cuenta la bici estática; el coche, no.
@@ -37,7 +37,7 @@ GitHub Actions compila un instalador nuevo cada vez que cambia la app. Está en 
 
 ### Ruta del reloj, desde Garmin Connect
 
-El GPS del reloj suele ser más preciso que el del móvil en el bolsillo. Si conectas Garmin en **Perfil**, la app busca cada actividad en Garmin Connect y usa la ruta y el pulso que grabó el reloj. Donde el reloj no tenga datos, sigue la ruta del móvil. Si Garmin falla o no tiene la actividad, no cambia nada, y en el resumen puedes volver a la del móvil.
+El GPS del reloj suele ser más preciso que el del móvil en el bolsillo. Si conectas Garmin en **Perfil**, la app busca cada actividad en Garmin Connect y usa la ruta y el pulso que grabó el reloj, y las calorías totales que calcula Garmin. Donde el reloj no tenga datos, sigue la ruta del móvil. Si Garmin falla o no tiene la actividad, no cambia nada, y en el resumen puedes volver a la del móvil.
 
 Usa la [API personal de Garmin](https://developer.garmin.com/gc-developer-program/personal/personal-api/): cada persona crea su propia clave, que solo permite leer sus datos y caduca como mucho en un año.
 
