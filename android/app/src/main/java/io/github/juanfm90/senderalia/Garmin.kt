@@ -75,9 +75,12 @@ object Garmin {
         runCatching { KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(ALIAS) }
     }
 
-    /** El archivo FIT de la actividad que coincide con esas horas */
+    /** kcal: las totales que enseña Garmin Connect, o 0 si no las da */
+    class Found(val act: Long, val kcal: Double, val fit: ByteArray)
+
+    /** La actividad que coincide con esas horas, con su archivo FIT */
     @Synchronized
-    fun fetch(c: Context, from: Long, to: Long): Pair<Long, ByteArray> {
+    fun fetch(c: Context, from: Long, to: Long): Found {
         val key = key(c)
         if (token == null || System.currentTimeMillis() - tokenAt > 20 * 3600_000L) renew(key) // dura 24 horas
         return try { find(from, to) } catch (e: Problem) { if (e.why != "clave") throw e; renew(key); find(from, to) }
@@ -88,22 +91,22 @@ object Garmin {
     private fun login(key: String): String =
         String(call("POST", "/personalapitoken-service/personal-api/personal-api-key/token", "ApiKey $key", "*/*")).trim().ifEmpty { throw Problem("red") }
 
-    private fun find(from: Long, to: Long): Pair<Long, ByteArray> {
+    private fun find(from: Long, to: Long): Found {
         // Las fechas son las del lugar donde se hizo la actividad: un día de margen por cada lado
         val day = SimpleDateFormat("yyyy-MM-dd", Locale.US); val d = 24 * 3600_000L
         val list = String(call("GET", "/activitylist-service/activities/search/activities?start=0&limit=50&startDate=${day.format(Date(from - d))}&endDate=${day.format(Date(to + d))}", "Bearer $token", "application/json"))
         val all = try { JSONArray(list.ifBlank { "[]" }) } catch (e: Exception) { throw Problem("red") }
         val gmt = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).apply { timeZone = TimeZone.getTimeZone("GMT") }
-        var best = 0L; var most = 0.3 // al menos un 30 % de la más corta tiene que coincidir
+        var best = 0L; var kcal = 0.0; var most = 0.3 // al menos un 30 % de la más corta tiene que coincidir
         for (i in 0 until all.length()) {
             val a: JSONObject = all.optJSONObject(i) ?: continue
             val s = runCatching { gmt.parse(a.getString("startTimeGMT").replace('T', ' ')) }.getOrNull()?.time ?: continue
             val ms = (maxOf(a.optDouble("elapsedDuration", 0.0).orZero(), a.optDouble("duration", 0.0).orZero()) * 1000).toLong()
             val over = (minOf(to, s + ms) - maxOf(from, s)).toDouble() / maxOf(1L, minOf(ms, to - from))
-            if (over > most) { most = over; best = a.optLong("activityId") }
+            if (over > most) { most = over; best = a.optLong("activityId"); kcal = a.optDouble("calories", 0.0).orZero() }
         }
         if (best == 0L) throw Problem("nada")
-        return best to fit(call("GET", "/download-service/files/activity/$best", "Bearer $token", "application/zip, application/x-zip-compressed, application/octet-stream"))
+        return Found(best, kcal, fit(call("GET", "/download-service/files/activity/$best", "Bearer $token", "application/zip, application/x-zip-compressed, application/octet-stream")))
     }
 
     private fun Double.orZero() = if (isNaN()) 0.0 else this

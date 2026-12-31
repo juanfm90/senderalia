@@ -16,7 +16,7 @@ class H(http.server.BaseHTTPRequestHandler):
         P=pos();t0,t1=P[0][0]+8,P[-1][0]-12
         g=lambda t:time.strftime('%Y-%m-%d %H:%M:%S',time.gmtime(t))
         if s.path.startswith('/activitylist-service'):
-            return s.r(200,json.dumps([{'activityId':111,'startTimeGMT':g(t0-9000),'duration':3000.5},{'activityId':987654321012,'activityName':'Guadalajara Caminar','startTimeGMT':g(t0),'duration':t1-t0,'elapsedDuration':t1-t0}]).encode())
+            return s.r(200,json.dumps([{'activityId':111,'startTimeGMT':g(t0-9000),'duration':3000.5},{'activityId':987654321012,'activityName':'Guadalajara Caminar','calories':1012.0,'bmrCalories':167.0,'startTimeGMT':g(t0),'duration':t1-t0,'elapsedDuration':t1-t0}]).encode())
         if s.path=='/download-service/files/activity/987654321012':
             W=[[la+.00006,lo,al,t*1000,100+i%40] for i,(t,lo,la,al) in enumerate(P) if t0<=t<=t1];z=io.BytesIO()
             with zipfile.ZipFile(z,'w',zipfile.ZIP_DEFLATED) as f:f.writestr('987654321012_ACTIVITY.fit',fit(W))

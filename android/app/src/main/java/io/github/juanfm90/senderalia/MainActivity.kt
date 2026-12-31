@@ -236,8 +236,8 @@ class MainActivity : ComponentActivity() {
         @JavascriptInterface fun garminForget() = Garmin.forget(this@MainActivity)
         @JavascriptInterface
         fun garminFetch(id: Double, from: Double, to: Double) = background({
-            val (act, fit) = Garmin.fetch(this@MainActivity, from.toLong(), to.toLong())
-            JSONObject().put("state", "ok").put("act", act).put("fit", Base64.encodeToString(fit, Base64.NO_WRAP)).toString()
+            val a = Garmin.fetch(this@MainActivity, from.toLong(), to.toLong())
+            JSONObject().put("state", "ok").put("act", a.act).put("kcal", a.kcal).put("fit", Base64.encodeToString(a.fit, Base64.NO_WRAP)).toString()
         }) { r, why -> "garminData(${id.toLong()},${r ?: JSONObject().put("state", why)})" }
 
         private fun background(work: () -> String, answer: (String?, String) -> String) {
