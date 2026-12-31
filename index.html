@@ -1835,13 +1835,20 @@ function scrub(e) {
   let i = 0; while (i < A.D.length - 2 && A.D[i + 1] < d) i++;
   f = Math.min(1, (i + (d - A.D[i]) / (A.D[i + 1] - A.D[i] || 1)) / (A.D.length - 1)); show();
 }
+// Punto de la ruta, de 0 a 1, cuando la repetición va por la parte u de su duración. Avanza por distancia, no por puntos: donde se
+// juntan dos tramos hay puntos pegados, y ahí parecía pararse
+function along(u) {
+  const D = A.D, n = D.length, d = u * D[n - 1]; let i = 0, j = n - 1;
+  while (j - i > 1) { const k = i + j >> 1; if (D[k] <= d) i = k; else j = k; }
+  return (i + Math.min(1, (d - D[i]) / (D[j] - D[i] || 1))) / (n - 1);
+}
 let tick = 0, prev = 0; // segundos desde el fotograma anterior, para que todo gire igual en móviles rápidos y lentos
 const ease = v => 1 - Math.exp(-v * tick);
 function loop(t) {
   tick = Math.min(.25, (t - prev) / 1000); prev = t;
   if (state !== 'view') return void (looping = false);
   if (film) return requestAnimationFrame(loop); // mientras se crea un vídeo, manda él
-  if (playing) { play0 ||= t; f = Math.max(0, Math.min(1, (t - play0) / A.play / 1000)); if (f === 1) { playing = tour = false; hdg = null; } show(); if (!tour) { ways(); layout(); $('center').hidden = true; R3?.auto(); if ($('three').hidden) fit(); } }
+  if (playing) { play0 ||= t; const u = Math.max(0, (t - play0) / A.play / 1000); f = u >= 1 ? 1 : Math.min(.99999, along(u)); if (f === 1) { playing = tour = false; hdg = null; } show(); if (!tour) { ways(); layout(); $('center').hidden = true; R3?.auto(); if ($('three').hidden) fit(); } }
   if (R3 && !$('three').hidden) R3.frame(tour);
   requestAnimationFrame(loop);
 }
@@ -1895,7 +1902,7 @@ async function relief() {
 function big(b) { document.body.classList.toggle('big', b); if (b) scrollTo(0, 0); offl(); if (state === 'view' && A) requestAnimationFrame(() => { if (A) { profile(); show(); } }); $('full').textContent = b ? 'Reducir' : 'Ampliar'; if (state === 'view' && !tour) requestAnimationFrame(fit); }
 function replay() {
   if (f === 1 || !tour) { if (f === 1) f = 0; hdg = null; R3?.auto(); follow = true; $('center').hidden = true; }
-  playing = tour = true; ways(); play0 = performance.now() - f * A.play * 1000; big(true);
+  playing = tour = true; ways(); play0 = performance.now() - at(A.D, f * (A.D.length - 1)) / A.D[A.D.length - 1] * A.play * 1000; big(true);
   show(); layout(); if ($('three').hidden && map) aim(0, Math.max(map.getZoom(), 14));
 }
 function show3D(b) {
@@ -1976,9 +1983,15 @@ async function scene(a, H, photo) {
   // El suelo que se dibuja es más tosco que el relieve con el que se mide, y cambia con el zoom. Para que la línea no flote ni se
   // hunda, que en una vista inclinada parece un desvío hacia un lado, cada punto toma la altura del suelo que se está viendo
   const zm = P.map((p, i) => Q[i][2] / (H[i] * ex + .3 || 1)); let landed = 0, stale = true;
+  // queryTerrainElevation repasa en cada consulta todo el relieve a la vista para saber con qué detalle medir. Se averigua una vez y vale para todos los puntos
+  function ground() {
+    const t = m.terrain, p0 = [P[0].lo, P[0].la]; let z = null; if (!t?.getElevationForLngLatZoom) return p => m.queryTerrainElevation(p);
+    t.getElevationForLngLatZoom = function (p, k) { z = k; return 0; }; try { m.queryTerrainElevation(p0); } finally { delete t.getElevationForLngLatZoom; }
+    return z == null ? p => m.queryTerrainElevation(p) : p => t.getElevationForLngLatZoom(ml.LngLat.convert(p), z);
+  }
   function land(now = performance.now()) {
-    if (!stale || !vao || m.gone) return; stale = false; landed = now; let moved = false;
-    P.forEach((p, i) => { const e = m.queryTerrainElevation([p.lo, p.la]); if (e == null) return; const z = (e + .3) * zm[i]; if (Math.abs(z - Q[i][2]) > .2 * zm[i]) { Q[i][2] = z; moved = true; } });
+    if (!stale || !vao || m.gone) return; stale = false; landed = now; let moved = false; const alt = ground();
+    P.forEach((p, i) => { const e = alt([p.lo, p.la]); if (e == null) return; const z = (e + .3) * zm[i]; if (Math.abs(z - Q[i][2]) > .2 * zm[i]) { Q[i][2] = z; moved = true; } });
     if (moved) { stat.fill(); m.triggerRepaint(); }
   }
   const seg = [], first = []; // tramos sin unir las pausas; first[i]: cuántos hay antes del punto i
@@ -2065,12 +2078,13 @@ async function scene(a, H, photo) {
     const c = m.cameraForBounds(box, { bearing: az, padding: film ? { top: 110, bottom: 200, left: 44, right: 44 } : document.body.classList.contains('big') ? { top: 90, bottom: 60, left: 44, right: 60 } : { top: 80, bottom: 130, left: 40, right: 60 }, maxZoom: 16 }); if (!c) return;
     const o = { center: c.center, zoom: c.zoom, bearing: az, pitch: 58, padding: { top: 0, bottom: 0, left: 0, right: 0 } }; ms ? m.easeTo({ ...o, duration: ms }) : m.jumpTo(o);
   }
+  let flagged = true; // la etiqueta del punto más alto se quita al repetir: aunque no se vea, el mapa para la gráfica para saber si la tapa el relieve
   whole(0);
   const o3 = {
     photo, foto: photo, own: false,
     skin(b) { if (o3.own) return; m.setLayoutProperty('foto', 'visibility', b ? 'visible' : 'none'); m.setLayoutProperty('mapa', 'visibility', b ? 'none' : 'visible'); m.setPaintProperty('sombra', 'hillshade-exaggeration', b ? .3 : .15); },
     map: m, whole, land, size() { m.resize(); },
-    move(x) { at = x; on = tour; if (peak) flag.style.visibility = on ? 'hidden' : ''; m.triggerRepaint(); },
+    move(x) { at = x; on = tour; if (peak && flagged === on) { flagged = !on; if (on) peak.remove(); else peak.addTo(m); } m.triggerRepaint(); },
     zoom(d) {
       if (chase()) own.z = clamp((own.z ?? auto) + d, 8, 18.5); else { own.z = 1; m.easeTo({ zoom: clamp(m.getZoom() + d, 5, 18.5), duration: 260 }); }
       mine();
@@ -2083,6 +2097,8 @@ async function scene(a, H, photo) {
       if (!moving || free || pts.size) return;
       const c = m.getCenter(), x = f * (N - 1), h = $('three').clientHeight;
       if (!cam) { cam = { off: [c.lng - spot[1], c.lat - spot[0]], z: m.getZoom(), b: m.getBearing(), p: m.getPitch(), t: 0, e: m.transform.elevation }; m.setCenterClampedToGround(false); }
+      const g = P[Math.floor(x)].g; if (cam.g !== undefined && cam.g !== g) cam.off = [cam.off[0] + cam.s[0] - spot[1], cam.off[1] + cam.s[1] - spot[0]]; // al saltar un hueco, la cámara llega poco a poco
+      cam.g = g; cam.s = [spot[1], spot[0]];
       const k = ease(3), to = { z: own.z ?? auto, b: northUp ? own.b || 0 : (gaze || 0) + (own.b || 0), p: own.p ?? (northUp ? 55 : 74), t: northUp ? 0 : h * .3, e: Math.max(0, a.E[Math.round(x)] * ex) };
       const was = JSON.stringify(cam); cam.off = cam.off.map(v => Math.abs(v) < 1e-7 ? 0 : v * (1 - k));
       for (const n of ['z', 'p', 't', 'e']) cam[n] += Math.abs(to[n] - cam[n]) < .001 ? to[n] - cam[n] : (to[n] - cam[n]) * k;
@@ -2182,7 +2198,7 @@ async function shoot(M, o, r3, me) {
     for (let i = 0; i < A0 * FPS; i++) { g.globalAlpha = 1; g.drawImage(old, 0, 0); art.cover(1); await add(); }
     // 2. El recorrido, con los datos del punto por el que va
     tour = true; f = 0; hdg = null; tick = 1 / FPS;
-    for (let i = 0, L = Math.round(B0 * FPS); i < L; i++) { f = Math.min(.99999, i / (L - 1)); tick = 1 / FPS; show(); r3.frame(true); await calm(); snap(); const u = Math.min(1, i / 15); if (u < 1) art.cover(1 - u); art.live(u, f * (N - 1)); await add(); }
+    for (let i = 0, L = Math.round(B0 * FPS); i < L; i++) { f = Math.min(.99999, along(i / (L - 1))); tick = 1 / FPS; show(); r3.frame(true); await calm(); snap(); const u = Math.min(1, i / 15); if (u < 1) art.cover(1 - u); art.live(u, f * (N - 1)); await add(); }
     // 3. Toda la ruta otra vez, con el resumen y las fuentes del mapa
     og.drawImage(cv, 0, 0); tour = false; f = 1; hdg = null; show(); await encuadra(90, 360, 8000); snap(); const last = canvas(o.width, o.height), lg = last.getContext('2d'); lg.drawImage(cv, 0, 0);
     for (let i = 0; i < C0 * FPS; i++) { const u = Math.min(1, i / 15); g.globalAlpha = 1; g.drawImage(last, 0, 0); art.end(1); if (u < 1) { g.globalAlpha = 1 - u; g.drawImage(old, 0, 0); } await add(); }
