@@ -14,7 +14,7 @@ Es una app web, `index.html`, y también una app Android que graba con el móvil
 - **Muestra los datos:** distancia, tiempo, ritmo, velocidad, altitud, pendiente y subida acumulada.
 - **Enseña la ruta en 3D**, con la línea coloreada según la pendiente y los nombres de pueblos, picos y ríos.
 - **Repite la actividad** con el mapa en grande y el perfil de altitud debajo, volando detrás de ti o con el norte arriba, y con botones para acercar y alejar.
-- **Exporta** en GPX (para Strava, Garmin o Wikiloc), como imagen y como vídeo del recorrido en 3D, sin botones. En la app Android, el vídeo va a la galería.
+- **Exporta** en GPX (para Strava, Garmin o Wikiloc), como imagen y como vídeo del recorrido en 3D, sin botones y a la altura de cámara que elijas. En la app Android, el vídeo va a la galería.
 - **Amplía las gráficas** a pantalla completa, también al girar el móvil, y pellizca para ver un tramo.
 - **Bici estática:** sesión libre, por tiempo o por intervalos, con avisos en cada cambio. Guarda la distancia que escribas y muestra tu pulso.
 - **Calorías:** las que calcula tu Garmin, si lo conectas. Si no, se estiman con tu peso: por ritmo y desnivel a pie, y por el pulso en bici si lo hay.
@@ -125,7 +125,7 @@ Al principio del código de `index.html` hay un bloque llamado «Ajustes que pue
 
 ## Créditos
 
-En los mapas, las fuentes se pliegan en el botón «i» a los 5 segundos. No lo quites: las licencias piden que se puedan consultar.
+Los mapas no llevan las fuentes encima: se ven unos segundos al abrir la app, están siempre en Perfil > Datos y licencias y salen en el cierre del vídeo. No quites esos tres avisos: los piden las licencias.
 
 **Mapas y datos**
 

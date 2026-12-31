@@ -43,13 +43,9 @@ b{font-weight:600}
 #wrap{position:relative;flex:1;isolation:isolate;overflow:hidden}
 #map{position:absolute;inset:0;z-index:0;background:var(--map);font:inherit;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 /* Las fuentes del mapa se pliegan en el botón «i» */
-#mcred,#cred{display:none;position:absolute;z-index:1100;left:12px;right:12px;bottom:var(--cb);max-width:520px;padding:12px 16px;border-radius:18px;background:#14102af2;color:#fff;font-size:12px;line-height:1.5}
-#mcred a,#cred a{color:#fff}
-body[data-cred] :is(#mcred,#cred){display:block}
-#ci{position:absolute;z-index:1000;left:4px;bottom:calc(var(--cb) - 8px);width:44px;min-height:44px;padding:0;background:none}
-#ci::before{content:"i";display:grid;place-items:center;width:24px;height:24px;margin:auto;border-radius:50%;background:#14102a99;color:#fff;font:600 14px/1 Lexend,system-ui,sans-serif}
-#wrap{--cb:12px}
-body:is([data-s=rec],[data-s=pause],.big) #wrap{--cb:38px}
+#lic{position:fixed;z-index:1600;left:20px;right:20px;top:calc(68px + var(--st));margin:0;font-size:11px;line-height:1.4;color:#fff;text-shadow:0 1px 3px #000,0 0 8px #000a;pointer-events:none;animation:licout .4s 5.5s forwards}
+@keyframes licout{to{opacity:0;visibility:hidden}}
+.pin{width:36px;height:36px;pointer-events:none}
 .dot{width:19px;height:19px;border-radius:50%;background:#fff;border:3px solid #17181a}
 .who{display:block;width:44px;height:44px}
 #way{display:flex;align-items:center;gap:8px;padding-inline:12px 16px}
@@ -194,7 +190,7 @@ body[data-s=view] #room>*{max-width:none}
 #ind small{display:block;font-size:14px;color:var(--sub)}
 #idist{flex:none;width:104px;height:54px;padding:0 12px;border:0;border-radius:16px;background:var(--soft);font-size:22px;font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
 #idist::placeholder{color:#a79dcb;font-weight:400}
-body[data-in] :is(#map,#mcred,#ci,#vid,#three,#topl,#low,#zoom,#layer,#box,#kms,#again,#png,#gpx),body[data-in] #tot .out,body:not([data-in]) #tot .in,body[data-clock] :is(#live dl,#kmb,#big small,#gps){display:none!important}
+body[data-in] :is(#map,#vid,#three,#topl,#low,#zoom,#layer,#box,#kms,#again,#png,#gpx),body[data-in] #tot .out,body:not([data-in]) #tot .in,body[data-clock] :is(#live dl,#kmb,#big small,#gps){display:none!important}
 body[data-clock] #live{padding-bottom:14px}
 body[data-in][data-s=view] #burn{margin-top:0}
 
@@ -316,11 +312,11 @@ body:not([data-s=idle]) #nav,body[data-map] :is(#nav,#home),body:not([data-map])
 }
 @media(prefers-reduced-motion:reduce){.tog i::after{transition:none}}
 @media(max-width:359px){#zf label{grid-template-columns:12px 1fr 58px 46px;gap:6px;font-size:14px}#zf input{padding:0 8px}}
-body[data-s=view]:not(.big) #low{bottom:calc(88px + var(--nh,36px))}body[data-s=view]:not(.big) #wrap{--cb:calc(96px + var(--nh,36px))}
+body[data-s=view]:not(.big) #low{bottom:calc(88px + var(--nh,36px))}
 #panel>.row[data-for=view]{flex-wrap:wrap}#panel>.row[data-for=view] button{flex:1 1 40%}
 body[data-in] #close{background:var(--soft)}
 body:not([data-kb]) :is(#prof,#gs2){outline:none}
-body[data-s=view] #three{z-index:auto}body[data-s=view] #globe{z-index:900}#three:not([hidden])~#mcred,#wrap:has(#three:not([hidden])) #mcred{display:none!important}
+body[data-s=view] #three{z-index:auto}body[data-s=view] #globe{z-index:900}
 
 /* Bici estática: la gráfica y el título, uno debajo del otro */
 body[data-s=view][data-in] #wrap{height:auto;min-height:0;flex:none;padding-bottom:4px}
@@ -356,6 +352,10 @@ body.big #phead{display:none}
 #vd[hidden]{display:none}
 #vd canvas{flex:0 1 auto;min-height:0;max-width:100%;max-height:calc(100% - 180px);border-radius:24px;background:var(--card)}
 #vd p{margin:0}
+#vs{display:none;width:min(100%,400px)}
+#vd.pick #vs{display:block}#vd.pick :is(#vt,#vb){display:none}#vd.pick canvas{max-height:calc(100% - 268px)}
+#vs p{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--sub)}#vs p:first-child{font-size:16px;font-weight:600;color:#fff}#vs output{font-weight:800}
+#vs input{display:block;width:100%;height:44px;margin:0;accent-color:var(--go)}#vs button{width:100%;margin-top:14px;min-height:56px;border-radius:28px;font-size:18px}
 #vb{width:min(100%,340px);height:12px;border-radius:6px;background:var(--soft);overflow:hidden}
 #vb i{display:block;width:0;height:100%;border-radius:6px;background:var(--go)}
 body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
@@ -364,11 +364,10 @@ body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
 <body data-s="idle">
 
 <div id="wrap">
-  <div id="map"></div><div id="mcred"></div><button id="ci" aria-label="Fuentes del mapa" aria-expanded="false"></button>
+  <div id="map"></div>
   <div id="room" hidden></div>
   <div id="three" hidden>
     <div id="globe"></div><span class="tag" id="t1" hidden></span>
-    <div id="cred"></div>
   </div>
   <div id="hero" data-for="view" hidden><div>
     <div id="title"><textarea id="name" rows="1" aria-label="Nombre de la actividad" maxlength="80"></textarea><div id="tline"><button id="kbtn"></button><p id="hdate"></p></div></div>
@@ -438,6 +437,8 @@ body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
   </div>
 </section>
 
+<!-- Se ve unos segundos al abrir la app, en vez de tapar los mapas. Las licencias piden este aviso y la lista de Perfil -->
+<p id="lic">Mapas: © OpenStreetMap, © OpenMapTiles, OpenTopoMap (CC‑BY‑SA) y PNOA CC BY 4.0 scne.es</p>
 <section id="home" class="scr" data-for="idle">
   <div id="hhero"></div>
   <div id="hbar"><b>Senderalia</b><button id="tomap" aria-label="Ver el mapa"><i></i><span id="hgps">Mapa</span></button></div>
@@ -503,7 +504,7 @@ body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
     <div class="stack"><button id="backup">Descargar una copia</button><button id="restore">Recuperar una copia</button><button id="clean">Vaciar este móvil</button><p id="cmsg" role="alert"></p></div>
     <input id="file" type="file" accept=".json,application/json" hidden>
   </div>
-  <div class="card" id="src"><h2>Fuentes de los mapas</h2><p class="hint" id="srct"></p></div>
+  <div class="card" id="src"><h2>Datos y licencias</h2><p class="hint">Mapas y nombres: <a href="https://openfreemap.org">OpenFreeMap</a>, <a href="https://openmaptiles.org">© OpenMapTiles</a> y <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>. Mapa de relieve: <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA). Foto aérea, también la de Inicio: <a href="https://pnoa.ign.es">PNOA</a> CC BY 4.0 scne.es. Altitudes: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen</a>.</p></div>
 </section>
 
 <section id="gv" hidden aria-label="Gráfica ampliada">
@@ -513,6 +514,7 @@ body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
 </section>
 <section id="vd" hidden aria-label="Creando el vídeo">
   <canvas id="vc" width="360" height="640"></canvas>
+  <div id="vs"><p><label for="vh">Altura de la cámara</label><output id="vo" for="vh"></output></p><input id="vh" type="range" min="0" max="10" step="0.5"><p aria-hidden="true"><span>Más baja</span><span>Más alta</span></p><button id="vgo" class="go">Crear vídeo</button></div>
   <p id="vt" role="status"></p><div id="vb"><i></i></div>
   <button id="vx">Cancelar</button>
 </section>
@@ -578,10 +580,6 @@ const TOPO_URL = (z, x, y) => `https://${'abc'[(x + y) % 3]}.tile.opentopomap.or
 // Foto aérea de España del Instituto Geográfico Nacional (numera las filas al revés)
 const PHOTO = 'https://tms-pnoa-ma.idee.es/1.0.0/pnoa-ma/{z}/{x}/{y}.jpeg';
 const inSpain = p => p.la > 27.4 && p.la < 43.9 && p.lo > -18.3 && p.lo < 4.5;
-const CRED = {
-  foto: 'Foto aérea: <a href="https://pnoa.ign.es">PNOA</a> CC BY 4.0 scne.es · Terreno: <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen</a> · Nombres: <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-  mapa: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA) · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Terreno</a> · Nombres: <a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://openmaptiles.org">OpenMapTiles</a>'
-};
 const OSM_URL = (z, x, y) => `https://tile.openstreetmap.org/${z}/${x}/${y}.png`;
 
 const $ = id => document.getElementById(id);
@@ -910,8 +908,6 @@ let gaze = null, hdg = null, anchor = null, northUp = load('trazada.rumbo') === 
 const fingers = new Set(); let wantZ = null; // dedos sobre el mapa y zoom pedido con los botones
 let tour = false, spot = null; // repetición en marcha (o en pausa) y punto por el que va
 const KINDS = ['Mapa', 'Relieve', 'Foto aérea'], NAMES = ['rio-n', 'lago-n', 'pico', 'puerto', 'lugar', 'poi', 'refugio'];
-const OSMC = '<a href="https://www.openstreetmap.org/copyright">© OpenStreetMap</a>', OFMC = `${OSMC} · <a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://openmaptiles.org">© OpenMapTiles</a>`;
-const MCRED = [`${OFMC} · <a href="https://github.com/tilezen/joerd/blob/master/docs/attribution.md">Tilezen</a>`, `${OSMC} · <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA)`, `PNOA CC BY 4.0 scne.es · ${OFMC}`];
 const lines = { ruta: FC([]), radio: FC([]) }; // lo que se dibuja encima del mapa
 const put2 = (id, f) => { lines[id] = FC(f); map?.getSource(id)?.setData(lines[id]); };
 if (window.maplibregl) try {
@@ -940,17 +936,28 @@ if (window.maplibregl) try {
   // Mientras tocas el mapa no se mueve solo. Al soltarlo, vuelve a seguirte si no lo has arrastrado
   map.getCanvasContainer().addEventListener('pointerdown', e => fingers.add(e.pointerId), { capture: true });
   for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (fingers.delete(e.pointerId) && !fingers.size && state !== 'idle') setTimeout(() => { if (!tour) aim(250); }, 30); });
-  $('mcred').innerHTML = MCRED[0];
-  $('srct').innerHTML = `${CRED.foto} · Relieve: ${MCRED[1]}. La foto de Inicio, la subida a Peñalara, también es del PNOA.`;
 } catch (e) { console.error(e); map = null; }
 if (!map) note('Este navegador no puede mostrar el mapa. La grabación funciona, pero sin dibujo.', 0);
 function wear(k) {
-  kind = k; $('layer').textContent = KINDS[(k + 1) % 3]; $('mcred').innerHTML = MCRED[k];
+  kind = k; $('layer').textContent = KINDS[(k + 1) % 3];
   for (const l of map.getStyle().layers) if (!['hueco', 'borde', 'linea', 'radio'].includes(l.id)) map.setLayoutProperty(l.id, 'visibility', (l.id === 'topo' ? k === 1 : l.id === 'foto' ? k === 2 : k === 0 || k === 2 && NAMES.includes(l.id)) ? 'visible' : 'none');
 }
 
+// Marcas de salida y de llegada. La esquina en pico señala el punto, y cada una cae hacia un lado: si acabas donde empezaste, se ven las dos
+const ENDS = [['🚩', 'Salida', 'right'], ['🏁', 'Llegada', 'left']];
+function pin(i) {
+  const c = canvas(108, 108), g = c.getContext('2d'); g.scale(3, 3); g.translate(18, 18); if (i) g.scale(-1, 1);
+  g.shadowColor = '#0008'; g.shadowBlur = 5; g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, 15, Math.PI / 2, Math.PI * 2); g.lineTo(15, 15); g.closePath(); g.fill(); g.shadowColor = '#0000'; g.strokeStyle = DARK; g.lineWidth = 2; g.lineJoin = 'round'; g.stroke();
+  if (i) g.scale(-1, 1); g.font = '17px "Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#000'; g.fillText(ENDS[i][0], 0, 1.5); return c;
+}
+let marks = [];
+function pins() {
+  marks.forEach(m => m.remove()); marks = []; if (!A || !map) return;
+  marks = [A.P[0], A.P[A.P.length - 1]].map((p, i) => { const e = pin(i); e.className = 'pin'; e.setAttribute('role', 'img'); e.setAttribute('aria-label', ENDS[i][1]); return new maplibregl.Marker({ element: e, anchor: `bottom-${ENDS[i][2]}`, offset: [i ? -3 : 3, 3] }).setLngLat([p.lo, p.la]).addTo(map); });
+}
 // La línea: al grabar, rosa con borde blanco; en el resumen, con los colores de la pendiente
 function drawTrack() {
+  pins();
   if (T && indoor(T)) return put2('ruta', []);
   const s = T ? T.segs.map(g => g.map(p => [p[1], p[0]])) : [], ok = s.filter(g => g.length > 1), f = [];
   s.slice(1).forEach((g, i) => f.push(feat('LineString', [s[i][s[i].length - 1], g[0]], { k: 'hueco' })));
@@ -1106,7 +1113,6 @@ async function awake(on) {
 }
 
 // ---------- Estados ----------
-let credSeen = false; const credOnce = () => { if (!credSeen) { credSeen = true; setTimeout(() => creds(true, 5)); } };
 function go(s) {
   state = s; document.body.dataset.s = s;
   document.querySelectorAll('[data-for]').forEach(e => e.hidden = e.dataset.for !== s);
@@ -1118,7 +1124,7 @@ function go(s) {
   $('del').textContent = 'Borrar'; if (s !== 'idle') tab('');
   tour = false; ways(); $('center').textContent = 'Centrar';
   if (s === 'idle') { follow = true; $('center').hidden = true; tab('inicio'); home(); } else unlook();
-  layout(); render(); stage(); if (s === 'idle') locate(); else if (!inn) credOnce();
+  layout(); render(); stage(); if (s === 'idle') locate();
 }
 function render() {
   if (state === 'view') return;
@@ -1898,7 +1904,7 @@ async function relief() {
     show3D(true); // el mapa necesita saber cuánto mide al crearse
     let s; try { s = await scene(a, t.e, a.P.every(inSpain)); } catch (e) { console.error(e); throw new Error('Este navegador no permite gráficos 3D'); }
     if (!live()) return s.dispose();
-    R3 = s; const wear = () => { R3.skin(R3.foto); $('cred').innerHTML = R3.own ? MCRED[0] : CRED[R3.foto ? 'foto' : 'mapa']; $('skin').textContent = R3.foto ? 'Mapa' : 'Foto'; };
+    R3 = s; const wear = () => { R3.skin(R3.foto); $('skin').textContent = R3.foto ? 'Mapa' : 'Foto'; };
     $('skin').onclick = () => { R3.foto = !R3.foto; wear(); }; wear();
     $('mode').hidden = false; note(load('trazada.ayuda') ? '' : 'Un dedo mueve el mapa. Con dos: pellizca para acercar, gira para rotar y sube o baja ambos para inclinar.', 9); save('trazada.ayuda', 1); show3D(!$('three').hidden); show();
   } catch (e) {
@@ -1979,7 +1985,7 @@ async function scene(a, H, photo) {
   const offline = () => {
     if (told || m.gone) return; told = true; o3.own = true; o3.photo = o3.foto = false;
     for (const l of ['foto', 'mapa', 'rios', 'picos', 'pueblos']) if (m.getLayer(l)) m.removeLayer(l);
-    m.setPaintProperty('fondo', 'background-color', '#f4f0e4'); addBase(m, 'ruta', ['suelo', 'relieve']); $('skin').hidden = true; $('cred').innerHTML = MCRED[0]; if (R3 === o3) note(NAT ? 'Sin conexión: ves el mapa sin la foto aérea.' : 'No llego a la foto aérea. Comprueba la conexión.', 7);
+    m.setPaintProperty('fondo', 'background-color', '#f4f0e4'); addBase(m, 'ruta', ['suelo', 'relieve']); $('skin').hidden = true; if (R3 === o3) note(NAT ? 'Sin conexión: ves el mapa sin la foto aérea.' : 'No llego a la foto aérea. Comprueba la conexión.', 7);
   };
   m.on('error', e => { if (['foto', 'mapa'].includes(e.sourceId) && ++fail > 5 && !seen.size && m.getLayer('ruta')) offline(); });
   m.on('webglcontextrestored', () => { if (R3 === o3) relief(); });
@@ -2040,6 +2046,9 @@ async function scene(a, H, photo) {
   };
   await new Promise((ok, no) => { m.once('style.load', ok); setTimeout(no, 15000, new Error('estilo')); });
   m.addLayer(line);
+  ENDS.forEach((e, i) => { const c = pin(i); m.addImage('fin' + i, c.getContext('2d').getImageData(0, 0, c.width, c.height), { pixelRatio: 3 }); });
+  m.addSource('extremos', { type: 'geojson', data: { type: 'FeatureCollection', features: [P[0], P[N - 1]].map((p, i) => ({ type: 'Feature', properties: { i }, geometry: { type: 'Point', coordinates: [p.lo, p.la] } })) } });
+  ENDS.forEach((e, i) => m.addLayer({ id: 'extremo' + i, type: 'symbol', source: 'extremos', filter: ['==', ['get', 'i'], i], layout: { 'icon-image': 'fin' + i, 'icon-anchor': `bottom-${e[2]}`, 'icon-offset': [i ? -3 : 3, 3], 'icon-allow-overlap': true, 'icon-ignore-placement': true } }));
   // Al cambiar el zoom o llegar más relieve. Como mucho, unas cuatro veces por segundo
   m.on('zoom', () => stale = true); m.on('sourcedata', e => { if (e.sourceId === 'dem' && e.tile) stale = true; }); m.on('render', () => { const t = performance.now(); if (stale && t - landed > 250) setTimeout(land); }); m.on('idle', () => land());
   // Nombres de pueblos, picos y ríos
@@ -2098,6 +2107,9 @@ async function scene(a, H, photo) {
       mine();
     },
     // Vuelve a la cámara automática
+    // Altura de la cámara del vídeo, de 0 a 10. Con 3 es la de la repetición; más arriba, también se inclina para ver más mapa
+    high(v) { own = { z: clamp(auto + (3 - v) * .35, 8, 17.5), p: 74 - Math.max(0, v - 3) * 5 }; },
+    above: () => m.transform.getCameraAltitude() - a.E[Math.round(at)] * ex,
     auto() { free = false; own = {}; $('center').hidden = true; if (!tour) whole(900); },
     cam: () => ({ z: +m.getZoom().toFixed(2), az: Math.round(m.getBearing()), p: Math.round(m.getPitch()), free, own: { ...own }, px: m.project([spot[1], spot[0]]), map: m }),
     frame(moving) {
@@ -2139,6 +2151,7 @@ function picture() {
   const [x0, x1] = ext(0), [y0, y1] = ext(1), z = Math.min(900 / (x1 - x0 || 1e-9), 700 / (y1 - y0 || 1e-9));
   g.lineWidth = 10; g.lineJoin = g.lineCap = 'round';
   seg.forEach(([a, b]) => { g.strokeStyle = COLORS[A.C[a]]; g.beginPath(); for (let i = a; i <= b; i++) g.lineTo(540 + (m[i][0] - (x0 + x1) / 2) * z, 430 + (m[i][1] - (y0 + y1) / 2) * z); g.stroke(); });
+  [0, P.length - 1].forEach((j, i) => g.drawImage(pin(i), 540 + (m[j][0] - (x0 + x1) / 2) * z - (i ? 7 : 77), 430 + (m[j][1] - (y0 + y1) / 2) * z - 77, 84, 84));
   if (A.ok) seg.forEach(([a, b]) => {
     const px = i => 80 + A.D[i] / A.len * 920; g.fillStyle = COLORS[A.C[a]]; g.beginPath(); g.moveTo(px(a), 1030);
     for (let i = a; i <= b; i++) g.lineTo(px(i), 1012 - (A.E[i] - A.lo) / A.span * 160); g.lineTo(px(b), 1030); g.fill();
@@ -2167,15 +2180,26 @@ async function movie() {
   const me = film = { stop: false }, was = { f, three: $('three').hidden }, r3 = R3; let blob = null, bad = null;
   document.body.classList.add('film'); $('vd').hidden = false; $('vx').hidden = false; $('note').hidden = true; playing = false; await awakeFor(true);
   try {
-    const M = await muxer(); $('three').hidden = false;
-    for (const o of list) { try { blob = await shoot(M, o, r3, me); break; } catch (e) { bad = e; console.error(e); if (me.stop) break; } }
+    $('three').hidden = false; const M = await muxer(); await pickHeight(r3, me);
+    if (!me.stop) for (const o of list) { try { blob = await shoot(M, o, r3, me); break; } catch (e) { bad = e; console.error(e); if (me.stop) break; } }
   } catch (e) { bad = e; console.error(e); }
   document.body.classList.remove('film'); film = null; tour = false; f = was.f; hdg = null; $('three').hidden = was.three; $('vd').hidden = true; awakeFor(false);
   r3.map.setPixelRatio(Math.min(devicePixelRatio, 2)); if (R3 === r3) { r3.size(); r3.auto(); r3.whole(0); } layout(); ways(); show(); run();
-  if (me.stop) return note('Vídeo cancelado.'); if (!blob) return note('No he podido crear el vídeo. Cierra otras apps y prueba otra vez.', 9);
+  if (me.stop) return note(me.go ? 'Vídeo cancelado.' : ''); if (!blob) return note('No he podido crear el vídeo. Cierra otras apps y prueba otra vez.', 9);
   try { await keepVideo(blob); } catch (e) { console.error(e); note('El vídeo está hecho, pero no he podido guardarlo. Mira si queda espacio en el móvil.', 9); }
 }
 const awakeFor = async on => { try { if (NAT?.keepScreen) return NAT.keepScreen(on); if (on) awakeFor.l = await navigator.wakeLock?.request('screen'); else { await awakeFor.l?.release(); awakeFor.l = null; } } catch { /* sin bloqueo de pantalla */ } };
+// Copia el mapa 3D al fotograma, con cielo detrás
+function filmSnap(m) { const c = $('vc'), g = c.getContext('2d', { alpha: false }), s = g.createLinearGradient(0, 0, 0, c.height * .32); s.addColorStop(0, '#1c3561'); s.addColorStop(1, '#42557a'); g.globalAlpha = 1; g.fillStyle = s; g.fillRect(0, 0, c.width, c.height); g.drawImage(m.getCanvas(), 0, 0, c.width, c.height); }
+// Antes de crear el vídeo: eliges la altura de la cámara viendo cómo queda un punto de la ruta
+async function pickHeight(r3, me) {
+  const c = $('vc'), m = r3.map, k = 2, h = $('vh'); c.width = VW * k; c.height = VH * k; $('vd').className = 'pick'; h.value = load('trazada.video') ?? 3; await document.fonts?.load('800 20px Lexend');
+  m.setPixelRatio(k); m.resize(); r3.auto(); tour = true; hdg = null; f = along(.4); show(); const art = filmArt(A, k), x = f * (A.P.length - 1); let fresh = false;
+  const draw = () => { tick = 99; r3.high(+h.value); r3.frame(true); m.redraw(); filmSnap(m); art.live(1, x); const v = r3.above(), q = v < 200 ? 10 : 50; $('vo').textContent = `Unos ${num(Math.max(q, Math.round(v / q) * q), 0)} m`; h.setAttribute('aria-valuetext', $('vo').textContent); };
+  h.oninput = () => fresh = false; $('vgo').onclick = () => me.go = true;
+  while (!me.go && !me.stop) { if (!fresh || !m.areTilesLoaded()) { fresh = true; r3.land(); draw(); if (!m.areTilesLoaded()) fresh = false; } await new Promise(ok => setTimeout(ok, 60)); }
+  me.high = +h.value; save('trazada.video', me.high === 3 ? null : me.high); $('vd').className = '';
+}
 async function shoot(M, o, r3, me) {
   const cv = $('vc'), g = cv.getContext('2d', { alpha: false }), k = o.width / VW, m = r3.map, a = A, N = a.P.length; cv.width = o.width; cv.height = o.height; await document.fonts?.load('800 20px Lexend');
   const mux = new M.Muxer({ target: new M.ArrayBufferTarget(), video: { codec: 'avc', width: o.width, height: o.height, frameRate: FPS }, fastStart: 'in-memory' }); let err = null;
@@ -2192,7 +2216,7 @@ async function shoot(M, o, r3, me) {
     }
     await calm(max);
   };
-  const snap = () => { const s = g.createLinearGradient(0, 0, 0, o.height * .32); s.addColorStop(0, '#1c3561'); s.addColorStop(1, '#42557a'); g.globalAlpha = 1; g.fillStyle = s; g.fillRect(0, 0, o.width, o.height); g.drawImage(m.getCanvas(), 0, 0, o.width, o.height); };
+  const snap = () => filmSnap(m);
   const add = async () => {
     if (me.stop) throw new Error('cancelado'); if (err) throw err;
     const v = new VideoFrame(cv, { timestamp: Math.round(n * 1e6 / FPS), duration: Math.round(1e6 / FPS) }); enc.encode(v, { keyFrame: n % 60 === 0 }); v.close(); n++;
@@ -2205,7 +2229,7 @@ async function shoot(M, o, r3, me) {
     tour = false; f = 1; show(); await encuadra(90, 420, 12000); snap(); og.drawImage(cv, 0, 0);
     for (let i = 0; i < A0 * FPS; i++) { g.globalAlpha = 1; g.drawImage(old, 0, 0); art.cover(1); await add(); }
     // 2. El recorrido, con los datos del punto por el que va
-    tour = true; f = 0; hdg = null; tick = 1 / FPS;
+    tour = true; f = 0; hdg = null; tick = 1 / FPS; r3.high(me.high);
     for (let i = 0, L = Math.round(B0 * FPS); i < L; i++) { f = Math.min(.99999, along(i / (L - 1))); tick = 1 / FPS; show(); r3.frame(true); await calm(); snap(); const u = Math.min(1, i / 15); if (u < 1) art.cover(1 - u); art.live(u, f * (N - 1)); await add(); }
     // 3. Toda la ruta otra vez, con el resumen y las fuentes del mapa
     og.drawImage(cv, 0, 0); tour = false; f = 1; hdg = null; show(); await encuadra(90, 360, 8000); snap(); const last = canvas(o.width, o.height), lg = last.getContext('2d'); lg.drawImage(cv, 0, 0);
@@ -2215,7 +2239,7 @@ async function shoot(M, o, r3, me) {
 }
 // Rótulos del vídeo, en puntos de 360 × 640
 function filmArt(a, k) {
-  const g = $('vc').getContext('2d'), F = (px, w) => g.font = `${w} ${px}px Lexend, system-ui, sans-serif`, w = TIPOS[kindOf(T)].wheels, src = $('cred').textContent.trim();
+  const g = $('vc').getContext('2d'), F = (px, w) => g.font = `${w} ${px}px Lexend, system-ui, sans-serif`, w = TIPOS[kindOf(T)].wheels, src = `© OpenStreetMap © OpenMapTiles · ${R3.own ? '' : R3.foto ? 'PNOA CC BY 4.0 scne.es · ' : 'OpenTopoMap (CC-BY-SA) · '}`;
   const on = fn => (al, x) => { g.save(); g.scale(k, k); g.globalAlpha = al; g.textBaseline = 'alphabetic'; fn(x); g.restore(); };
   const shade = (y0, y1, top) => { const s = g.createLinearGradient(0, y0, 0, y1); s.addColorStop(0, top ? '#14102ad9' : '#14102a00'); if (!top) s.addColorStop(.38, '#14102ab8'); s.addColorStop(1, top ? '#14102a00' : '#14102af2'); g.fillStyle = s; g.fillRect(0, Math.min(y0, y1), VW, top ? y1 - y0 : VH - y0); };
   const wrap = (t, px, wt, max, rows) => { F(px, wt); const out = ['']; for (const x of t.split(/\s+/)) { const l = out[out.length - 1], c = l ? l + ' ' + x : x; if (g.measureText(c).width <= max || !l) out[out.length - 1] = c; else out.push(x); } if (out.length > rows) { out.length = rows; out[rows - 1] += '…'; } return out; };
@@ -2237,7 +2261,7 @@ function filmArt(a, k) {
     end: on(() => {
       shade(330, 560); shade(0, 110, true); brand(38); name(462, 26); g.fillStyle = '#d3ccec'; F(14, 400); g.fillText(day, 22, 484);
       cell(num(T.dist / 1000, 2), 'km', 22, 530); cell(clock(T.ms), 'tiempo', 136, 530); cell(num(T.up, 0), 'm de subida', 256, 530, 27, 84);
-      g.fillStyle = '#d3ccec'; F(8.5, 400); wrap(src + ' · openstreetmap.org/copyright', 8.5, 400, VW - 44, 4).forEach((t, i) => g.fillText(t, 22, 592 + i * 12));
+      g.fillStyle = '#d3ccec'; F(8.5, 400); wrap(src + 'openstreetmap.org/copyright', 8.5, 400, VW - 44, 4).forEach((t, i) => g.fillText(t, 22, 592 + i * 12));
     })
   };
 }
@@ -2264,9 +2288,6 @@ $('stop').oncontextmenu = e => e.preventDefault();
 $('stop').onclick = () => { if (state !== 'pause') return; if (Date.now() - tapped < 4000) { tapped = 0; note(''); return stop(); } tapped = Date.now(); note('Mantén pulsado Terminar, o tócalo otra vez.', 4); };
 $('gpx').onclick = () => download(new Blob([gpx()], { type: 'application/gpx+xml' }), '.gpx');
 $('png').onclick = picture; $('vid').onclick = movie; $('vx').onclick = () => { if (film) film.stop = true; };
-// Las fuentes se enseñan 5 segundos la primera vez que ves un mapa y luego quedan en el botón «i»
-let credT = 0; const creds = (on, secs) => { clearTimeout(credT); document.body.toggleAttribute('data-cred', on); $('ci').setAttribute('aria-expanded', on); if (on && secs) credT = setTimeout(creds, secs * 1000, false); };
-$('ci').onclick = () => creds(!document.body.hasAttribute('data-cred')); $('mcred').onclick = $('cred').onclick = e => { if (!e.target.closest('a')) creds(false); };
 $('close').onclick = () => { job++; playing = tour = false; R3?.dispose(); R3 = null; A = null; note(''); reset(); if (kept) $('open').click(); };
 $('mode').onclick = () => { if (R3) show3D($('three').hidden); else relief(); };
 $('again').onclick = () => { f = 1; replay(); };
@@ -2449,7 +2470,7 @@ $('open').onclick = async () => { await ready; if (!kept) { month = day = null; 
 $('me').onclick = () => { setZones(); $('zones').scrollTop = 0; };
 $('zback').onclick = () => { saveMe(); tab(''); };
 // El mapa en Inicio: para ver dónde estás y guardar zonas
-const mapMode = on => { document.body.toggleAttribute('data-map', on); tab('inicio'); $('mhelp').hidden = !NAT; if (on) { layout(); credOnce(); } offl(); };
+const mapMode = on => { document.body.toggleAttribute('data-map', on); tab('inicio'); $('mhelp').hidden = !NAT; if (on) layout(); offl(); };
 $('tomap').onclick = $('mapadd').onclick = () => { saveMe(); mapMode(true); }; $('mback').onclick = () => mapMode(false);
 // Borra lo guardado en este móvil. Lo que está en la nube sigue en la lista y se descarga al abrirlo
 let sure = null;
