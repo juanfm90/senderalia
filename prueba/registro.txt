@@ -4,25 +4,33 @@ Success
         packageName=com.google.android.tts
 Status: ok
 rec
-view km / 0,68 / tiempo / 1:21 / m de subida / 27 / min/km / 1:59 / kcal aprox. / – / ppm de media / – tarjeta false
-[[["Senderismo del 29 de diciembre",null,683]],[[63,[40.634758,-3.16352,706.2,1798586958018],false,null,null,0]]]
+view km / 0,68 / tiempo / 1:21 / m de subida / 27 / min/km / 1:59 / kcal aprox. / – / ppm de media / – kc Calorías / Se calculan con tu peso / Añadir peso tarjeta false
+[[["Senderismo del 31 de diciembre",null,683,null,null]],[[65,[40.634758,-3.16352,706.2,1798738639899],false,null,null,0]]]
 Reloj / Pulso del reloj / Falta el permiso de Health Connect. / Conectar / Garmin Connect / Usa la ruta que graba el reloj, más precisa que la del móvil. / Conectar / Abre la página de claves de Garmin Connect y entra en tu cuenta. / Crea una clave con la duración más larga y cópiala. Solo se enseña una vez. / Pégala aquí. / Conectar / Solo da acceso para leer tus datos. Se guarda cifrada en este móvil: no va a la nube ni a las copias.
 Garmin no acepta esa clave. Cópiala entera, sin espacios. | no
-Conectado. La ruta y el pulso del reloj llegan solos al sincronizarlo. | ok | Garmin conectado. Busco las rutas de tus últimas actividades.
-[[["Senderismo del 29 de diciembre",987654321012,695]],[[71,[40.6347,-3.16368,705.8,1798586956000],true,0.7591676269233376,[13,66],12]]]
+Conectado. La ruta, el pulso y las calorías del reloj llegan solos al sincronizarlo. | ok | Garmin conectado. Busco las rutas de tus últimas actividades.
+[[["Senderismo del 31 de diciembre",987654321012,714,1012,1012]],[[73,[40.6347,-3.16368,705.8,1798738637000],true,0.7458313355708274,[10,66],13]]]
 Status: ok
-ok Ruta del reloj / El reloj cubre el 76 % del tiempo. Lo demás es del móvil. / Usar la del móvil | km / 0,70 / tiempo / 1:21 / m de subida / 27 / min/km / 1:57 / kcal aprox. / – / ppm de media / 119
-Ruta del móvil / Has elegido la del móvil. / Usar la del reloj | km / 0,68 / tiempo / 1:21 / m de subida / 27 / min/km / 1:59 / kcal aprox. / – / ppm de media / –
-[[["Senderismo del 29 de diciembre","no",683]],[[63,[40.634758,-3.16352,706.2,1798586958018],false,null,null,0]]]
-Ruta del reloj / El reloj cubre el 76 % del tiempo. Lo demás es del móvil. / Usar la del móvil | km / 0,70 / tiempo / 1:21 / m de subida / 27 / min/km / 1:57 / kcal aprox. / – / ppm de media / 119
-[[["Senderismo del 29 de diciembre",987654321012,695]],[[71,[40.6347,-3.16368,705.8,1798586956000],true,0.7591676269233376,[13,66],12]]]
-sin servidor: Ruta del móvil / No he podido conectar con Garmin. Prueba más tarde. Ves la ruta del móvil. / Usar la del reloj | km / 0,68 / tiempo / 1:21 / m de subida / 27 / min/km / 1:59 / kcal aprox. / – / ppm de media / –
-[[["Senderismo del 29 de diciembre","no",683]],[[63,[40.634758,-3.16352,706.2,1798586958018],false,null,null,0]]]
+ok Ruta del reloj / El reloj cubre el 75 % del tiempo. Lo demás es del móvil. / Usar la del móvil | km / 0,71 / tiempo / 1:21 / m de subida / 27 / min/km / 1:54 / kcal / 1.012 / ppm de media / 118 | 1.012 kcal / Según tu Garmin
+Ruta del móvil / Has elegido la del móvil. / Usar la del reloj | km / 0,68 / tiempo / 1:21 / m de subida / 27 / min/km / 1:59 / kcal / 1.012 / ppm de media / – | 1.012 kcal / Según tu Garmin
+[[["Senderismo del 31 de diciembre","no",683,1012,1012]],[[65,[40.634758,-3.16352,706.2,1798738639899],false,null,null,0]]]
+Ruta del reloj / El reloj cubre el 75 % del tiempo. Lo demás es del móvil. / Usar la del móvil | km / 0,71 / tiempo / 1:21 / m de subida / 27 / min/km / 1:54 / kcal / 1.012 / ppm de media / 118 | 1.012 kcal / Según tu Garmin
+[[["Senderismo del 31 de diciembre",987654321012,714,1012,1012]],[[73,[40.6347,-3.16368,705.8,1798738637000],true,0.7458313355708274,[10,66],13]]]
+como en la version 21
+Status: ok
+enlazada-de-antes
+[[["Senderismo del 31 de diciembre",987654321012,714,1012,1012]],[[73,[40.6347,-3.16368,705.8,1798738637000],true,0.7458313355708274,[10,66],13]]]
+Senderismo del 31 de diciembre / 31 dic, 1:21, 27 m de subida, 1.012 kcal / 0,71 km || Ruta del reloj / El reloj cubre el 75 % del tiempo. Lo demás es del móvil. / Usar la del móvil | km / 0,71 / tiempo / 1:21 / m de subida / 27 / min/km / 1:54 / kcal / 1.012 / ppm de media / 118 | 1.012 kcal / Según tu Garmin
+sin servidor: Ruta del móvil / No he podido conectar con Garmin. Prueba más tarde. Ves la ruta del móvil. / Usar la del reloj | km / 0,68 / tiempo / 1:21 / m de subida / 27 / min/km / 1:59 / kcal / 1.012 / ppm de media / – | 1.012 kcal / Según tu Garmin
+[[["Senderismo del 31 de diciembre","no",683,1012,1012]],[[65,[40.634758,-3.16352,706.2,1798738639899],false,null,null,0]]]
 no
 POST /personalapitoken-service/personal-api/personal-api-key/token ApiKey mala */* Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 401 0
 POST /personalapitoken-service/personal-api/personal-api-key/token ApiKey buena-1 */* Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 9
-GET /activitylist-service/activities/search/activities?start=0&limit=50&startDate=2026-12-28&endDate=2026-12-30 Bearer eyJ.falso application/json Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 257
-GET /download-service/files/activity/987654321012 Bearer eyJ.falso application/zip, application/x-zip-compressed, application/octet-stream Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 925
+GET /activitylist-service/activities/search/activities?start=0&limit=50&startDate=2026-12-30&endDate=2027-01-01 Bearer eyJ.falso application/json Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 299
+GET /download-service/files/activity/987654321012 Bearer eyJ.falso application/zip, application/x-zip-compressed, application/octet-stream Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 928
 POST /personalapitoken-service/personal-api/personal-api-key/token ApiKey buena-1 */* Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 9
-GET /activitylist-service/activities/search/activities?start=0&limit=50&startDate=2026-12-28&endDate=2026-12-30 Bearer eyJ.falso application/json Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 257
-GET /download-service/files/activity/987654321012 Bearer eyJ.falso application/zip, application/x-zip-compressed, application/octet-stream Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 925
+GET /activitylist-service/activities/search/activities?start=0&limit=50&startDate=2026-12-30&endDate=2027-01-01 Bearer eyJ.falso application/json Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 299
+GET /download-service/files/activity/987654321012 Bearer eyJ.falso application/zip, application/x-zip-compressed, application/octet-stream Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 928
+POST /personalapitoken-service/personal-api/personal-api-key/token ApiKey buena-1 */* Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 9
+GET /activitylist-service/activities/search/activities?start=0&limit=50&startDate=2026-12-30&endDate=2027-01-01 Bearer eyJ.falso application/json Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 299
+GET /download-service/files/activity/987654321012 Bearer eyJ.falso application/zip, application/x-zip-compressed, application/octet-stream Senderalia/1.0 (+https://github.com/juanfm90/senderalia) -> 200 928
