@@ -165,10 +165,14 @@ body.big #prof{touch-action:none}
 body[data-s=view] #room{justify-content:flex-start;padding:calc(66px + var(--st)) 0 0;overflow:hidden}
 #room>*{flex:none;width:100%;max-width:560px;margin-inline:auto}
 body[data-s=view] #room>*{max-width:none}
-#room p,#hses p{margin-block:0}
+#room p,#hses p,#ss #ssb p{margin-block:0}
 #rch{display:block;height:auto}
 .mid{text-align:center}
-#hses{display:grid;gap:14px;margin-top:14px}
+#hses{display:grid;grid-template-rows:auto 1fr;gap:4px}
+#hses .seg{grid-auto-columns:minmax(min-content,1fr)}#hses .seg button{padding-inline:4px}
+#hses .plan{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;width:100%;padding:0 16px;border-radius:26px;background:none;text-align:left;font-weight:400;font-size:15px;line-height:1.3}
+#hses button.plan{background:var(--card)}#hses .plan b{font-weight:600}#hses .plan small{display:block;font-size:14px;color:var(--sub)}#hses .plan em{flex:none;font-style:normal;font-weight:600;color:var(--go)}
+#hses .time{padding:0 4px;text-align:center;font-variant-numeric:tabular-nums}#hses .time b{font-size:22px;font-weight:800}#hses .time button{flex:none;width:64px;min-height:48px;padding:0}
 #steps{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
 #steps div{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:4px;text-align:center;font-variant-numeric:tabular-nums}
 #steps span{grid-column:1/-1;font-size:14px;text-align:left}
@@ -203,23 +207,27 @@ body[data-in][data-s=view] #burn{margin-top:0}
 #nav svg{margin:0}
 #nav [aria-current]{color:var(--go)}
 body:not([data-s=idle]) #nav,body[data-map] :is(#nav,#home),body:not([data-map]) #tomapb{display:none!important}
-#home{z-index:1500;padding-top:0}
-#home>*{position:relative}
-#hhero{position:absolute!important;left:0;right:0;top:0;height:330px;max-width:none!important;background:url(lib/portada.webp) 50% 44%/cover}
+/* Inicio cabe siempre en la pantalla: la foto y el aro ceden o ganan sitio, y lo demás mantiene su tamaño. Solo se desliza si la letra del móvil es enorme */
+#home{z-index:1500;display:flex;flex-direction:column;overscroll-behavior:none;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(var(--nav) + clamp(8px,1.8vh,20px)) max(16px,env(safe-area-inset-left,0px))}
+#home>*{position:relative;flex:none;width:100%}
+#hhero{position:absolute!important;left:0;right:0;top:0;height:clamp(200px,44vh,560px);max-width:none!important;background:url(lib/portada.webp) 50% 44%/cover}
 #hhero::after{content:"";position:absolute;inset:0;background:linear-gradient(#14102acc,#14102a00 34%,#14102a1a 42%,var(--ink) 78%)}
-#hbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:calc(16px + var(--st));min-height:64px}
+#hbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:calc(clamp(6px,1.8vh,16px) + var(--st));min-height:48px}
 #hbar b{font-size:19px;font-weight:800}
 #tomap{display:flex;align-items:center;gap:8px;min-height:44px;padding-inline:14px;background:#14102ab8;font-size:15px}
 #tomap i{flex:none;width:10px;height:10px;border-radius:50%;background:#a79dcb}
 #tomap[data-ok] i{background:#8fe3a8}
-#home h1{margin-top:clamp(56px,15vh,128px);font-size:30px;line-height:1.14}
-#hsub{margin:8px auto 0;color:var(--sub);min-height:22px}
-#ring{position:relative;width:min(66vw,260px);aspect-ratio:1;margin-block:18px 14px}
+#home h1{margin-top:auto;font-size:clamp(21px,min(3.6vh,7.6vw),42px);line-height:1.14}
+#hsub{margin:clamp(3px,1vh,8px) auto 0;color:var(--sub);min-height:22px;line-height:1.35}
+#ring{flex:0 1 min(66vw,40vh,360px)!important;width:auto!important;min-height:96px;aspect-ratio:1;align-self:center;margin-block:clamp(6px,2vh,18px) clamp(3px,1.6vh,14px);container-type:size}
 #ring>svg{position:absolute;inset:0;width:100%;height:100%}
-#start{position:absolute;inset:13%;min-height:0;padding:0;border-radius:50%;background:var(--go);color:var(--ink);font-size:clamp(26px,8vw,32px);font-weight:800}
-#kl{margin:0 auto 10px;text-align:center;font-size:18px;font-weight:600}
-#hst{display:flex;justify-content:space-between;gap:12px;margin-top:18px;font-size:15px;color:var(--sub)}
-#hst b{color:#fff;font-weight:800}
+#start{position:absolute;inset:13%;min-height:0;padding:0;border-radius:50%;background:var(--go);color:var(--ink);font-size:clamp(17px,12.5cqw,42px);font-weight:800}
+#kl{margin:0 auto clamp(4px,1.2vh,10px);text-align:center;font-size:18px;line-height:1.3;font-weight:600}
+/* Misma altura con estadísticas o con la sesión de bici estática: al cambiar de actividad no se mueve nada */
+#slot{display:grid;min-height:112px;margin-top:clamp(6px,1.6vh,14px)}
+#hst{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--sub);font-size:14px;line-height:1.3}
+#hst span{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 16px;border-radius:24px;background:var(--card)}
+#hst b{color:#fff;font-size:clamp(20px,6.4vw,26px);line-height:1.15;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
 
 /* Progreso */
 #fil{display:flex;justify-content:space-between;gap:6px;margin-top:14px}
@@ -302,13 +310,29 @@ body:not([data-s=idle]) #nav,body[data-map] :is(#nav,#home),body:not([data-map])
 #acct p{margin-block:8px}
 #acct small{font-size:14px;color:var(--sub)}
 #lmsg:not(:empty),#pmsg:not(:empty){padding:14px 18px;border-radius:20px;background:#fff;color:var(--ink)}
-#gs{position:fixed;inset:0;z-index:2200;display:flex;align-items:flex-end;background:#080514b8}
-#gs>div{width:100%;padding:28px 24px calc(28px + env(safe-area-inset-bottom,0px));border-radius:32px 32px 0 0;background:var(--card)}
-#gs p{margin:6px 0 22px;color:var(--sub)}
-#gs .go{width:100%;min-height:60px;margin-top:26px;border-radius:30px;font-size:20px}
+:is(#gs,#ss){position:fixed;inset:0;z-index:2200;display:flex;align-items:flex-end;background:#080514b8}
+:is(#gs,#ss)>div{width:100%;padding:28px 24px calc(28px + env(safe-area-inset-bottom,0px));border-radius:32px 32px 0 0;background:var(--card)}
+:is(#gs,#ss) p{margin:6px 0 22px;color:var(--sub)}
+:is(#gs,#ss)>div{max-height:100%;overflow-y:auto;overscroll-behavior:contain}#ssb{display:grid;gap:18px;margin-top:18px}
+:is(#gs,#ss) .go{width:100%;min-height:60px;margin-top:26px;border-radius:30px;font-size:20px}
 @media(orientation:landscape) and (max-height:500px){
   body{flex-direction:row}#panel{width:46%;overflow-y:auto}#big{font-size:64px}body.big #panel{width:36%}body.big #two{grid-template-columns:1fr}
   body:is([data-s=rec],[data-s=pause],.big) #panel{margin-top:0;border-radius:0}
+}
+/* El aviso de los mapas ocupa unos segundos el sitio del nombre: así no pisa el título en ninguna pantalla */
+#lic{top:calc(var(--st) + 4px);left:16px;right:168px;height:54px;display:flex;align-items:center;font-size:10.5px;line-height:1.25}
+#hbar b{animation:licin .4s 5.6s both}
+@keyframes licin{from{opacity:0}}
+@media(max-width:359px){.kinds{gap:4px}#ssb #steps{gap:12px 8px}#steps b{font-size:15px}#lic{right:132px;font-size:9.5px}}
+@media(orientation:landscape) and (max-height:500px){
+  :root{--nav:calc(54px + env(safe-area-inset-bottom,0px))}
+  #nav button{flex-direction:row;gap:8px}
+  #home{display:grid;grid-template:auto 1fr auto auto auto/minmax(0,1fr) min(36vw,calc(100vh - 130px));column-gap:32px}
+  #home>*{max-width:none;margin-inline:0}
+  #hhero{height:70vh}#hbar{grid-area:1/1/2/3}#home h1{grid-area:2/1;align-self:end;margin-top:0;font-size:clamp(19px,5.6vh,26px)}#hsub{display:none}
+  #kl{grid-area:3/1;text-align:left;font-size:16px;margin-top:2px}#kinds{grid-area:4/1}#slot{grid-area:5/1}
+  :is(#gs,#ss)>div{padding-block:14px}#ssb{gap:10px;margin-top:8px}#ssb #steps{grid-template-columns:repeat(3,1fr)}#ss .go{min-height:48px;margin-top:10px}
+  #ring{grid-area:2/2/6/3;width:100%!important;align-self:center;margin-block:0}
 }
 @media(prefers-reduced-motion:reduce){.tog i::after{transition:none}}
 @media(max-width:359px){#zf label{grid-template-columns:12px 1fr 58px 46px;gap:6px;font-size:14px}#zf input{padding:0 8px}}
@@ -447,8 +471,7 @@ body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
   <div id="ring"><button id="start">Grabar</button></div>
   <p id="kl"><span id="kname"></span></p>
   <div id="kinds" class="kinds" role="group" aria-label="Actividad"></div>
-  <div id="hst"></div>
-  <div id="hses" hidden></div>
+  <div id="slot"><div id="hst"></div><div id="hses" hidden></div></div>
 </section>
 
 <section id="list" class="scr" hidden>
@@ -525,6 +548,7 @@ body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
   <button id="me"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M5 20c0-4 3-6 7-6s7 2 7 6"/></svg>Perfil</button>
 </nav>
 <div id="gs" hidden><div role="dialog" aria-label="Tu objetivo semanal"><h2>Tu objetivo semanal</h2><p>Cuenta cualquier actividad, también la bici estática. El coche no.</p><div class="stp"><button data-g="-1" aria-label="Menos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><div><b class="gn"></b><span>actividades por semana</span></div><button data-g="1" aria-label="Más"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><button id="gok" class="go">Listo</button></div></div>
+<div id="ss" hidden><div role="dialog" aria-label="Ajustar los intervalos"><h2>Ajustar los intervalos</h2><div id="ssb"></div><button id="sok" class="go">Listo</button></div></div>
 <div id="note" role="status" hidden></div>
 <section id="acct" class="scr" hidden>
   <header><h1>Tu cuenta</h1><button id="aback">Volver</button></header>
@@ -1080,7 +1104,7 @@ window.nativeError = code => {
 };
 // Botón Atrás de Android: cierra lo que esté abierto
 window.nativeBack = () => {
-  const b = film ? 'vx' : !$('gv').hidden ? 'gx' : !$('gs').hidden ? 'gok' : !$('acct').hidden ? 'aback' : document.body.hasAttribute('data-map') ? 'mback' : !$('zones').hidden ? state === 'idle' ? 'back' : 'zback' : !$('list').hidden ? 'back' : state === 'view' ? 'close' : ''; if (b) $(b).click();
+  const b = film ? 'vx' : !$('gv').hidden ? 'gx' : !$('gs').hidden ? 'gok' : !$('ss').hidden ? 'sok' : !$('acct').hidden ? 'aback' : document.body.hasAttribute('data-map') ? 'mback' : !$('zones').hidden ? state === 'idle' ? 'back' : 'zback' : !$('list').hidden ? 'back' : state === 'view' ? 'close' : ''; if (b) $(b).click();
   return !!b;
 };
 function gpsOn() {
@@ -1324,12 +1348,13 @@ let lastSec = null;
 function stage() {
   const idle = state === 'idle', inn = T ? indoor(T) : idle && !!TIPOS[tipo].indoor, el = $(idle ? 'hses' : 'room'); $('room').hidden = !inn || idle; $('hses').hidden = !inn || !idle; $('hst').hidden = inn; if (idle) gps($('gps').textContent); if (!inn || state === 'view') return inn && room();
   if (state === 'idle') {
-    const f = phases(ses), k = { libre: [], tiempo: ['goal'], series: ['warm', 'cool', 'reps', 'hard', 'easy'] }[ses.kind], old = visible().find(indoor);
+    const f = phases(ses), old = visible().find(indoor), step = (n, d) => `<button data-step="${n}" data-d="${d}" aria-label="${d < 0 ? 'Menos' : 'Más'} ${STEPS[n][0].toLowerCase()}">${pm(d < 0 ? 'M5 12h14' : 'M12 5v14M5 12h14')}</button>`;
     el.innerHTML = `<div class="seg" role="group" aria-label="Tipo de sesión">${Object.entries(PLANS).map(([v, n]) => `<button data-plan="${v}" aria-pressed="${v === ses.kind}">${n}</button>`).join('')}</div>`
-      + (k.length ? `<div id="steps">${k.map(n => { const [l, , , , u] = STEPS[n], v = n === 'reps' ? ses[n] : u === 60 ? `${ses[n]} min` : mm(ses[n]); return `<div><span>${l}</span><button data-step="${n}" data-d="-1" aria-label="Menos ${l.toLowerCase()}">${pm('M5 12h14')}</button><b>${v}</b><button data-step="${n}" data-d="1" aria-label="Más ${l.toLowerCase()}">${pm('M12 5v14M5 12h14')}</button></div>`; }).join('')}</div>` : '<p>Pedalea sin plan. Verás el tiempo y tus zonas de pulso como referencia.</p>')
-      + (ses.kind === 'series' ? `${barOf(f)}<p>En total, ${mm(lasts(f))}. Pita en cada cambio.</p>` : '')
-      + (old ? `<p>Última sesión: ${clock(old.ms)}${old.dist ? `, ${num(old.dist / 1000, 1)} km a ${kmh(old.ms, old.dist)} km/h` : ''}.</p>` : '');
-    el.querySelectorAll('#bar i').forEach(i => i.className = 'on'); return;
+      + (ses.kind === 'tiempo' ? `<div class="plan time">${step('goal', -1)}<b>${ses.goal} min</b>${step('goal', 1)}</div>`
+        : ses.kind === 'series' ? `<button class="plan" data-act="ajustar"><span><b>${ses.reps} ${ses.reps === 1 ? 'fuerte' : 'fuertes'} de ${mm(ses.hard)}</b><small>Suave ${mm(ses.easy)}, en total ${mm(lasts(f))}</small></span><em>Ajustar</em></button>`
+        : `<p class="plan"><span>${old ? 'Pedalea sin plan' : 'Pedalea sin plan, con tus zonas de pulso a la vista.'}${old ? `<small>Última: ${clock(old.ms)}${old.dist ? `, ${num(old.dist / 1000, 1)} km` : ''}</small>` : ''}</span></p>`);
+    $('ssb').innerHTML = `<div id="steps">${['warm', 'cool', 'reps', 'hard', 'easy'].map(n => `<div><span>${STEPS[n][0]}</span>${step(n, -1)}<b>${n === 'reps' ? ses[n] : STEPS[n][4] === 60 ? `${ses[n]} min` : mm(ses[n])}</b>${step(n, 1)}</div>`).join('')}</div>${barOf(f)}<p>En total, ${mm(lasts(f))}. Pita en cada cambio.</p>`;
+    $('ssb').querySelectorAll('#bar i').forEach(i => i.className = 'on'); return;
   }
   const f = phases(T.plan); lastSec = null;
   el.innerHTML = (f.length ? `<p id="phase" class="mid"></p><p id="left" class="mid"></p><p id="next" class="mid"></p>${barOf(f)}` : '') + `<div id="ztab"></div>`;
@@ -1356,12 +1381,14 @@ function beep(hz, t) {
   if (audio?.state !== 'running') return; const o = audio.createOscillator(), g = audio.createGain(), a = audio.currentTime;
   o.frequency.value = hz; g.gain.setValueAtTime(.0001, a); g.gain.exponentialRampToValueAtTime(.5, a + .02); g.gain.exponentialRampToValueAtTime(.0001, a + t); o.connect(g).connect(audio.destination); o.start(a); o.stop(a + t + .05);
 }
-$('room').onclick = $('hses').onclick = e => {
+$('sok').onclick = () => { $('ss').hidden = true; $('hses').querySelector('[data-act]')?.focus({ preventScroll: true }); }; $('ss').onclick = e => { if (e.target === $('ss')) $('sok').click(); };
+$('room').onclick = $('hses').onclick = $('ssb').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.act === 'grafica') return openG();
+  if (d.act === 'ajustar') return $('ss').hidden = false;
   if (d.plan) ses.kind = d.plan;
   if (d.step) { const [, lo, hi, st] = STEPS[d.step], v = ses[d.step], by = st === 10 && (v > 120 || v === 120 && d.d > 0) ? 30 : st; ses[d.step] = Math.max(lo, Math.min(hi, v + by * d.d)); }
-  save('trazada.plan', ses); stage(); $('hses').querySelector(d.plan ? `[data-plan=${d.plan}]` : `[data-step=${d.step}][data-d="${d.d}"]`)?.focus({ preventScroll: true });
+  save('trazada.plan', ses); stage(); ($('ss').hidden ? $('hses') : $('ssb')).querySelector(d.plan ? `[data-plan=${d.plan}]` : `[data-step=${d.step}][data-d="${d.d}"]`)?.focus({ preventScroll: true });
 };
 // Segundos en cada zona: [por debajo, 1, 2, 3, 4, 5]
 function inZones(hr) { const t = [0, 0, 0, 0, 0, 0]; for (let i = 1; i < hr.length; i++) { const d = hr[i][0] - hr[i - 1][0]; if (d <= HR_GAP) t[zoneOf((hr[i][1] + hr[i - 1][1]) / 2) + 1] += d; } return t; }
