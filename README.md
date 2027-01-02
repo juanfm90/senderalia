@@ -1,6 +1,6 @@
 # Senderalia
 
-Graba tus rutas con el GPS del móvil y revívelas en 3D sobre foto aérea real. Para senderismo, caminar, correr, bici y coche.
+Graba tus rutas con el GPS del móvil y revívelas en 3D sobre foto aérea real. Para senderismo, caminar, correr, bici, coche y gimnasio.
 
 Es una app web, `index.html`, y también una app Android que graba con el móvil bloqueado. No hay que instalar nada y funciona sin registro. Si creas una cuenta, tus actividades se guardan también en la nube.
 
@@ -16,11 +16,11 @@ Es una app web, `index.html`, y también una app Android que graba con el móvil
 - **Repite la actividad** con el mapa en grande y el perfil de altitud debajo, volando detrás de ti o con el norte arriba, y con botones para acercar y alejar.
 - **Exporta** en GPX (para Strava, Garmin o Wikiloc), como imagen y como vídeo del recorrido en 3D, sin botones y a la altura de cámara que elijas. En la app Android, el vídeo va a la galería.
 - **Amplía las gráficas** a pantalla completa, también al girar el móvil, y pellizca para ver un tramo.
-- **Bici estática:** sesión libre, por tiempo o por intervalos, con avisos en cada cambio. Guarda la distancia que escribas y muestra tu pulso.
+- **Gimnasio:** bici estática y elíptica, con sesión libre, por tiempo o por intervalos, con avisos en cada cambio. Guarda la distancia que escribas y muestra tu pulso.
 - **Calorías:** las que calcula tu Garmin, si lo conectas. Si no, se estiman con tu peso: por ritmo y desnivel a pie, y por el pulso en bici si lo hay.
-- **Zonas de pulso** configurables, con el tiempo que pasas en cada una en la bici estática.
+- **Zonas de pulso** configurables, con el tiempo que pasas en cada una en el gimnasio.
 - **Añade el pulso de tu reloj** a cada actividad, a través de Health Connect (solo en la app, con Android 14 o posterior).
-- **Objetivo semanal:** eliges cuántas actividades quieres hacer y un anillo te dice cuántas llevas. Cuenta la bici estática; el coche, no.
+- **Objetivo semanal:** eliges cuántas actividades quieres hacer y un anillo te dice cuántas llevas. Cuentan las sesiones de gimnasio; el coche, no.
 - **Progreso** por semana, mes o año, con una montaña por actividad, un calendario y el historial.
 - **Avisa por voz** del ritmo en cada kilómetro, o de la media cada 5 km en bici. Se apaga en **Perfil**.
 - **Recupera** la grabación si la página se cierra a medias.

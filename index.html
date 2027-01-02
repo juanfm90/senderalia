@@ -223,8 +223,14 @@ body:not([data-s=idle]) #nav,body[data-map] :is(#nav,#home),body:not([data-map])
 #ring>svg{position:absolute;inset:0;width:100%;height:100%}
 #start{position:absolute;inset:13%;min-height:0;padding:0;border-radius:50%;background:var(--go);color:var(--ink);font-size:clamp(17px,12.5cqw,42px);font-weight:800}
 #kl{margin:0 auto clamp(4px,1.2vh,10px);text-align:center;font-size:18px;line-height:1.3;font-weight:600}
-/* Misma altura con estadísticas o con la sesión de bici estática: al cambiar de actividad no se mueve nada */
+/* Misma altura con estadísticas o con la sesión de gimnasio: al cambiar de actividad no se mueve nada */
 #slot{display:grid;min-height:112px;margin-top:clamp(6px,1.6vh,14px)}
+/* El nombre es un botón solo en Gimnasio, para cambiar de máquina */
+#kname{display:inline-flex;align-items:center;gap:8px;min-height:44px;margin:-14px 0 -6px;padding:8px 16px 0;background:none;font-size:inherit;line-height:inherit;color:#fff;opacity:1}
+#kname:not(:disabled)::after{content:"";width:9px;height:9px;margin-top:-5px;border:solid var(--go);border-width:0 2.5px 2.5px 0;border-radius:1px;transform:rotate(45deg)}
+#gyml{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:18px 0 0}
+#gyml button{display:grid;justify-items:center;align-content:center;gap:10px;min-height:118px;border-radius:28px;background:var(--soft);font-size:17px}#gyml svg{width:44px;height:44px}
+#gyml [aria-pressed=true]{background:#fff;color:var(--ink)}
 #hst{display:grid;grid-template-columns:1fr 1fr;gap:8px;color:var(--sub);font-size:14px;line-height:1.3}
 #hst span{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:8px 16px;border-radius:24px;background:var(--card)}
 #hst b{color:#fff;font-size:clamp(20px,6.4vw,26px);line-height:1.15;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
@@ -310,11 +316,12 @@ body:not([data-s=idle]) #nav,body[data-map] :is(#nav,#home),body:not([data-map])
 #acct p{margin-block:8px}
 #acct small{font-size:14px;color:var(--sub)}
 #lmsg:not(:empty),#pmsg:not(:empty){padding:14px 18px;border-radius:20px;background:#fff;color:var(--ink)}
-:is(#gs,#ss){position:fixed;inset:0;z-index:2200;display:flex;align-items:flex-end;background:#080514b8}
-:is(#gs,#ss)>div{width:100%;padding:28px 24px calc(28px + env(safe-area-inset-bottom,0px));border-radius:32px 32px 0 0;background:var(--card)}
-:is(#gs,#ss) p{margin:6px 0 22px;color:var(--sub)}
-:is(#gs,#ss)>div{max-height:100%;overflow-y:auto;overscroll-behavior:contain}#ssb{display:grid;gap:18px;margin-top:18px}
-:is(#gs,#ss) .go{width:100%;min-height:60px;margin-top:26px;border-radius:30px;font-size:20px}
+:is(#gs,#ss,#gym){position:fixed;inset:0;z-index:2200;display:flex;align-items:flex-end;background:#080514b8}
+:is(#gs,#ss,#gym)>div{width:100%;padding:28px 24px calc(28px + env(safe-area-inset-bottom,0px));border-radius:32px 32px 0 0;background:var(--card)}
+:is(#gs,#ss,#gym) p{margin:6px 0 22px;color:var(--sub)}
+:is(#gs,#ss,#gym)>div{max-height:100%;overflow-y:auto;overscroll-behavior:contain}#ssb{display:grid;gap:18px;margin-top:18px}
+:is(#gs,#ss,#gym) #gymx{background:var(--soft);color:#fff}
+:is(#gs,#ss,#gym) .go{width:100%;min-height:60px;margin-top:26px;border-radius:30px;font-size:20px}
 @media(orientation:landscape) and (max-height:500px){
   body{flex-direction:row}#panel{width:46%;overflow-y:auto}#big{font-size:64px}body.big #panel{width:36%}body.big #two{grid-template-columns:1fr}
   body:is([data-s=rec],[data-s=pause],.big) #panel{margin-top:0;border-radius:0}
@@ -330,8 +337,8 @@ body:not([data-s=idle]) #nav,body[data-map] :is(#nav,#home),body:not([data-map])
   #home{display:grid;grid-template:auto 1fr auto auto auto/minmax(0,1fr) min(36vw,calc(100vh - 130px));column-gap:32px}
   #home>*{max-width:none;margin-inline:0}
   #hhero{height:70vh}#hbar{grid-area:1/1/2/3}#home h1{grid-area:2/1;align-self:end;margin-top:0;font-size:clamp(19px,5.6vh,26px)}#hsub{display:none}
-  #kl{grid-area:3/1;text-align:left;font-size:16px;margin-top:2px}#kinds{grid-area:4/1}#slot{grid-area:5/1}
-  :is(#gs,#ss)>div{padding-block:14px}#ssb{gap:10px;margin-top:8px}#ssb #steps{grid-template-columns:repeat(3,1fr)}#ss .go{min-height:48px;margin-top:10px}
+  #kl{grid-area:3/1;text-align:left;font-size:16px;margin-top:2px}#kname{padding-left:0}#kinds{grid-area:4/1}#slot{grid-area:5/1}
+  :is(#gs,#ss,#gym)>div{padding-block:14px}#ssb{gap:10px;margin-top:8px}#ssb #steps{grid-template-columns:repeat(3,1fr)}#ss .go{min-height:48px;margin-top:10px}
   #ring{grid-area:2/2/6/3;width:100%!important;align-self:center;margin-block:0}
 }
 @media(prefers-reduced-motion:reduce){.tog i::after{transition:none}}
@@ -342,7 +349,7 @@ body[data-in] #close{background:var(--soft)}
 body:not([data-kb]) :is(#prof,#gs2){outline:none}
 body[data-s=view] #three{z-index:auto}body[data-s=view] #globe{z-index:900}
 
-/* Bici estática: la gráfica y el título, uno debajo del otro */
+/* Gimnasio: la gráfica y el título, uno debajo del otro */
 body[data-s=view][data-in] #wrap{height:auto;min-height:0;flex:none;padding-bottom:4px}
 body[data-s=view][data-in] #room{position:static;padding:calc(66px + var(--st)) 0 0;overflow:visible}
 body[data-s=view][data-in] #hero{position:static;padding-block:18px 8px;background:none}
@@ -428,7 +435,7 @@ body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
       <div><dt>kcal aprox.</dt><dd id="tkc">–</dd></div>
       <div><dt>ppm de media</dt><dd id="thr">–</dd></div>
     </dl>
-    <div id="ind" hidden><label><span>Distancia que marca la bici<small id="idl"></small></span><input id="idist" type="text" inputmode="decimal" autocomplete="off" placeholder="0,0" aria-label="Distancia en kilómetros">km</label></div>
+    <div id="ind" hidden><label><span>Distancia que marca la máquina<small id="idl"></small></span><input id="idist" type="text" inputmode="decimal" autocomplete="off" placeholder="0,0" aria-label="Distancia en kilómetros">km</label></div>
     <div id="goal" hidden></div>
     <div id="wat" class="line" hidden><span><b id="wath"></b><small id="watt" role="status"></small></span><button id="watb"></button></div>
     <div id="pulse" class="line" hidden><svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-9-5.600-9-12a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6.400-9 12-9 12z"/></svg><span id="bavg"></span><button id="badd"></button></div>
@@ -469,7 +476,7 @@ body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
   <h1 id="htitle"></h1>
   <p id="hsub"></p>
   <div id="ring"><button id="start">Grabar</button></div>
-  <p id="kl"><span id="kname"></span></p>
+  <p id="kl"><button id="kname"></button></p>
   <div id="kinds" class="kinds" role="group" aria-label="Actividad"></div>
   <div id="slot"><div id="hst"></div><div id="hses" hidden></div></div>
 </section>
@@ -512,7 +519,7 @@ body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
   </div>
   <div class="card"><h2>Mientras grabas</h2>
     <button class="tog" role="switch" id="tvoz"><span><b>Aviso por voz</b><small>Distancia y ritmo en cada kilómetro. En bici, cada 5</small></span><i></i></button>
-    <button class="tog" role="switch" id="tpan"><span><b>Pantalla encendida</b><small>En bici estática, para ver la sesión</small></span><i></i></button>
+    <button class="tog" role="switch" id="tpan"><span><b>Pantalla encendida</b><small>En el gimnasio, para ver la sesión</small></span><i></i></button>
     <button class="tog" role="switch" id="tgir"><span><b>El mapa gira contigo</b><small>Si no, el norte siempre arriba</small></span><i></i></button>
   </div>
   <div class="card" id="cclk" hidden><h2>Reloj</h2><div class="line"><span><b>Pulso del reloj</b><small id="clkst"></small></span><button id="clkgo">Permisos</button></div>
@@ -547,7 +554,8 @@ body.film #three{position:fixed;inset:0 auto auto 0;width:360px;height:640px}
   <button id="open"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l6-11 4 6 3-4 5 9z"/></svg>Progreso</button>
   <button id="me"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 8a4 4 0 1 0 8 0a4 4 0 1 0-8 0 M5 20c0-4 3-6 7-6s7 2 7 6"/></svg>Perfil</button>
 </nav>
-<div id="gs" hidden><div role="dialog" aria-label="Tu objetivo semanal"><h2>Tu objetivo semanal</h2><p>Cuenta cualquier actividad, también la bici estática. El coche no.</p><div class="stp"><button data-g="-1" aria-label="Menos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><div><b class="gn"></b><span>actividades por semana</span></div><button data-g="1" aria-label="Más"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><button id="gok" class="go">Listo</button></div></div>
+<div id="gs" hidden><div role="dialog" aria-label="Tu objetivo semanal"><h2>Tu objetivo semanal</h2><p>Cuenta cualquier actividad, también las de gimnasio. El coche no.</p><div class="stp"><button data-g="-1" aria-label="Menos"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M5 12h14"/></svg></button><div><b class="gn"></b><span>actividades por semana</span></div><button data-g="1" aria-label="Más"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div><button id="gok" class="go">Listo</button></div></div>
+<div id="gym" hidden><div role="dialog" aria-label="Gimnasio"><h2>Gimnasio</h2><div id="gyml" role="group" aria-label="Máquina"></div><button id="gymx" class="go">Cerrar</button></div></div>
 <div id="ss" hidden><div role="dialog" aria-label="Ajustar los intervalos"><h2>Ajustar los intervalos</h2><div id="ssb"></div><button id="sok" class="go">Listo</button></div></div>
 <div id="note" role="status" hidden></div>
 <section id="acct" class="scr" hidden>
@@ -587,7 +595,7 @@ const GAP_S = 30, GAP_M = 80; // sin señal más de esto = hueco, no se suma dis
 const CLIMB = 4;        // metros de cambio para contar desnivel (filtra ruido)
 
 // Formas de moverse. max: velocidad por encima de la cual es un salto del GPS (m/s); es generoso por si olvidas cambiar de actividad. wheels: se mide en km/h, no en min/km.
-// gone: ya no se ofrece, pero se conserva para que un recorrido antiguo no pase a ser senderismo. indoor: en interior, sin GPS: cuenta el tiempo y la distancia la escribes tú. zoom: el del mapa al grabar. gpx: el nombre que entienden Strava y otras apps. Iconos: Tabler (MIT)
+// gone: ya no se ofrece, pero se conserva para que un recorrido antiguo no pase a ser senderismo. indoor: en interior, sin GPS: cuenta el tiempo y la distancia la escribes tú. met: gasto por hora y kilo, de la tabla Compendium 2024. zoom: el del mapa al grabar. gpx: el nombre que entienden Strava y otras apps. Iconos: Tabler (MIT), menos la elíptica, que es propia
 const TIPOS = {
   senderismo: { name: 'Senderismo', max: 50, zoom: 16, wheels: false, gpx: 'hiking', d: 'M10 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 21l2 -4 M13 21v-4l-3 -3l1 -6l3 4l3 2 M10 14l-1.827 -1.218a2 2 0 0 1 -.831 -2.15l.28 -1.117a2 2 0 0 1 1.939 -1.515h1.439l4 1l3 -2 M17 12v9 M16 20h2' },
   caminar: { name: 'Caminar', max: 50, zoom: 16, wheels: false, gpx: 'walking', d: 'M11 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M7 21l3 -4 M16 21l-2 -4l-3 -3l1 -6 M6 12l2 -3l4 -1l3 3l3 1' },
@@ -595,8 +603,11 @@ const TIPOS = {
   bici: { name: 'Bici', max: 50, zoom: 15, wheels: true, gpx: 'cycling', d: 'M2 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M12 19v-4l-3 -3l5 -4l2 3h3 M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' },
   moto: { name: 'Moto', gone: true, max: 80, zoom: 14, wheels: true, gpx: 'motorcycling', d: 'M2 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M16 16a3 3 0 1 0 6 0a3 3 0 1 0 -6 0 M7.5 14h5l4 -4h-10.5m1.5 4l4 -4 M13 6h2l1.5 3l2 4' },
   coche: { name: 'Coche', max: 80, zoom: 14, wheels: true, gpx: 'driving', d: 'M5 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M15 17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M5 17h-2v-6l2 -5h9l4 5h1a2 2 0 0 1 2 2v4h-2m-4 0h-6m-6 -6h15m-6 0v-5' },
-  estatica: { name: 'Bici estática', indoor: true, max: 50, zoom: 16, wheels: true, gpx: 'cycling', d: 'M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M12 18v-3l-3 -3l5 -4l2 3h3 M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M2 21h20 M6 21v-6 M3.5 15h5' }
+  estatica: { name: 'Bici estática', indoor: true, max: 50, zoom: 16, wheels: true, gpx: 'cycling', d: 'M16 18a3 3 0 1 0 6 0a3 3 0 0 0 -6 0 M12 18v-3l-3 -3l5 -4l2 3h3 M13.007 5a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M2 21h20 M6 21v-6 M3.5 15h5', met: 6.8 },
+  eliptica: { name: 'Elíptica', indoor: true, max: 50, zoom: 16, wheels: true, gpx: 'elliptical', d: 'M7 4a2 2 0 1 0 4 0a2 2 0 1 0 -4 0 M9 9v4l3.5 2v3 M9 13l-1.5 3l-3 1 M9 9l3.5 2.5l4.5 -2 M16.5 5l3 16 M3 21h19', met: 5 }
 };
+// Las de interior van juntas bajo un solo icono, Gimnasio. Para añadir otra máquina basta con ponerla en TIPOS
+const GYM = Object.keys(TIPOS).filter(k => TIPOS[k].indoor), GYM_D = 'M2 12h1 M6 8h-2a1 1 0 0 0 -1 1v6a1 1 0 0 0 1 1h2 M6 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z M9 12h6 M15 7v10a1 1 0 0 0 1 1h1a1 1 0 0 0 1 -1v-10a1 1 0 0 0 -1 -1h-1a1 1 0 0 0 -1 1z M18 8h2a1 1 0 0 1 1 1v6a1 1 0 0 1 -1 1h-2 M22 12h-1';
 const DARK = '#17181a'; // borde de la línea
 const COLORS = ['#34c25e', '#f5c23c', '#ff8a1f', '#e6283c'], LIMITS = [8, 16, 25]; // colores según la pendiente (%)
 const DEM_URL = (z, x, y) => `https://s3.amazonaws.com/elevation-tiles-prod/terrarium/${z}/${x}/${y}.png`;
@@ -669,14 +680,22 @@ const persist = () => { if (T && (state === 'rec' || state === 'pause')) { stret
 let tipo = load('trazada.tipo'); if (!TIPOS[tipo] || TIPOS[tipo].gone) tipo = 'senderismo'; // el elegido para la próxima grabación
 const kindOf = t => TIPOS[t?.tipo] ? t.tipo : 'senderismo'; // los recorridos antiguos no lo tienen
 const indoor = t => !!TIPOS[kindOf(t)].indoor;
-const icon = (k, n = 24) => `<svg class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${TIPOS[k].d}"/></svg>`;
-for (const box of ['kinds', 'kindv']) for (const k in TIPOS) if (!TIPOS[k].gone) {
-  const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = icon(k, 26); b.setAttribute('aria-label', TIPOS[k].name); b.title = TIPOS[k].name; $(box).append(b);
-  b.onclick = () => { if (state === 'view') { T.tipo = k; keep(T, true); $('kindv').hidden = true; totals(); kmTable(); goalCard(); show(); burn(); } else { tipo = k; save('trazada.tipo', k); render(); stage(); } kinds(); };
+const icon = (k, n = 24) => `<svg class="ico" width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${k === 'gimnasio' ? GYM_D : TIPOS[k].d}"/></svg>`;
+const kindB = (k, name) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.k = k; b.innerHTML = icon(k, 26); b.setAttribute('aria-label', name); b.title = name; return b; };
+const choose = k => { tipo = k; save('trazada.tipo', k); render(); stage(); kinds(); };
+for (const k in TIPOS) if (!TIPOS[k].gone) {
+  const v = kindB(k, TIPOS[k].name); $('kindv').append(v);
+  v.onclick = () => { T.tipo = k; keep(T, true); $('kindv').hidden = true; if (indoor(T)) { room(); totals(); } else { totals(); kmTable(); show(); } goalCard(); burn(); kinds(); };
+  if (TIPOS[k].indoor) continue; const b = kindB(k, TIPOS[k].name); $('kinds').append(b); b.onclick = () => choose(k);
 }
+// Gimnasio abre la lista de máquinas; la actividad solo cambia al elegir una
+const gymB = kindB('gimnasio', 'Gimnasio'); gymB.setAttribute('aria-haspopup', 'dialog'); $('kinds').append(gymB);
+const gymOpen = b => { $('gym').hidden = !b; (b ? $('gyml').querySelector('[aria-pressed=true]') || $('gyml').firstChild : gymB).focus({ preventScroll: true }); };
+GYM.forEach(k => { const b = kindB(k, TIPOS[k].name); b.append(TIPOS[k].name); b.onclick = () => { choose(k); gymOpen(false); }; $('gyml').append(b); });
+gymB.onclick = $('kname').onclick = () => gymOpen(true); $('gymx').onclick = () => gymOpen(false); $('gym').onclick = e => { if (e.target === $('gym')) gymOpen(false); };
 function kinds() {
   const v = state === 'view', k = v ? kindOf(T) : tipo;
-  document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k)); $('kname').textContent = TIPOS[k].name;
+  document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === k || b.dataset.k === 'gimnasio' && !!TIPOS[k].indoor)); $('kname').textContent = TIPOS[k].name; $('kname').disabled = !TIPOS[k].indoor;
   $('kbtn').innerHTML = icon(k, 26); $('kbtn').setAttribute('aria-label', `Actividad: ${TIPOS[k].name}. Cambiar`);
 }
 
@@ -1104,7 +1123,7 @@ window.nativeError = code => {
 };
 // Botón Atrás de Android: cierra lo que esté abierto
 window.nativeBack = () => {
-  const b = film ? 'vx' : !$('gv').hidden ? 'gx' : !$('gs').hidden ? 'gok' : !$('ss').hidden ? 'sok' : !$('acct').hidden ? 'aback' : document.body.hasAttribute('data-map') ? 'mback' : !$('zones').hidden ? state === 'idle' ? 'back' : 'zback' : !$('list').hidden ? 'back' : state === 'view' ? 'close' : ''; if (b) $(b).click();
+  const b = film ? 'vx' : !$('gv').hidden ? 'gx' : !$('gs').hidden ? 'gok' : !$('ss').hidden ? 'sok' : !$('gym').hidden ? 'gymx' : !$('acct').hidden ? 'aback' : document.body.hasAttribute('data-map') ? 'mback' : !$('zones').hidden ? state === 'idle' ? 'back' : 'zback' : !$('list').hidden ? 'back' : state === 'view' ? 'close' : ''; if (b) $(b).click();
   return !!b;
 };
 function gpsOn() {
@@ -1129,7 +1148,7 @@ function gpsOff() {
 }
 async function awake(on) {
   try {
-    if (NAT?.keepScreen) NAT.keepScreen(!!on && !!T && indoor(T) && prefs.pan); // al pedalear, la pantalla se queda encendida
+    if (NAT?.keepScreen) NAT.keepScreen(!!on && !!T && indoor(T) && prefs.pan); // en el gimnasio, la pantalla se queda encendida
     if (NAT && on) return; // la app graba aunque se apague la pantalla
     if (!on) { await lock?.release(); lock = null; }
     else if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen');
@@ -1326,7 +1345,7 @@ $('tvoz').onclick = () => { prefs.voz = !prefs.voz; save('trazada.voz', prefs.vo
 $('tpan').onclick = () => { prefs.pan = !prefs.pan; save('trazada.pantalla', prefs.pan ? null : false); toggles(); };
 $('tgir').onclick = () => { northUp = !northUp; save('trazada.rumbo', northUp ? 'norte' : null); toggles(); };
 
-// ---------- Sesión de bici estática ----------
+// ---------- Sesión de gimnasio ----------
 // La pantalla que en las rutas ocupa el mapa: antes, eliges la sesión; durante, te guía; después, el pulso
 const PLANS = { libre: 'Libre', tiempo: 'Tiempo', series: 'Intervalos' }, mm = t => t < 60 ? `${t} s` : t % 60 ? clock(t * 1000) : `${t / 60} min`;
 const STEPS = { goal: ['Duración', 5, 240, 5, 60], warm: ['Calentamiento', 0, 30, 1, 60], reps: ['Repeticiones', 1, 40, 1, 1], hard: ['Fuerte', 10, 600, 10, 1], easy: ['Suave', 10, 600, 10, 1], cool: ['Vuelta a la calma', 0, 30, 1, 60] }; // nombre, mínimo, máximo, paso, segundos por unidad
@@ -1348,11 +1367,11 @@ let lastSec = null;
 function stage() {
   const idle = state === 'idle', inn = T ? indoor(T) : idle && !!TIPOS[tipo].indoor, el = $(idle ? 'hses' : 'room'); $('room').hidden = !inn || idle; $('hses').hidden = !inn || !idle; $('hst').hidden = inn; if (idle) gps($('gps').textContent); if (!inn || state === 'view') return inn && room();
   if (state === 'idle') {
-    const f = phases(ses), old = visible().find(indoor), step = (n, d) => `<button data-step="${n}" data-d="${d}" aria-label="${d < 0 ? 'Menos' : 'Más'} ${STEPS[n][0].toLowerCase()}">${pm(d < 0 ? 'M5 12h14' : 'M12 5v14M5 12h14')}</button>`;
+    const f = phases(ses), old = visible().find(m => kindOf(m) === tipo), step = (n, d) => `<button data-step="${n}" data-d="${d}" aria-label="${d < 0 ? 'Menos' : 'Más'} ${STEPS[n][0].toLowerCase()}">${pm(d < 0 ? 'M5 12h14' : 'M12 5v14M5 12h14')}</button>`;
     el.innerHTML = `<div class="seg" role="group" aria-label="Tipo de sesión">${Object.entries(PLANS).map(([v, n]) => `<button data-plan="${v}" aria-pressed="${v === ses.kind}">${n}</button>`).join('')}</div>`
       + (ses.kind === 'tiempo' ? `<div class="plan time">${step('goal', -1)}<b>${ses.goal} min</b>${step('goal', 1)}</div>`
         : ses.kind === 'series' ? `<button class="plan" data-act="ajustar"><span><b>${ses.reps} ${ses.reps === 1 ? 'fuerte' : 'fuertes'} de ${mm(ses.hard)}</b><small>Suave ${mm(ses.easy)}, en total ${mm(lasts(f))}</small></span><em>Ajustar</em></button>`
-        : `<p class="plan"><span>${old ? 'Pedalea sin plan' : 'Pedalea sin plan, con tus zonas de pulso a la vista.'}${old ? `<small>Última: ${clock(old.ms)}${old.dist ? `, ${num(old.dist / 1000, 1)} km` : ''}</small>` : ''}</span></p>`);
+        : `<p class="plan"><span>${old ? 'Sesión sin plan' : 'Sesión sin plan, con tus zonas de pulso a la vista.'}${old ? `<small>Última: ${clock(old.ms)}${old.dist ? `, ${num(old.dist / 1000, 1)} km` : ''}</small>` : ''}</span></p>`);
     $('ssb').innerHTML = `<div id="steps">${['warm', 'cool', 'reps', 'hard', 'easy'].map(n => `<div><span>${STEPS[n][0]}</span>${step(n, -1)}<b>${n === 'reps' ? ses[n] : STEPS[n][4] === 60 ? `${ses[n]} min` : mm(ses[n])}</b>${step(n, 1)}</div>`).join('')}</div>${barOf(f)}<p>En total, ${mm(lasts(f))}. Pita en cada cambio.</p>`;
     $('ssb').querySelectorAll('#bar i').forEach(i => i.className = 'on'); return;
   }
@@ -1428,7 +1447,7 @@ function hrChart(W, H, a, b, big) {
   return { svg: `${z}${hrPaths(seg, B, big ? 3 : 4)}<g font-size="13" fill="#d3ccec">${g}${q}</g>`, y, top, low, end, B };
 }
 function room() {
-  const hr = T.hr || [], el = $('room'); if (hr.length < 2) { el.innerHTML = `<div style="padding-top:34px">${icon('estatica', 96)}</div><p class="mid">${$('pulse').hidden ? 'Sesión en interior, sin mapa.' : 'Aquí verás tu pulso cuando lo añadas.'}</p>`; return; }
+  const hr = T.hr || [], el = $('room'); if (hr.length < 2) { el.innerHTML = `<div style="padding-top:34px">${icon(kindOf(T), 96)}</div><p class="mid">${$('pulse').hidden ? 'Sesión en interior, sin mapa.' : 'Aquí verás tu pulso cuando lo añadas.'}</p>`; return; }
   const W = $('wrap').clientWidth || 390, H = 232, [t0, t1] = span(), c = hrChart(W, H, 0, Math.max((t1 - T.start) / 1000, 1));
   el.innerHTML = `${GOPEN}<svg id="rch" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Pulso de ${hour(t0)} a ${hour(t1)}, entre ${Math.round(c.low)} y ${Math.round(c.top)} pulsaciones por minuto">${c.svg}</svg>`;
 }
@@ -1592,10 +1611,10 @@ function byPulse(t) {
   for (const [a, b] of inside(t)) for (let i = 1; i < hr.length; i++) { const d = Math.min(b, hr[i][0]) - Math.max(a, hr[i - 1][0]); if (d > 0 && hr[i][0] - hr[i - 1][0] <= HR_GAP) { sec += d; n += d / 3600 * rate((hr[i][1] + hr[i - 1][1]) / 2); } }
   return sec ? n * t.ms / 1000 / sec : null;
 }
-// Si el reloj grabó la actividad, valen las de Garmin (gk). Si no, a pie manda el recorrido, que está medido; en bici y en la estática, el pulso si está completo. other: lo que daría el otro método
+// Si el reloj grabó la actividad, valen las de Garmin (gk). Si no, a pie manda el recorrido, que está medido; en bici y en el gimnasio, el pulso si está completo. other: lo que daría el otro método
 function energy(t) {
   const k = kindOf(t); if (k === 'coche' || k === 'moto') return null; if (t.gk) return { n: t.gk, how: 'Según tu Garmin' }; if (!yo.kg) return null;
-  const h = byPulse(t), way = indoor(t) ? [t.ms / 3600000 * yo.kg * 6.8, 'Por la tabla de bici estática'] : [byPace(t), k === 'bici' ? 'Por velocidad y desnivel' : 'Por ritmo y desnivel'];
+  const h = byPulse(t), way = indoor(t) ? [t.ms / 3600000 * yo.kg * TIPOS[k].met, `Por la tabla de ${TIPOS[k].name.toLowerCase()}`] : [byPace(t), k === 'bici' ? 'Por velocidad y desnivel' : 'Por ritmo y desnivel'];
   const useH = h != null && (k === 'bici' || indoor(t)), [n, how] = useH ? [h, 'Por tu pulso'] : way;
   return Number.isFinite(n) ? { n, how, other: useH ? [way[0], indoor(t) ? 'la tabla' : 'la velocidad'] : h != null ? [h, 'el pulso'] : null } : null;
 }
@@ -2330,8 +2349,8 @@ $('close').onclick = () => { job++; playing = tour = false; R3?.dispose(); R3 = 
 $('mode').onclick = () => { if (R3) show3D($('three').hidden); else relief(); };
 $('again').onclick = () => { f = 1; replay(); };
 $('play').onclick = () => { if (playing) { playing = false; show(); } else replay(); };
-document.querySelector('#kindv [data-k=estatica]').hidden = true;
-$('kbtn').onclick = () => indoor(T) ? note('Una sesión en interior no se puede cambiar a otra actividad, porque no tiene recorrido.') : $('kindv').hidden = !$('kindv').hidden;
+// Entre actividades con recorrido, o entre máquinas: una sesión de gimnasio no tiene recorrido
+$('kbtn').onclick = () => { $('kindv').querySelectorAll('button').forEach(b => b.hidden = !!TIPOS[b.dataset.k].indoor !== indoor(T)); $('kindv').hidden = !$('kindv').hidden; };
 $('zin').onclick = () => zoomBy(1); $('zout').onclick = () => zoomBy(-1);
 $('full').onclick = () => big(!document.body.classList.contains('big'));
 addEventListener('keydown', e => { if (e.key === 'Tab' || e.key.startsWith('Arrow')) document.body.setAttribute('data-kb', ''); }, true); addEventListener('pointerdown', () => document.body.removeAttribute('data-kb'), true); // el recuadro de foco, solo con teclado
@@ -2407,7 +2426,7 @@ function goalCard() {
 // Lo que se suma entre actividades distintas es el tiempo. Cada una cuenta en el día en que empezó
 let month = null, day = null, kept = false, allShown = false; // mes que se ve (su día 1) y día elegido, si lo hay. kept: vuelves de una actividad abierta desde aquí
 let range = load('trazada.rango'); if (!['semana', 'mes', 'ano'].includes(range)) range = 'mes';
-let filt = 'todas'; const FK = ['senderismo', 'caminar', 'correr', 'bici', 'estatica'], fits = m => filt === 'todas' || kindOf(m) === filt;
+let filt = 'todas'; const FK = ['senderismo', 'caminar', 'correr', 'bici', 'gimnasio'], fits = m => filt === 'todas' || (filt === 'gimnasio' ? indoor(m) : kindOf(m) === filt);
 const monthOf = (t, add = 0) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth() + add, 1).getTime(); };
 const full = (t, o) => new Date(t).toLocaleDateString('es-ES', o), sumOf = (a, k) => a.reduce((s, m) => s + (m[k] || 0), 0);
 const hm = ms => { const m = Math.round(ms / 60000); return m >= 60 ? `${num(Math.floor(m / 60), 0)} h ${two(m % 60)}` : `${m} min`; };
@@ -2417,7 +2436,7 @@ function ramp(v, S = RAMP) {
   for (let i = 1; i < S.length; i++) if (v <= S[i][0]) { const [a, c] = S[i - 1], [b, d] = S[i], k = Math.max(0, (v - a) / (b - a)), p = hex(c), q = hex(d); return '#' + p.map((x, n) => Math.round((x + (q[n] - x) * k) * 255).toString(16).padStart(2, '0')).join(''); }
   return S[S.length - 1][1];
 }
-$('fil').innerHTML = ['todas', ...FK].map(k => `<button data-f="${k}" aria-label="${k === 'todas' ? 'Todas' : TIPOS[k].name}">${k === 'todas' ? 'Todas' : icon(k, 24)}</button>`).join('');
+$('fil').innerHTML = ['todas', ...FK].map(k => `<button data-f="${k}" aria-label="${k === 'todas' ? 'Todas' : TIPOS[k]?.name || 'Gimnasio'}">${k === 'todas' ? 'Todas' : icon(k, 24)}</button>`).join('');
 $('fil').onclick = e => { const k = e.target.closest('button')?.dataset.f; if (k) { filt = filt === k ? 'todas' : k; day = null; items(); } };
 $('rng').onclick = e => { const r = e.target.closest('button')?.dataset.r; if (r) { range = r; save('trazada.rango', r === 'mes' ? null : r); items(); } };
 function progress(ts) {
@@ -2447,8 +2466,8 @@ function progress(ts) {
   $('peaks').setAttribute('aria-label', `${L.filter(v => v.ms).length} montañas. La altura es el tiempo`);
   $('peaks').innerHTML = `<defs><linearGradient id="pkg" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="36" y2="216"><stop offset="0" stop-color="#ffe3b3"/><stop offset=".35" stop-color="#ffb08a"/><stop offset=".68" stop-color="#f2668b"/><stop offset="1" stop-color="#8f5bff"/></linearGradient></defs><path d="M0 214V160C40 112 70 140 110 118 160 92 200 150 250 130 300 108 340 140 390 116V214Z" fill="#221b42"/><path d="M0 214H390" stroke="#33295e" stroke-width="2"/>${s}${T1}`;
   $('pcap').innerHTML = `Cada montaña es ${range === 'semana' ? 'un día' : range === 'mes' ? 'una actividad' : 'un mes'}.<br>Cuanto más alta, más tiempo.`;
-  const out = filt === 'estatica' ? use : use.filter(m => !indoor(m));
-  $('msum').innerHTML = [[use.length === 1 ? 'actividad' : 'actividades', use.length], [filt === 'estatica' ? 'km según la bici' : filt === 'todas' ? 'km al aire libre' : 'km', num(sumOf(out, 'dist') / 1000, sumOf(out, 'dist') < 1e6 ? 1 : 0)], ['m de subida', num(sumOf(use, 'up'), 0)], ...yo.kg || sumOf(use, 'kcal') ? [['kcal aprox.', kcal(sumOf(use, 'kcal'))]] : []].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
+  const out = filt === 'gimnasio' ? use : use.filter(m => !indoor(m));
+  $('msum').innerHTML = [[use.length === 1 ? 'actividad' : 'actividades', use.length], [filt === 'gimnasio' ? 'km según la máquina' : filt === 'todas' ? 'km al aire libre' : 'km', num(sumOf(out, 'dist') / 1000, sumOf(out, 'dist') < 1e6 ? 1 : 0)], ['m de subida', num(sumOf(use, 'up'), 0)], ...yo.kg || sumOf(use, 'kcal') ? [['kcal aprox.', kcal(sumOf(use, 'kcal'))]] : []].map(([l, v]) => `<div><dt>${l}</dt><dd>${v}</dd></div>`).join('');
 }
 $('peaks').onclick = e => { const id = +e.target.closest('g[data-id]')?.dataset.id, m = id && all.find(x => x.id === id); if (m) { kept = true; openTrack(m); } };
 $('wd').innerHTML = ['L', 'M', 'X', 'J', 'V', 'S', 'D', ''].map(d => `<span>${d}</span>`).join('');
